@@ -4,7 +4,6 @@ import usePublicSettings, { subscriptionsOn, paidAdsOn } from './hooks/usePublic
 import MainLayout from './layouts/MainLayout';
 import DashboardLayout from './layouts/DashboardLayout';
 import AuthLayout from './layouts/AuthLayout';
-import AdminLayout from './layouts/AdminLayout';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import { useAuth } from './hooks/useAuth';
 import { getToken } from './services/api';
@@ -31,6 +30,8 @@ const AdminGuidePage = lazy(() => import('./pages/admin/AdminGuidePage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const AppLinksPage = lazy(() => import('./pages/AppLinksPage'));
 const InviteLinkPage = lazy(() => import('./pages/InviteLinkPage'));
+// AYK-514: the administration's frame is read only by an administrator, not by every start of the site.
+const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
 
 // AYK services catalog
 const ServicesCatalogPage = lazy(() => import('./pages/services/ServicesCatalogPage'));

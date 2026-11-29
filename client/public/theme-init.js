@@ -33,6 +33,18 @@ try {
   }
 } catch (_) {}
 
+// AYK-514 (the owner: «عند الإقلاع بطيء جدًا» in the app): the public settings (a small public answer, the same for
+// everyone) are asked for here too, while the app's main file is still being read, instead of after the first
+// drawing. The app takes this answer if it is good and asks in its usual way if not.
+try {
+  if (navigator.onLine !== false && window.fetch) {
+    window.__aykSettings = fetch('/api/settings/public', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (res) { return res && res.ok ? res.json() : null; })
+      .then(function (body) { return (body && body.data && typeof body.data === 'object') ? body.data : null; })
+      .catch(function () { return null; });
+  }
+} catch (_) {}
+
 (function () {
   // AYK-266: the web fonts load without holding back the first paint (index.html loads them as
   // media="print"); they are switched on as soon as they arrive.

@@ -28,6 +28,14 @@ function pushNotice(userId, notification, { type, title, body, link, data }) {
   }, { TTL: 24 * 60 * 60, urgency: 'high' })
     .then(sent => logger.info(`Push notice type=${type} user=${userId} devices=${sent}`))
     .catch(err => logger.warn('Notice push failed:', err.message));
+  // AYK-513 (the owner: «كلاهما»): the iPhone app is not a browser, so the web push above never reaches it; its
+  // notices go straight to Apple, the way its messages and calls already do.
+  require('./fcmService').sendToUser(userId, {
+    kind: 'notice', tag: `n-${type}-${key || notification.id}`,
+    url: typeof link === 'string' && link.startsWith('/') ? link : '/notifications',
+    title, body: body || '',
+  }, { ttlSeconds: 24 * 60 * 60, appleOnly: true })
+    .catch(err => logger.warn('Notice push to iPhone failed:', err.message));
 }
 
 async function notifyUser(userId, { type, title, body, data, link, channels = ['in_app'] }) {
