@@ -43,6 +43,12 @@ public class LauncherActivity
     private static final String NO_FCM = "fcm_unavailable";
     private static final String UPDATE_PENDING = "play_update_pending";
     private static final int UPDATE_REQUEST = 41;
+    // AYK-515 (the owner saw Play's «Something went wrong» screen again and again): when Play's own update screen
+    // fails, it is not tried again for a day, and the site opens instead of the app closing. The site itself stops an
+    // app that is too old (AYK-287), so this loses nothing.
+    private static final String UPDATE_FAILED_AT = "play_update_failed_at";
+    private static final long UPDATE_RETRY_MS = 24L * 60 * 60 * 1000;
+    private static final int RESULT_IN_APP_UPDATE_FAILED = 1; // Play's ActivityResult.RESULT_IN_APP_UPDATE_FAILED
     private static final String PLAY_STORE = "com.android.vending";
     private boolean launched;
     private boolean tokenReady;
@@ -69,7 +75,7 @@ public class LauncherActivity
         tokenReady = !waiting;
         boolean fromPlay = fromPlay();
         // Wait for Play only when it said last time that a newer version is there (AYK-338).
-        updateChecked = !(fromPlay && updatePending());
+        updateChecked = !(fromPlay && updatePending() && !updateRecentlyFailed());
         Handler handler = new Handler(Looper.getMainLooper());
         try {
             FirebaseMessaging.getInstance().getToken()
@@ -111,7 +117,7 @@ public class LauncherActivity
      */
     @Override
     protected boolean shouldLaunchImmediately() {
-        return (FcmService.token(this) != null || !fcmExpected()) && !(fromPlay() && updatePending());
+        return (FcmService.token(this) != null || !fcmExpected()) && !(fromPlay() && updatePending() && !updateRecentlyFailed());
     }
 
     /** False on a phone without Google services, or where getting a token failed last time. */
@@ -175,7 +181,22 @@ public class LauncherActivity
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         // Play restarts the app once the update is installed; without it, the app does not open.
-        if (requestCode == UPDATE_REQUEST && resultCode != RESULT_OK) finish();
+        if (requestCode == UPDATE_REQUEST && resultCode != RESULT_OK) {
+            if (resultCode == RESULT_IN_APP_UPDATE_FAILED) {
+                // Play could not install it (its own error screen was shown): remember, and open the site.
+                getSharedPreferences(FcmService.PREFS, MODE_PRIVATE).edit().putLong(UPDATE_FAILED_AT, System.currentTimeMillis()).apply();
+                rememberUpdate(getApplicationContext(), false);
+                updating = false;
+                updateDone();
+            } else {
+                finish(); // the person cancelled Play's update screen: as before, the app does not open
+            }
+        }
+    }
+
+    private boolean updateRecentlyFailed() {
+        long failedAt = getSharedPreferences(FcmService.PREFS, MODE_PRIVATE).getLong(UPDATE_FAILED_AT, 0L);
+        return failedAt > 0 && System.currentTimeMillis() - failedAt < UPDATE_RETRY_MS;
     }
 
 

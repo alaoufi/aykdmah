@@ -372,6 +372,18 @@ if (process.env.AYK_SECURITY_AUTH_TEST !== '1') {
     assert.equal(life(fresh.token), 365 * 24 * 3600);
     const logged = await db.query("SELECT COUNT(*) AS n FROM activity_logs WHERE user_id = ? AND action = 'admin_login'", [user.id]);
     assert.equal(Number(logged[0].n), 3);
+    // AYK-512: a sign-in from an address this account has not used in 180 days tells the owner; the same address again does not.
+    const { alertIfNewAdminIp } = require('../services/adminLoginAlert');
+    const unseen = { ip: '203.0.113.77', headers: { 'user-agent': 'Mozilla/5.0 (test)' } };
+    const usedBefore = (await db.query("SELECT ip_address FROM activity_logs WHERE user_id = ? AND action = 'admin_login' LIMIT 1", [user.id]))[0].ip_address;
+    assert.equal(await alertIfNewAdminIp({ ip: usedBefore, headers: {} }, user), false, 'the address used before is no alert');
+    assert.equal(await alertIfNewAdminIp(unseen, user), true, 'a new address is an alert');
+    const told = await db.query("SELECT title, body, link FROM notifications WHERE user_id = ? AND type = 'admin_new_ip'", [user.id]);
+    assert.equal(told.length, 1);
+    assert.match(told[0].body, /203\.0\.113\.77/);
+    assert.equal(told[0].link, '/admin/security');
+    await db.query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id, ip_address, user_agent) VALUES (?, 'admin_login', 'auth', ?, '203.0.113.77', 'x')", [user.id, user.id]);
+    assert.equal(await alertIfNewAdminIp(unseen, user), false, 'once that address has signed in, it is known');
   });
 
   test('AYK-208: five wrong passwords lock an account with a phone until an SMS reset', async () => {
@@ -494,12 +506,13 @@ if (process.env.AYK_SECURITY_AUTH_TEST !== '1') {
     const start = (await enter('Mozilla/5.0 Entry-A', false)).today;
     assert.equal((await enter('Mozilla/5.0 Entry-A', true)).today, start + 1, 'an entry counts');
     assert.equal((await enter('Mozilla/5.0 Entry-A', false)).today, start + 1, 'a still-here report does not');
-    assert.equal((await enter('Mozilla/5.0 Entry-A', true)).today, start + 1, 'a doubled report of the same opening is one entry');
-    // AYK-376: a reload a few seconds later is a new visit.
-    await new Promise(resolve => setTimeout(resolve, 3100));
-    assert.equal((await enter('Mozilla/5.0 Entry-A', true)).today, start + 2, 'a reload counts');
-    assert.equal((await enter('Mozilla/5.0 Entry-B', true)).today, start + 3);
-    assert.equal((await enter('Googlebot/2.1', true)).today, start + 3, 'crawlers are not counted');
+    // AYK-507 (the owner): every entry counts, the same person again and again, with no waiting gap, and the
+    // number in the answer already includes it.
+    assert.equal((await enter('Mozilla/5.0 Entry-A', true)).today, start + 2, 'the same person entering again counts at once');
+    assert.equal((await enter('Mozilla/5.0 Entry-A', true)).today, start + 3, 'and again (a reload)');
+    assert.equal((await enter('Mozilla/5.0 Entry-A', false)).today, start + 3, 'a still-here report still does not');
+    assert.equal((await enter('Mozilla/5.0 Entry-B', true)).today, start + 4);
+    assert.equal((await enter('Googlebot/2.1', true)).today, start + 4, 'crawlers are not counted');
     const before = (await visit('Mozilla/5.0 Visitor-A')).today;
     assert.equal((await visit('Mozilla/5.0 Visitor-A')).today, before, 'the same visitor again is not counted');
     assert.equal((await visit('Mozilla/5.0 Visitor-B')).today, before + 1);

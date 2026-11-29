@@ -54,14 +54,16 @@ async function saveToken(userId, token, appVersion) {
 const countForUser = async userId => Number((await query('SELECT COUNT(*) AS n FROM native_push_tokens WHERE user_id = ?', [userId]))[0]?.n || 0);
 
 // Data-only, high priority: the app decides how to show it (a ringing call screen).
-async function sendToUser(userId, data, { ttlSeconds = 45 } = {}) {
+async function sendToUser(userId, data, { ttlSeconds = 45, appleOnly = false } = {}) {
   const all = await query('SELECT token FROM native_push_tokens WHERE user_id = ?', [userId]);
   if (!all.length) return 0;
   // iPhones go straight to Apple (AYK-138); the rest to Firebase.
   const forget = token => query('DELETE FROM native_push_tokens WHERE token = ?', [token]);
   let sent = await apns.send(all.map(r => r.token).filter(apns.isAppleToken), data, { ttlSeconds, onGone: forget })
     .catch(err => { logger.warn('APNs send failed:', err.message); return 0; });
-  const rows = all.filter(r => !apns.isAppleToken(r.token));
+  // AYK-513: a site notice (new request, offer, ...) goes to iPhones only: an Android phone already gets it through
+  // Chrome's push, and the Android app's own service shows only calls and messages.
+  const rows = appleOnly ? [] : all.filter(r => !apns.isAppleToken(r.token));
   const sa = serviceAccount();
   if (!sa || !rows.length) return sent;
   const auth = await accessToken(sa);

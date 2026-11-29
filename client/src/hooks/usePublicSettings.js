@@ -9,7 +9,10 @@ let inflight = null;
 export function fetchPublicSettings() {
   if (cached) return Promise.resolve(cached);
   if (inflight) return inflight;
-  inflight = getPublicSettings()
+  // AYK-514: the answer asked for by theme-init.js before the main file was read, used once; else the usual request.
+  const early = typeof window !== 'undefined' && window.__aykSettings;
+  if (early) window.__aykSettings = null;
+  inflight = (early ? early.then(data => data || getPublicSettings()) : getPublicSettings())
     .then((data) => { cached = data || {}; return cached; })
     .catch(() => ({}))
     .finally(() => { inflight = null; });

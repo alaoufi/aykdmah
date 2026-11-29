@@ -50,6 +50,16 @@ nativeAppVersion();
 nativeAppSource();
 thisLaunch();
 
+// AYK-516 (the owner: «لم أجد في المتصفح أيقونة تحميل التطبيق»): the Android app shares its storage with Chrome, so the
+// version the app once left in localStorage (nativeAppVersion) also stays in the same phone's ordinary browser. «Inside the
+// app now» is only what THIS visit says: the app's own ?app= on this launch (thisLaunch), or an installed, full-screen window.
+export function insideApp() {
+  try {
+    if (thisLaunch().version) return true;
+    return typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches;
+  } catch (_) { return false; }
+}
+
 // The app's own call engine (AYK-145), from app 1.3.0 on Android: calls run like phone calls
 // (earpiece, proximity sensor, Bluetooth, in the background). The site hands the call over.
 export const atLeast = (version, wanted) => {

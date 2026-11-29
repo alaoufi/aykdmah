@@ -1930,6 +1930,10 @@
       "rating": {
         "question": "Paano ko ire-rate ang service provider?",
         "answer": "Pagkatapos ng serbisyo, pumili mula isa hanggang limang bituin at isulat ang opinyon mo. Agad na mapa-publish ang rating mo at makikita ng lahat sa page ng service provider."
+      },
+      "app_update": {
+        "question": "May lumalabas na mensaheng «Something went wrong» mula sa Google Play kapag binuksan ko ang app. Ano ang gagawin ko?",
+        "answer": "Huwag mag-alala: galing sa Google Play ang mensaheng ito, hindi sa Ay Khidma, at ligtas ang iyong account at data. I-tap ang Close at buksan muli ang app. Kung paulit-ulit, i-update ang Google Play at ang app mula sa store, siguraduhing may bakanteng espasyo ang telepono, at i-restart ito. Kung hindi pa rin nawawala, i-uninstall at i-install muli ang app, o gamitin na lang ang site sa browser sa aykdmh.com."
       }
     },
     "start_title": "Handa ka na bang magsimula?",
