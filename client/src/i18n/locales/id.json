@@ -71,7 +71,7 @@
     "mode_light": "Terang",
     "mode_dark": "Gelap",
     "mode_system": "Perangkat",
-    "color": "Tema",
+    "color": "Warna",
     "palette_brand": "Warna merek",
     "palette_burgundy": "Burgundi",
     "text_size": "Ukuran teks",
@@ -83,7 +83,9 @@
     "palette_saudi": "Saudi",
     "palette_desert": "Gurun",
     "palette_mountain": "Gunung",
-    "palette_sea": "Laut"
+    "palette_sea": "Laut",
+    "template": "Templat situs",
+    "template_classic": "Klasik (saat ini)"
   },
   "language": {
     "label": "Bahasa",

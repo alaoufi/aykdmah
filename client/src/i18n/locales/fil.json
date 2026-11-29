@@ -71,7 +71,7 @@
     "mode_light": "Maliwanag",
     "mode_dark": "Madilim",
     "mode_system": "Ayon sa device",
-    "color": "Tema",
+    "color": "Mga kulay",
     "palette_brand": "Brand",
     "palette_burgundy": "Burgundy",
     "text_size": "Laki ng text",
@@ -83,7 +83,9 @@
     "palette_saudi": "Saudi",
     "palette_desert": "Desyerto",
     "palette_mountain": "Bundok",
-    "palette_sea": "Dagat"
+    "palette_sea": "Dagat",
+    "template": "Template ng site",
+    "template_classic": "Classic (kasalukuyan)"
   },
   "language": {
     "label": "Wika",

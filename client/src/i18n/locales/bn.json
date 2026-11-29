@@ -71,7 +71,7 @@
     "mode_light": "হালকা",
     "mode_dark": "গাঢ়",
     "mode_system": "ডিভাইস অনুযায়ী",
-    "color": "থিম",
+    "color": "রং",
     "palette_brand": "ব্র্যান্ড",
     "palette_burgundy": "বারগান্ডি",
     "text_size": "লেখার আকার",
@@ -83,7 +83,9 @@
     "palette_saudi": "সৌদি",
     "palette_desert": "মরুভূমি",
     "palette_mountain": "পাহাড়ি",
-    "palette_sea": "সামুদ্রিক"
+    "palette_sea": "সামুদ্রিক",
+    "template": "সাইটের টেমপ্লেট",
+    "template_classic": "ক্লাসিক (বর্তমান)"
   },
   "language": {
     "label": "ভাষা",

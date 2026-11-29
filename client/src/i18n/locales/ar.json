@@ -85,7 +85,7 @@
     "mode_light": "فاتح",
     "mode_dark": "داكن",
     "mode_system": "حسب الجهاز",
-    "color": "القالب",
+    "color": "الألوان",
     "palette_brand": "لون الهوية",
     "palette_burgundy": "عنابي",
     "text_size": "حجم الخط",
@@ -97,7 +97,9 @@
     "palette_saudi": "سعودي",
     "palette_desert": "صحراوي",
     "palette_mountain": "جبلي",
-    "palette_sea": "بحري"
+    "palette_sea": "بحري",
+    "template": "قالب الموقع",
+    "template_classic": "الكلاسيكي (الحالي)"
   },
   "home": {
     "trust_pill": "«أي خدمة» لخدمات المنزل في جميع مناطق المملكة",

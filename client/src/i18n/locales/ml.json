@@ -71,7 +71,7 @@
     "mode_light": "ഇളം നിറം",
     "mode_dark": "ഇരുണ്ട നിറം",
     "mode_system": "ഉപകരണം അനുസരിച്ച്",
-    "color": "തീം",
+    "color": "നിറങ്ങൾ",
     "palette_brand": "ബ്രാൻഡ്",
     "palette_burgundy": "ബർഗണ്ടി",
     "text_size": "ടെക്സ്റ്റ് വലുപ്പം",
@@ -83,7 +83,9 @@
     "palette_saudi": "സൗദി",
     "palette_desert": "മരുഭൂമി",
     "palette_mountain": "പർവ്വതം",
-    "palette_sea": "കടൽ"
+    "palette_sea": "കടൽ",
+    "template": "സൈറ്റ് ടെംപ്ലേറ്റ്",
+    "template_classic": "ക്ലാസിക് (നിലവിലെ)"
   },
   "language": {
     "label": "ഭാഷ",

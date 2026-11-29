@@ -71,7 +71,7 @@
     "mode_light": "Açık",
     "mode_dark": "Koyu",
     "mode_system": "Cihaza göre",
-    "color": "Tema",
+    "color": "Renkler",
     "palette_brand": "Marka rengi",
     "palette_burgundy": "Bordo",
     "text_size": "Yazı boyutu",
@@ -83,7 +83,9 @@
     "palette_saudi": "Suudi",
     "palette_desert": "Çöl",
     "palette_mountain": "Dağ",
-    "palette_sea": "Deniz"
+    "palette_sea": "Deniz",
+    "template": "Site şablonu",
+    "template_classic": "Klasik (mevcut)"
   },
   "language": {
     "label": "Dil",

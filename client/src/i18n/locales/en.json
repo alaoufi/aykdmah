@@ -71,7 +71,7 @@
     "mode_light": "Light",
     "mode_dark": "Dark",
     "mode_system": "Match device",
-    "color": "Theme",
+    "color": "Colors",
     "palette_brand": "Brand",
     "palette_burgundy": "Burgundy",
     "text_size": "Text size",
@@ -83,7 +83,9 @@
     "palette_saudi": "Saudi",
     "palette_desert": "Desert",
     "palette_mountain": "Mountain",
-    "palette_sea": "Sea"
+    "palette_sea": "Sea",
+    "template": "Site template",
+    "template_classic": "Classic (current)"
   },
   "language": {
     "label": "Language",

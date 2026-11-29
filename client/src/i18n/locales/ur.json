@@ -71,7 +71,7 @@
     "mode_light": "روشن",
     "mode_dark": "تاریک",
     "mode_system": "آلے کے مطابق",
-    "color": "تھیم",
+    "color": "رنگ",
     "palette_brand": "برانڈ کا رنگ",
     "palette_burgundy": "عنابی",
     "text_size": "متن کا سائز",
@@ -83,7 +83,9 @@
     "palette_saudi": "سعودی",
     "palette_desert": "صحرائی",
     "palette_mountain": "پہاڑی",
-    "palette_sea": "سمندری"
+    "palette_sea": "سمندری",
+    "template": "سائٹ ٹیمپلیٹ",
+    "template_classic": "کلاسک (موجودہ)"
   },
   "language": {
     "label": "زبان",

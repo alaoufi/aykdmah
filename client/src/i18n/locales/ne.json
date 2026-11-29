@@ -71,7 +71,7 @@
     "mode_light": "उज्यालो",
     "mode_dark": "अँध्यारो",
     "mode_system": "डिभाइस अनुसार",
-    "color": "थिम",
+    "color": "रङहरू",
     "palette_brand": "ब्रान्ड रङ",
     "palette_burgundy": "बर्गन्डी",
     "text_size": "पाठको आकार",
@@ -83,7 +83,9 @@
     "palette_saudi": "साउदी",
     "palette_desert": "मरुभूमि रङ",
     "palette_mountain": "पहाडी रङ",
-    "palette_sea": "समुद्री रङ"
+    "palette_sea": "समुद्री रङ",
+    "template": "साइट टेम्प्लेट",
+    "template_classic": "क्लासिक (हालको)"
   },
   "language": {
     "label": "भाषा",

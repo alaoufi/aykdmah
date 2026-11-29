@@ -71,7 +71,7 @@
     "mode_light": "ብሩህ",
     "mode_dark": "ጨለማ",
     "mode_system": "እንደ መሣሪያው",
-    "color": "ጭብጥ",
+    "color": "ቀለሞች",
     "palette_brand": "የብራንድ ቀለም",
     "palette_burgundy": "ቡርጎንዲ",
     "text_size": "የጽሑፍ መጠን",
@@ -83,7 +83,9 @@
     "palette_saudi": "ሳውዲ",
     "palette_desert": "በረሃ",
     "palette_mountain": "ተራራ",
-    "palette_sea": "ባሕር"
+    "palette_sea": "ባሕር",
+    "template": "የድረ-ገጽ አብነት",
+    "template_classic": "ክላሲክ (አሁን ያለው)"
   },
   "language": {
     "label": "ቋንቋ",
