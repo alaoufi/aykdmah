@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { keepInvite } from '../utils/invite';
-import { nativeAppVersion } from '../utils/nativeApp';
+import { insideApp } from '../utils/nativeApp';
 import { phoneOf, shortLinkTarget } from '../utils/shortLinks';
 
 // aykdmh.com/i/<number> (AYK-354): keeps the inviter's number (30 days, until a sign-up uses it).
@@ -15,7 +15,7 @@ export default function InviteLinkPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const kept = user ? '' : keepInvite(code);
-  const phone = !user && kept && !nativeAppVersion() ? phoneOf(typeof navigator === 'undefined' ? '' : navigator.userAgent) : '';
+  const phone = !user && kept && !insideApp() ? phoneOf(typeof navigator === 'undefined' ? '' : navigator.userAgent) : '';
 
   useEffect(() => {
     if (!phone) return undefined;

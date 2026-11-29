@@ -1,5 +1,5 @@
 import usePublicSettings from '../../hooks/usePublicSettings';
-import { nativeAppVersion, playStoreAppLink } from '../../utils/nativeApp';
+import { insideApp, playStoreAppLink } from '../../utils/nativeApp';
 
 const safeStoreUrl = (value, hosts) => {
   try {
@@ -29,7 +29,7 @@ const AppleIcon = () => (
 // box on the home page.
 export default function StoreBadges({ className = '', footer = false, playApp = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || '') }) {
   const { settings } = usePublicSettings();
-  if (nativeAppVersion()) return null;
+  if (insideApp()) return null;
   const playWeb = safeStoreUrl(settings.google_play_url, ['play.google.com']);
   // AYK-351: on an Android phone the badge opens the Play Store app, not its web page.
   const play = playApp && playWeb ? playStoreAppLink(playWeb) : playWeb;
