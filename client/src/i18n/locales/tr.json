@@ -1930,6 +1930,10 @@
       "rating": {
         "question": "Hizmet vereni nasıl değerlendiririm?",
         "answer": "Hizmet tamamlandıktan sonra bir ile beş yıldız arasında seçim yapın ve görüşünüzü yazın. Değerlendirmeniz hemen yayımlanır ve hizmet verenin sayfasında herkese görünür."
+      },
+      "app_update": {
+        "question": "Uygulamayı açarken Google Play'den «Something went wrong» mesajı geliyor, ne yapmalıyım?",
+        "answer": "Endişelenmeyin: bu mesaj Ay Khidma'dan değil, Google Play'den gelir; hesabınız ve verileriniz güvendedir. Close'a dokunup uygulamayı yeniden açın. Tekrarlarsa mağazadan Google Play'i ve uygulamayı güncelleyin, telefonda boş alan olduğundan emin olup yeniden başlatın. Yine de sürerse uygulamayı silip yeniden yükleyin ya da siteyi doğrudan tarayıcıda aykdmh.com adresinden kullanın."
       }
     },
     "start_title": "Başlamaya hazır mısınız?",

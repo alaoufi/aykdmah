@@ -1930,6 +1930,10 @@
       "rating": {
         "question": "How do I rate a service provider?",
         "answer": "After the service is finished, choose from one to five stars and write your opinion. Your rating is published immediately and is visible to everyone on the service provider's page."
+      },
+      "app_update": {
+        "question": "A “Something went wrong” message from Google Play appears when I open the app. What should I do?",
+        "answer": "Don't worry: this message comes from Google Play, not from Ay Khidma, and your account and data are safe. Tap Close and open the app again. If it keeps appearing, update Google Play and the app from the store, make sure your phone has free storage, and restart it. If it still persists, uninstall and reinstall the app, or simply use the site in your browser at aykdmh.com."
       }
     },
     "start_title": "Ready to begin?",

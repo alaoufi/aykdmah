@@ -1930,6 +1930,10 @@
       "rating": {
         "question": "Bagaimana cara menilai penyedia layanan?",
         "answer": "Setelah layanan selesai, pilih satu sampai lima bintang dan tulis pendapat Anda. Penilaian Anda langsung diterbitkan dan terlihat oleh semua orang di halaman penyedia layanan."
+      },
+      "app_update": {
+        "question": "Muncul pesan «Something went wrong» dari Google Play saat saya membuka aplikasi. Apa yang harus saya lakukan?",
+        "answer": "Tenang, pesan ini berasal dari Google Play, bukan dari Ay Khidma, dan akun serta data Anda aman. Ketuk Close lalu buka kembali aplikasinya. Jika terus muncul, perbarui Google Play dan aplikasinya dari toko, pastikan ponsel punya ruang kosong, lalu mulai ulang. Jika masih berlanjut, hapus lalu pasang ulang aplikasinya, atau langsung gunakan situsnya di browser di aykdmh.com."
       }
     },
     "start_title": "Siap untuk memulai?",
