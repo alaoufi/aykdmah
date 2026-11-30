@@ -99,7 +99,8 @@
     "palette_mountain": "جبلي",
     "palette_sea": "بحري",
     "template": "قالب الموقع",
-    "template_classic": "الكلاسيكي (الحالي)"
+    "template_classic": "الكلاسيكي (الحالي)",
+    "template_grid": "شبكي"
   },
   "home": {
     "trust_pill": "«أي خدمة» لخدمات المنزل في جميع مناطق المملكة",

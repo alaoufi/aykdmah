@@ -85,7 +85,8 @@
     "palette_mountain": "ተራራ",
     "palette_sea": "ባሕር",
     "template": "የድረ-ገጽ አብነት",
-    "template_classic": "ክላሲክ (አሁን ያለው)"
+    "template_classic": "ክላሲክ (አሁን ያለው)",
+    "template_grid": "ፍርግርግ"
   },
   "language": {
     "label": "ቋንቋ",

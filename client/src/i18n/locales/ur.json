@@ -85,7 +85,8 @@
     "palette_mountain": "پہاڑی",
     "palette_sea": "سمندری",
     "template": "سائٹ ٹیمپلیٹ",
-    "template_classic": "کلاسک (موجودہ)"
+    "template_classic": "کلاسک (موجودہ)",
+    "template_grid": "گرڈ"
   },
   "language": {
     "label": "زبان",

@@ -85,7 +85,8 @@
     "palette_mountain": "Bundok",
     "palette_sea": "Dagat",
     "template": "Template ng site",
-    "template_classic": "Classic (kasalukuyan)"
+    "template_classic": "Classic (kasalukuyan)",
+    "template_grid": "Grid"
   },
   "language": {
     "label": "Wika",

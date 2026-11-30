@@ -85,7 +85,8 @@
     "palette_mountain": "Gunung",
     "palette_sea": "Laut",
     "template": "Templat situs",
-    "template_classic": "Klasik (saat ini)"
+    "template_classic": "Klasik (saat ini)",
+    "template_grid": "Kisi"
   },
   "language": {
     "label": "Bahasa",

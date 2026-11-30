@@ -118,7 +118,11 @@ const CONTRAST = {
 // type), not just a colour. The look the site has today is the template «classic» and stays the default and always
 // available; any new look is added here as another entry and chosen by the visitor, never imposed. The choice is kept
 // on the visitor's device and written on <html data-template="…">, which a new look's styles key on.
-export const TEMPLATES = { classic: { label: 'theme.template_classic' } };
+export const TEMPLATES = {
+  classic: { label: 'theme.template_classic' },
+  // «خ1 شبكي»: chosen by the owner from the previews; its styles (styles/template-grid.css) load only when it is chosen.
+  grid: { label: 'theme.template_grid', css: () => import('../styles/template-grid.css') },
+};
 export const DEFAULT_PREFS = { mode: 'light', palette: 'brand', contrast: false, scale: 'm', template: 'classic' };
 
 export function normalizePrefs(value = {}) {

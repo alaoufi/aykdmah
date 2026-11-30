@@ -85,7 +85,8 @@
     "palette_mountain": "പർവ്വതം",
     "palette_sea": "കടൽ",
     "template": "സൈറ്റ് ടെംപ്ലേറ്റ്",
-    "template_classic": "ക്ലാസിക് (നിലവിലെ)"
+    "template_classic": "ക്ലാസിക് (നിലവിലെ)",
+    "template_grid": "ഗ്രിഡ്"
   },
   "language": {
     "label": "ഭാഷ",

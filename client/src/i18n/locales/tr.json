@@ -85,7 +85,8 @@
     "palette_mountain": "Dağ",
     "palette_sea": "Deniz",
     "template": "Site şablonu",
-    "template_classic": "Klasik (mevcut)"
+    "template_classic": "Klasik (mevcut)",
+    "template_grid": "Izgara"
   },
   "language": {
     "label": "Dil",

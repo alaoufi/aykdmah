@@ -85,7 +85,8 @@
     "palette_mountain": "পাহাড়ি",
     "palette_sea": "সামুদ্রিক",
     "template": "সাইটের টেমপ্লেট",
-    "template_classic": "ক্লাসিক (বর্তমান)"
+    "template_classic": "ক্লাসিক (বর্তমান)",
+    "template_grid": "গ্রিড"
   },
   "language": {
     "label": "ভাষা",

@@ -85,7 +85,8 @@
     "palette_mountain": "पहाड़ी",
     "palette_sea": "समुद्री",
     "template": "साइट टेम्पलेट",
-    "template_classic": "क्लासिक (वर्तमान)"
+    "template_classic": "क्लासिक (वर्तमान)",
+    "template_grid": "ग्रिड"
   },
   "language": {
     "label": "भाषा",

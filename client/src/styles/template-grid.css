@@ -1,0 +1,31 @@
+/* AYK-517 (the owner chose «خ1 شبكي»): the «grid» template. It is read only when a visitor chooses it
+   (theme/applyTheme.js loads this file then), so the classic look and its load cost are untouched.
+   Everything is keyed on html[data-template="grid"]; colours come from the site's tokens, so the colour
+   choices, dark mode and high contrast keep working, and left-to-right and right-to-left look the same. */
+
+/* The providers on the home page: square tiles, two columns on a phone, more on wider screens. */
+html[data-template="grid"] .ayk-provider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 768px) { html[data-template="grid"] .ayk-provider-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { html[data-template="grid"] .ayk-provider-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* The site's role colours (.tone-provider in global.css) are !important, so the tile must be too. */
+html[data-template="grid"] .ayk-provider-tile {
+  flex-direction: column; align-items: center; text-align: center; gap: 8px;
+  padding: 16px 8px 12px; border-radius: 26px;
+  box-shadow: 0 10px 26px rgb(var(--color-primary, 164 81 48) / .12);
+}
+html[data-template="grid"] .ayk-provider-tile.tone-provider {
+  background: rgb(var(--color-surface, 255 255 255)) !important;
+  border: 1px solid rgb(var(--color-border, 240 223 200) / .7) !important;
+}
+html[data-template="grid"]:not([data-contrast="high"]) .ayk-provider-tile.tone-provider {
+  background: rgb(var(--color-surface, 255 255 255)) !important;
+}
+html[data-template="grid"] .ayk-tile-link { flex: none; flex-direction: column; align-items: center; text-align: center; gap: 6px; width: 100%; }
+html[data-template="grid"] .ayk-tile-link > img,
+html[data-template="grid"] .ayk-tile-link > span:first-child { width: 76px; height: 76px; border-radius: 9999px; font-size: 30px; }
+html[data-template="grid"] .ayk-tile-link > span:last-child { width: 100%; text-align: center; }
+html[data-template="grid"] .ayk-provider-tile > :not(a) { order: 3; justify-content: center; }
+
+/* A warm page for the default colours in the light mode only; the other colours and dark mode keep their own. */
+html[data-template="grid"][data-palette="brand"]:not([data-theme="dark"]):not([data-contrast="high"]) body { background: #FFF6EA; }

@@ -85,7 +85,8 @@
     "palette_mountain": "पहाडी रङ",
     "palette_sea": "समुद्री रङ",
     "template": "साइट टेम्प्लेट",
-    "template_classic": "क्लासिक (हालको)"
+    "template_classic": "क्लासिक (हालको)",
+    "template_grid": "ग्रिड"
   },
   "language": {
     "label": "भाषा",

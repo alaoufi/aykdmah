@@ -4,7 +4,7 @@
 
 import { themeToCssVars, validateTheme } from './tokens';
 import { getTheme } from './themes';
-import { PREFS_KEY, SCALES, normalizePrefs, resolveTheme } from './preferences';
+import { PREFS_KEY, SCALES, TEMPLATES, normalizePrefs, resolveTheme } from './preferences';
 
 export const THEME_STORAGE_KEY = 'ayk_theme';
 
@@ -24,6 +24,8 @@ export function applyPrefs(value, systemDark) {
   root.setAttribute('data-palette', prefs.palette);
   root.setAttribute('data-scale', prefs.scale);
   root.setAttribute('data-template', prefs.template);
+  // A template's own styles are read only when it is the chosen one.
+  TEMPLATES[prefs.template]?.css?.().catch(() => {});
   root.style.setProperty('--ayk-scale', String(SCALES[prefs.scale]));
   root.style.zoom = SCALES[prefs.scale] === 1 ? '' : String(SCALES[prefs.scale]);
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (_) {}

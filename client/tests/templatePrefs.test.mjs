@@ -25,6 +25,8 @@ test('an unknown or missing template falls back to the current look; a known one
   assert.equal(normalizePrefs({ template: 'nope' }).template, 'classic');
   assert.equal(normalizePrefs({ template: '__proto__' }).template, 'classic');
   assert.equal(normalizePrefs({ template: 'classic', palette: 'saudi' }).template, 'classic');
+  assert.equal(normalizePrefs({ template: 'grid' }).template, 'grid', 'the grid template the owner chose is a valid choice');
+  assert.equal(normalizePrefs({}).template, 'classic', 'but it is never the default');
   assert.equal(normalizePrefs({ template: 'classic', palette: 'saudi' }).palette, 'saudi');
 });
 
