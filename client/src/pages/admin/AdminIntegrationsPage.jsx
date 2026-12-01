@@ -9,6 +9,7 @@ import { apiError } from '../../services/api';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/admin/AdminConfirmDialog';
 import AdminPageHeader from '../../components/admin/AdminPageHeader';
+import SmsHealthPanel from '../../components/admin/SmsHealthPanel';
 import AdminButton from '../../components/admin/AdminButton';
 import EmptyState from '../../components/admin/EmptyState';
 import AdminFab from '../../components/admin/AdminFab';
@@ -228,6 +229,9 @@ export default function AdminIntegrationsPage() {
       <AdminPageHeader title={t('admin.integrations')} count={items.length}>
         <AdminButton variant="primary" icon="+" onClick={openCreate}>{t('admin.new')}</AdminButton>
       </AdminPageHeader>
+
+      {/* AYK-528: the link with the SMS provider and its outages */}
+      <SmsHealthPanel />
 
       {!editOpen && err && <div role="alert" className="px-3 py-2 rounded bg-danger-soft text-danger text-[13px]">{err}</div>}
 

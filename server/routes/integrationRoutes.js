@@ -6,6 +6,8 @@ const { requireAdmin, requirePermission } = require('../middleware/roleCheck');
 
 router.use(authenticate, requireAdmin, requirePermission('integrations.manage'));
 
+router.get('/sms-health', c.smsHealth);
+router.post('/sms-health/check', c.smsHealthCheck);
 router.get('/providers', c.providers);
 router.get('/usage', c.usage);
 router.get('/', c.list);

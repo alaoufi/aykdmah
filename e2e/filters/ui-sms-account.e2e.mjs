@@ -15,6 +15,10 @@ for (const viewport of wanted) {
   const label = `UI sms account ${viewport}`;
   check(`${label}: starts on the server set-up`, /إعداد الخادم/.test(await page.getByTestId('sms-status').innerText()), '');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${viewport}-before.png`, fullPage: true });
+  // AYK-528: the link indicator, the outage table, the manual check (no provider is set yet: nothing to probe)
+  check(`${label}: the link indicator and the outage table are shown`, await page.getByTestId('sms-health-status').isVisible() && await page.getByTestId('sms-outages').isVisible(), '');
+  await page.getByTestId('sms-health-check').click(); await settle(page, 800);
+  check(`${label}: «اختبار الربط الآن» answers`, await page.getByTestId('sms-health').getByRole('status').isVisible(), '');
   await page.getByTestId('sms-provider').selectOption('unifonic');
   check(`${label}: choosing Unifonic fills its address`, (await page.getByTestId('sms-url').inputValue()).includes('el.cloud.unifonic.com'), await page.getByTestId('sms-url').inputValue());
   await page.getByTestId('sms-provider').selectOption('custom');

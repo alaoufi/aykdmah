@@ -339,4 +339,43 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     assert.match(JSON.stringify(await db.query("SELECT action FROM activity_logs WHERE action = 'admin.sms.remove'")), /admin\.sms\.remove/);
   });
 
+  test('AYK-528: the link to the SMS provider is watched: two failures open an outage, administrators are told, the first success closes it with its length', async () => {
+    const health = require('../services/smsHealth');
+    const plain = await account('admin');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [admin.id]);
+    await db.query('DELETE FROM sms_outages'); await db.query("UPDATE sms_health_state SET status = 'unknown', fail_streak = 0, last_check_at = NULL WHERE id = 1");
+    const noted = async (user, type) => Number((await db.queryOne('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND type = ?', [user.id, type])).n);
+    const t0 = new Date('2026-12-01T10:00:00Z');
+    await health.record({ ok: true, provider: 'taqnyat', now: t0 });
+    assert.equal((await health.report()).status, 'up');
+    await health.record({ ok: false, provider: 'taqnyat', error: 'timeout', now: new Date(t0.getTime() + 300000) });
+    assert.equal((await health.report()).outage_count, 0, 'one failure is not an outage');
+    await health.record({ ok: false, provider: 'taqnyat', error: 'timeout', now: new Date(t0.getTime() + 600000) });
+    let report = await health.report(); assert.equal(report.status, 'down'); assert.equal(report.outage_count, 1); assert.equal(report.outages[0].ongoing, true);
+    assert.equal(await noted(admin, 'sms_outage'), 1);
+    assert.equal(await noted(plain, 'sms_outage'), 0, 'an administrator without the integrations permission is not told');
+    await health.record({ ok: false, provider: 'taqnyat', error: 'timeout', now: new Date(t0.getTime() + 900000) });
+    assert.equal((await health.report()).outage_count, 1, 'a longer outage is still one row');
+    assert.equal(await noted(admin, 'sms_outage'), 1, 'and one notice');
+    // the first success closes it, with the length: it began with the first failure of the streak (10 minutes before the confirming one)
+    await health.record({ ok: true, provider: 'taqnyat', now: new Date(t0.getTime() + 1800000) });
+    report = await health.report(); assert.equal(report.status, 'up'); assert.equal(report.outages[0].ongoing, false);
+    assert.equal(report.outages[0].duration_seconds, 1500, 'from 10:05 to 10:30');
+    assert.equal(await noted(admin, 'sms_recovered'), 1);
+    assert.match((await db.queryOne("SELECT body FROM notifications WHERE user_id = ? AND type = 'sms_recovered'", [admin.id])).body, /25 دقيقة/);
+    assert.ok(report.availability_percent < 100 && report.availability_percent > 99);
+    // the five-minute check: one copy at a time, and a probe that fails counts
+    await db.query("UPDATE sms_health_state SET last_check_at = NULL WHERE id = 1");
+    const now = new Date('2026-12-02T10:00:00Z');
+    assert.equal((await health.check({ now, probeFn: async () => ({ ok: false, provider: 'taqnyat', error: 'refused' }) })).ok, false);
+    assert.equal((await health.check({ now: new Date(now.getTime() + 1000), probeFn: async () => assert.fail('a second copy must not probe') })).skipped, true);
+    assert.equal((await db.queryOne('SELECT fail_streak FROM sms_health_state WHERE id = 1')).fail_streak, 1);
+    // the page: administrators with the permission only
+    await api('/admin/integrations/sms-health', { user: client, expected: 403 });
+    await api('/admin/integrations/sms-health', { user: plain, expected: 403 });
+    const shown = (await api('/admin/integrations/sms-health', { user: admin })).data;
+    assert.ok(Array.isArray(shown.outages)); assert.equal(shown.outages[0].duration_seconds, 1500);
+    assert.equal((await api('/admin/integrations/sms-health/check', { user: admin, method: 'POST' })).data.result.skipped, true, 'no provider set: nothing to probe');
+  });
+
 }

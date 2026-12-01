@@ -165,4 +165,20 @@ const usage = asyncHandler(async (req, res) => {
   return paginate(res, items, total, page, limit);
 });
 
-module.exports = { balance, list, get, create, update, remove, test, providers, usage };
+// GET /admin/integrations/sms-health — the state of the link to the SMS provider and the table of outages (last 30 days by default).
+const smsHealth = asyncHandler(async (req, res) => {
+  const days = Math.min(365, Math.max(1, Number(req.query.days) || 30));
+  return success(res, await require('../services/smsHealth').report(days));
+});
+
+// POST /admin/integrations/sms-health/check — probe the link now (free: no SMS is sent).
+const smsHealthCheck = asyncHandler(async (req, res) => {
+  const smsHealthService = require('../services/smsHealth');
+  const used = Number((await require('../config/database').queryOne("SELECT COUNT(*) AS n FROM activity_logs WHERE user_id = ? AND action = 'admin.sms.health_check' AND created_at > CURRENT_TIMESTAMP - INTERVAL '1 hour'", [req.user.id]))?.n || 0);
+  if (used >= 30) return error(res, 'كثرت الفحوص اليدوية، حاول بعد قليل', 429);
+  await require('../config/database').query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id, description) VALUES (?, 'admin.sms.health_check', 'sms_account', 1, 'فحص ربط مزوّد الرسائل')", [req.user.id]);
+  const result = await smsHealthService.check({ force: true });
+  return success(res, { result: result.skipped ? { skipped: true, reason: result.reason } : { ok: result.ok, provider: result.provider, error: result.error || null }, report: await smsHealthService.report(30) });
+});
+
+module.exports = { smsHealth, smsHealthCheck, balance, list, get, create, update, remove, test, providers, usage };

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { getSmsAccount, saveSmsAccount, removeSmsAccount, testSmsAccount } from '../../services/integrationService';
 import { apiError } from '../../services/api';
 import { askConfirm } from '../common/AppDialog';
+import SmsHealthPanel from './SmsHealthPanel';
 
 const AUTH_MODES = [['bearer', 'Bearer (Authorization)'], ['header', 'ترويسة باسم خاص'], ['field', 'حقل داخل الطلب'], ['none', 'بلا مفتاح']];
 const PHONE_FORMATS = [['9665', '9665xxxxxxxx'], ['+9665', '+9665xxxxxxxx'], ['05', '05xxxxxxxx']];
@@ -62,6 +63,8 @@ export default function SmsAccountTab() {
   const last4 = state.key_last4;
   const provider = state.templates[form.provider]?.label;
   return (
+    <div className="space-y-4">
+    <SmsHealthPanel />
     <div className="card p-4 space-y-4" data-testid="sms-tab">
       <div className={`rounded-card px-3 py-2 text-[13.5px] font-semibold ${state.configured ? 'bg-success-soft text-success' : 'bg-info-soft text-info'}`} data-testid="sms-status">
         {state.configured
@@ -127,6 +130,7 @@ export default function SmsAccountTab() {
       )}
       {note && <div role="status" className={`text-[13.5px] ${note.bad ? 'text-danger' : 'text-success'}`} data-testid="sms-note">{note.text}</div>}
       <p className="text-[12px] text-fg-muted m-0">لم يُجرَّب إرسال حقيقي لأي مزوّد. قوالب يونيفونك ومسجات من وثائقهما العامة؛ بعد فتح الحساب الجديد قارن «التجهيزات المتقدمة» بوثائق حسابك ثم جرّب رسالة. ({provider})</p>
+    </div>
     </div>
   );
 }

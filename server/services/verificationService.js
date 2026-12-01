@@ -117,6 +117,7 @@ async function startOtp({ user, method, identifier, ip = null, locale = 'ar' }) 
         to: identifier, message,
       });
       require('./smsBalanceWatch').checkAfterSend().catch(() => {});
+      require('./smsHealth').recordSend(true, integration?.provider);
     }
     await ApiIntegration.logUsage({
       integration_id: integration?.id || null, type: method, provider: adapter.name || integration?.provider,
@@ -129,6 +130,7 @@ async function startOtp({ user, method, identifier, ip = null, locale = 'ar' }) 
     });
     return { ok: true, expires_in: policy.otp_ttl_minutes * 60 };
   } catch (err) {
+    if (method === 'sms') require('./smsHealth').recordSend(false, integration?.provider, err.providerMessage || err.message);
     await UserVerification.consumeOtp(otpId);
     await ApiIntegration.logUsage({
       integration_id: integration?.id || null, type: method, provider: adapter?.name || integration?.provider,

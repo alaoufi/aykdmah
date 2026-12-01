@@ -49,3 +49,7 @@ export async function getSmsAccount() { const { data } = await api.get('/admin/s
 export async function saveSmsAccount(payload) { const { data } = await api.put('/admin/sms-account', payload); return data.data; }
 export async function removeSmsAccount() { const { data } = await api.delete('/admin/sms-account'); return data.data; }
 export async function testSmsAccount(to) { const { data } = await api.post('/admin/sms-account/test', { to }); return data.data; }
+
+// AYK-528: the link to the SMS provider: its state and the table of outages.
+export async function getSmsHealth(days = 30) { const { data } = await api.get('/admin/integrations/sms-health', { params: { days } }); return data.data; }
+export async function checkSmsHealth() { const { data } = await api.post('/admin/integrations/sms-health/check'); return data.data; }

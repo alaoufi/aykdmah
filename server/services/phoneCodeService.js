@@ -51,8 +51,10 @@ async function sendCode({ phone, purpose, ip = null, lang = 'ar' }) {
   const message = await require('../utils/otpMessage').otpSmsText(code, lang);
   try {
     await adapter.send({ credentials: integration.credentials || {}, config: integration.config || {}, to: phone, message });
+    require('./smsHealth').recordSend(true, integration.provider);
   } catch (err) {
     // Adapter errors carry the provider name and status, never a credential.
+    require('./smsHealth').recordSend(false, integration.provider, err.providerMessage || err.message);
     console.warn('[phone code send failed]', purpose, err.message, err.providerMessage || '');
     // A code that never left must not block a retry for the resend wait.
     await query('DELETE FROM phone_codes WHERE phone = ? AND purpose = ? AND consumed_at IS NULL', [phone, purpose]);
