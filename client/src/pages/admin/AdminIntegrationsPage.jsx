@@ -216,6 +216,7 @@ export default function AdminIntegrationsPage() {
       setTestResult({ ok: true, ...res });
       load();
     } catch (e) {
+      load(); // the failed result is saved too: the card's lamp turns red
       // The provider's own reason (secrets already stripped) helps the administrator fix the fields.
       const reason = e.response?.data?.message;
       setTestResult({ ok: false, message: typeof reason === 'string' && reason.startsWith('Provider: ') ? `${apiError(e)} — ${reason.slice(10)}` : apiError(e) });
@@ -255,6 +256,12 @@ export default function AdminIntegrationsPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
+                    {/* AYK-529 (the owner): every link tool shows green = linked, red = not linked (by its last test; never tested = red) */}
+                    <span data-testid="link-lamp" data-linked={it.last_test_at && it.last_test_ok ? 'yes' : 'no'}
+                      title={it.last_test_at ? 'نتيجة آخر اختبار' : 'لم يُختبر بعد، اضغط «اختبار»'}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill text-[11.5px] font-extrabold ${it.last_test_at && it.last_test_ok ? 'bg-success text-white' : 'bg-danger text-white'}`}>
+                      <span aria-hidden className="w-2 h-2 rounded-full bg-white" />{it.last_test_at && it.last_test_ok ? 'مربوط' : 'غير مربوط'}
+                    </span>
                     <h3 className="font-extrabold text-fg text-[15px]">{it.label || it.provider}</h3>
                     <span className="px-2 py-0.5 rounded-pill bg-surface-alt text-fg-muted text-[10.5px] font-bold uppercase">
                       {typeLabel(it.type)} / {it.provider}

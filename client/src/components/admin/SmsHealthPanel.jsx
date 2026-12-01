@@ -11,9 +11,9 @@ export function lengthOf(seconds) {
   return [d && `${d} يوم`, h && `${h} ساعة`, (m || (!d && !h)) && `${m} دقيقة`].filter(Boolean).join(' و');
 }
 const STATUS = {
-  up: ['bg-success-soft text-success', '🟢 الربط يعمل'],
-  down: ['bg-danger-soft text-danger', '🔴 الخدمة متوقفة'],
-  unknown: ['bg-info-soft text-info', '⚪ لم يُفحص بعد'],
+  up: ['bg-success text-white', '🟢 مربوط'],
+  down: ['bg-danger text-white', '🔴 غير مربوط (الخدمة متوقفة)'],
+  unknown: ['bg-danger text-white', '🔴 غير مربوط (لم يُفحص بعد)'],
 };
 const SOURCE = { probe: 'فحص دوري', send: 'إرسال فعلي' };
 

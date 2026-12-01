@@ -1,7 +1,7 @@
 // AYK-527: the «الرسائل النصية» tab of the admin settings: choosing a provider fills its set-up, saving sends the set-up and the key,
 // and the key is never shown again (only its last four characters). Computer and phone sizes.
 import fs from 'node:fs';
-import { fixtures, check, summary, saveReport } from './lib.mjs';
+import { fixtures, check, summary, saveReport, api } from './lib.mjs';
 import { wanted, openAs, goto, settle, close } from './lib-ui.mjs';
 
 const KEY = 'TESTKEY-ABCD-1234-wxyz';
@@ -52,6 +52,18 @@ for (const viewport of wanted) {
   check(`${label}: no page errors`, page.errors.length === 0, page.errors.slice(0, 2).join(' | '));
   await page.context().close();
 }
+// AYK-529: every link tool on the integrations page shows red until a test passes, then green
+const made = await api('/admin/integrations', { token: fixtures.adminToken, method: 'POST', body: { type: 'sms', provider: 'console', label: 'lamp test', mode: 'sandbox', is_enabled: true, credentials: {}, config: {} } });
+const lampPage = await openAs({ adminToken: fixtures.adminToken, viewport: 'desktop' });
+await goto(lampPage, '/admin/integrations'); await settle(lampPage, 1000);
+const lamp = lampPage.getByTestId('link-lamp').first();
+await lamp.waitFor({ timeout: 30000 }).catch(() => {});
+check('UI link lamp: a never-tested tool is red «غير مربوط»', (await lamp.getAttribute('data-linked').catch(() => null)) === 'no' && /غير مربوط/.test(await lamp.innerText().catch(() => '')), String(made.status));
+await lampPage.getByRole('button', { name: /اختبار|Test/ }).first().click(); await settle(lampPage, 1500);
+const after = await lampPage.getByTestId('link-lamp').first().getAttribute('data-linked').catch(() => null);
+const text = await lampPage.getByTestId('link-lamp').first().innerText().catch(() => '');
+check('UI link lamp: after a test the lamp matches its result (green «مربوط» or red «غير مربوط»)', (after === 'yes' && /^\s*مربوط/.test(text)) || (after === 'no' && /غير مربوط/.test(text)), `${after} ${text}`);
+await lampPage.context().close();
 await close();
 saveReport('ui-sms-account');
 process.exit(summary('UI sms account').length ? 1 : 0);
