@@ -48,7 +48,7 @@ async function sendCode({ phone, purpose, ip = null }) {
     [phone, purpose, UserVerification.hashCode(code), policy.otp_max_attempts, policy.otp_ttl_minutes, ip]);
   });
 
-  const message = `أي خدمة: رمز التحقق ${code} — صالح ${policy.otp_ttl_minutes} دقائق. Ay Khidma code: ${code}`;
+  const message = require('../utils/otpMessage').otpSmsText(code);
   try {
     await adapter.send({ credentials: integration.credentials || {}, config: integration.config || {}, to: phone, message });
   } catch (err) {
