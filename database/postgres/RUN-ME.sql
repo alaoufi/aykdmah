@@ -6914,6 +6914,10 @@ INSERT INTO schema_migrations(name) VALUES ('119_requests_category_from_service.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS hidden_at TIMESTAMP NULL DEFAULT NULL;
 INSERT INTO schema_migrations(name) VALUES ('120_users_hidden.sql');
 
+-- migrations/121_otp_exactly_four.sql
+UPDATE settings SET setting_value = '4' WHERE setting_key = 'verify_otp_length' AND setting_value <> '4';
+INSERT INTO schema_migrations(name) VALUES ('121_otp_exactly_four.sql');
+
 -- updated_at triggers and monotonic sequence synchronization.
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
 BEGIN NEW.updated_at = CURRENT_TIMESTAMP; RETURN NEW; END;

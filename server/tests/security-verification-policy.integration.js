@@ -256,4 +256,15 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
       return db.query(sql, args);
     } }), err => err === databaseError);
   });
+  test('AYK-519: the verification code is exactly four digits, whatever an old saved setting says', async () => {
+    const verification = require('../services/verificationService');
+    for (const stored of ['4', '6', '8', '10', 'abc', '']) {
+      await db.query("UPDATE settings SET setting_value = ? WHERE setting_key = 'verify_otp_length'", [stored]);
+      assert.equal((await verification.getPolicy()).otp_length, 4, `saved value «${stored}»`);
+    }
+    for (let i = 0; i < 300; i += 1) assert.match(verification.generateOtp(4), /^\d{4}$/);
+    assert.throws(() => verification.generateOtp(6), /Invalid OTP length/);
+    assert.throws(() => verification.generateOtp(10), /Invalid OTP length/);
+  });
+
 }

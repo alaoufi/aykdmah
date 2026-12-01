@@ -789,7 +789,7 @@
     "method_whatsapp": "WhatsApp",
     "method_email": "Email",
     "method_nafath": "Nafath",
-    "hint_sms": "Kami mengirim kode 6 digit ke ponsel Anda",
+    "hint_sms": "Kami mengirim kode 4 digit ke ponsel Anda",
     "hint_whatsapp": "Kami mengirim kode melalui WhatsApp",
     "hint_email": "Kami mengirim link atau kode ke kotak masuk Anda",
     "hint_nafath": "Verifikasi dengan nomor identitas nasional melalui aplikasi Nafath",

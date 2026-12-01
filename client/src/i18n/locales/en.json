@@ -789,7 +789,7 @@
     "method_whatsapp": "WhatsApp",
     "method_email": "Email",
     "method_nafath": "Nafath",
-    "hint_sms": "We send a 6-digit code to your phone",
+    "hint_sms": "We send a 4-digit code to your phone",
     "hint_whatsapp": "We send the code over WhatsApp",
     "hint_email": "We send a link or code to your inbox",
     "hint_nafath": "Verify via the Saudi Nafath app with your national ID",

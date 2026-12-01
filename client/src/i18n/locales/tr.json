@@ -789,7 +789,7 @@
     "method_whatsapp": "WhatsApp",
     "method_email": "E-posta",
     "method_nafath": "Nafath",
-    "hint_sms": "Telefonunuza 6 haneli bir kod gönderiyoruz",
+    "hint_sms": "Telefonunuza 4 haneli bir kod gönderiyoruz",
     "hint_whatsapp": "Doğrulama kodunu WhatsApp ile gönderiyoruz",
     "hint_email": "E-postanıza bir bağlantı veya kod gönderiyoruz",
     "hint_nafath": "Nafath uygulamasıyla ulusal kimlik numaranız üzerinden doğrulayın",
