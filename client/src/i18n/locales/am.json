@@ -508,7 +508,17 @@
     "chip_views": "እይታዎች",
     "chip_budget": "በጀት",
     "chip_distance": "ርቀት",
-    "my_offer_title": "በዚህ ጥያቄ ላይ ያለኝ ቅናሽ"
+    "my_offer_title": "በዚህ ጥያቄ ላይ ያለኝ ቅናሽ",
+    "flow_provider_title": "ስምምነት የእርስዎን መልስ እየጠበቀ ነው",
+    "flow_provider_accept": "እስማማለሁ፣ ሥራውን እጀምራለሁ",
+    "flow_wait_provider": "የአገልግሎት ሰጪው ስምምነት በመጠበቅ ላይ",
+    "flow_in_progress": "ተስማምተዋል — ሥራው በሂደት ላይ ነው",
+    "flow_ask_title": "ተጠናቋል?",
+    "flow_yes": "አዎ፣ ተጠናቋል",
+    "flow_not_yet": "ገና አልተጠናቀቀም",
+    "flow_confirm_hint": "አገልግሎት ሰጪው ሥራው ተጠናቋል ይላል። ያረጋግጡ ወይም አልተጠናቀቀም ይበሉ፤ በሁለት ቀን ውስጥ መልስ ካልሰጡ ጥያቄው እንደተጠናቀቀ ይቆጠራል።",
+    "flow_confirm_yes": "መጠናቀቁን አረጋግጣለሁ",
+    "flow_asked_provider": "አሁን አገልግሎት ሰጪው ተጠናቋል ወይ ተብሎ እየተጠየቀ ነው"
   },
   "offer": {
     "submit_title": "የዋጋ ቅናሽ ያቅርቡ",

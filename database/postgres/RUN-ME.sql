@@ -6923,6 +6923,13 @@ INSERT INTO settings (setting_key, setting_value, setting_type, setting_group, i
 ('sms_low_balance_threshold', '20', 'number', 'auth', 0, 'حد تنبيه رصيد الرسائل النصية (بالريال)');
 INSERT INTO schema_migrations(name) VALUES ('122_sms_low_balance_threshold.sql');
 
+-- migrations/123_request_completion_flow.sql
+ALTER TABLE requests ADD COLUMN IF NOT EXISTS flow_step VARCHAR(24) NULL DEFAULT NULL;
+ALTER TABLE requests ADD COLUMN IF NOT EXISTS flow_next_at TIMESTAMP NULL DEFAULT NULL;
+ALTER TABLE requests ADD COLUMN IF NOT EXISTS flow_asks SMALLINT NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS idx_requests_flow_next ON requests (flow_next_at) WHERE flow_step IS NOT NULL;
+INSERT INTO schema_migrations(name) VALUES ('123_request_completion_flow.sql');
+
 -- updated_at triggers and monotonic sequence synchronization.
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
 BEGIN NEW.updated_at = CURRENT_TIMESTAMP; RETURN NEW; END;

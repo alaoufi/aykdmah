@@ -508,7 +508,17 @@
     "chip_views": "Görüntülenme",
     "chip_budget": "Bütçe",
     "chip_distance": "Mesafe",
-    "my_offer_title": "Bu talepteki teklifim"
+    "my_offer_title": "Bu talepteki teklifim",
+    "flow_provider_title": "Yanıtınızı bekleyen bir anlaşma var",
+    "flow_provider_accept": "Kabul ediyorum, başlıyorum",
+    "flow_wait_provider": "Hizmet verenin onayı bekleniyor",
+    "flow_in_progress": "Anlaşıldı — iş devam ediyor",
+    "flow_ask_title": "Bitti mi?",
+    "flow_yes": "Evet, bitti",
+    "flow_not_yet": "Henüz değil",
+    "flow_confirm_hint": "Hizmet veren işin bittiğini bildiriyor. Onaylayın ya da bitmediğini söyleyin; iki gün içinde yanıt gelmezse talep tamamlanmış sayılır.",
+    "flow_confirm_yes": "Bittiğini onaylıyorum",
+    "flow_asked_provider": "Hizmet verene şimdi işin bitip bitmediği soruluyor"
   },
   "offer": {
     "submit_title": "Fiyat teklifi ver",

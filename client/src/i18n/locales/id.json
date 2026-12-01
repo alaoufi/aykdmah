@@ -508,7 +508,17 @@
     "chip_views": "Dilihat",
     "chip_budget": "Anggaran",
     "chip_distance": "Jarak",
-    "my_offer_title": "Penawaran saya untuk permintaan ini"
+    "my_offer_title": "Penawaran saya untuk permintaan ini",
+    "flow_provider_title": "Ada kesepakatan yang menunggu balasan Anda",
+    "flow_provider_accept": "Saya setuju dan mulai mengerjakan",
+    "flow_wait_provider": "Menunggu penyedia jasa menyetujui kesepakatan",
+    "flow_in_progress": "Sepakat — pekerjaan berjalan",
+    "flow_ask_title": "Apakah sudah selesai?",
+    "flow_yes": "Ya, sudah selesai",
+    "flow_not_yet": "Belum",
+    "flow_confirm_hint": "Penyedia jasa menyatakan pekerjaan selesai. Konfirmasi atau beri tahu jika belum; tanpa balasan dalam dua hari, permintaan dianggap selesai.",
+    "flow_confirm_yes": "Saya konfirmasi sudah selesai",
+    "flow_asked_provider": "Penyedia jasa sedang ditanya apakah sudah selesai"
   },
   "offer": {
     "submit_title": "Kirim penawaran harga",

@@ -508,7 +508,17 @@
     "chip_views": "Views",
     "chip_budget": "Budget",
     "chip_distance": "Distance",
-    "my_offer_title": "My offer on this request"
+    "my_offer_title": "My offer on this request",
+    "flow_provider_title": "An agreement is waiting for your reply",
+    "flow_provider_accept": "I agree and will start",
+    "flow_wait_provider": "Waiting for the provider to accept the agreement",
+    "flow_in_progress": "Agreed — the work is in progress",
+    "flow_ask_title": "Is it done?",
+    "flow_yes": "Yes, it is done",
+    "flow_not_yet": "Not yet",
+    "flow_confirm_hint": "The provider says the work is done. Confirm it or tell us it is not; with no reply in two days the request counts as finished.",
+    "flow_confirm_yes": "I confirm it is done",
+    "flow_asked_provider": "The provider is now being asked whether it is done"
   },
   "offer": {
     "submit_title": "Send a price offer",

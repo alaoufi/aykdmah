@@ -508,7 +508,17 @@
     "chip_views": "Mga view",
     "chip_budget": "Badyet",
     "chip_distance": "Layo",
-    "my_offer_title": "Ang alok ko sa request na ito"
+    "my_offer_title": "Ang alok ko sa request na ito",
+    "flow_provider_title": "May kasunduang naghihintay ng sagot mo",
+    "flow_provider_accept": "Sumasang-ayon ako at sisimulan ko",
+    "flow_wait_provider": "Hinihintay ang pagsang-ayon ng nagseserbisyo",
+    "flow_in_progress": "Nagkasundo na — isinasagawa ang trabaho",
+    "flow_ask_title": "Tapos na ba?",
+    "flow_yes": "Oo, tapos na",
+    "flow_not_yet": "Hindi pa",
+    "flow_confirm_hint": "Sabi ng nagseserbisyo, tapos na ang trabaho. Kumpirmahin o sabihing hindi pa; kung walang sagot sa loob ng dalawang araw, ituturing na tapos na.",
+    "flow_confirm_yes": "Kinukumpirma kong tapos na",
+    "flow_asked_provider": "Tinatanong na ngayon ang nagseserbisyo kung tapos na"
   },
   "offer": {
     "submit_title": "Mag-alok ng presyo",

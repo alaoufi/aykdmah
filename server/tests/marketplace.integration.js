@@ -382,6 +382,51 @@ if (!databaseName) {
     assert.equal(await Conversation.canSend(newScoped,provider.user.id),true);
     await api('/requests/'+ownRequest+'/status',{method:'PUT',token:provider.token,body:{status:'in_progress'}});
     await api('/requests/'+ownRequest+'/status',{method:'PUT',token:customer.token,body:{status:'completed'}});
+    // AYK-525: agreement steps — provider accepts, the requester is asked daily, then the provider, then two days to confirm.
+    {
+      const flow = require('../services/completionFlow');
+      const stepOf = async id => db.queryOne('SELECT status, flow_step, flow_asks FROM requests WHERE id = ?', [id]);
+      const past = async id => db.query("UPDATE requests SET flow_next_at = CURRENT_TIMESTAMP - INTERVAL '1 minute' WHERE id = ?", [id]);
+      const countNotes = async (userId, type) => Number((await db.queryOne('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND type = ?', [userId, type])).n);
+      const make = async title => {
+        const id = await Request.create({client_id:customer.user.id,title,description:'flow test'});
+        await Offer.acceptOffer(await Offer.create({request_id:id,provider_id:provider.user.id,price:1}),customer.user.id);
+        return id;
+      };
+      // 1) accepted by the provider -> in progress, first question due in a day
+      const a = await make('Flow A');
+      assert.equal((await stepOf(a)).status, 'assigned');
+      await api('/requests/'+a+'/status',{method:'PUT',token:provider.token,body:{status:'in_progress'}});
+      assert.equal((await stepOf(a)).flow_step, 'ask_client');
+      assert.equal(await flow.tick(), 0, 'nothing is asked before a day passes');
+      // 2) two unanswered days of questions to the requester, then the provider is asked
+      const asked = await countNotes(customer.user.id, 'request_flow_ask');
+      await past(a); await flow.tick(); await past(a); await flow.tick();
+      assert.equal(await countNotes(customer.user.id, 'request_flow_ask'), asked + 2);
+      assert.equal((await stepOf(a)).flow_step, 'ask_client');
+      const providerAsked = await countNotes(provider.user.id, 'request_flow_ask');
+      await past(a); await flow.tick();
+      assert.equal((await stepOf(a)).flow_step, 'ask_provider');
+      assert.equal(await countNotes(provider.user.id, 'request_flow_ask'), providerAsked + 1);
+      // 3) the requester may not answer for the provider; the provider says yes -> two days for the requester
+      await api('/requests/'+a+'/flow',{method:'POST',token:provider.token,body:{answer:'yes'}});
+      assert.equal((await stepOf(a)).flow_step, 'await_client_confirm');
+      assert.equal(await countNotes(customer.user.id, 'request_flow_confirm'), 1);
+      // 4) silence for two days -> finished by itself, both thanked, ratings open, chat untouched
+      const thanked = [await countNotes(customer.user.id, 'request_completed'), await countNotes(provider.user.id, 'request_completed')];
+      await past(a); await flow.tick();
+      assert.equal((await stepOf(a)).status, 'completed');
+      assert.equal(await countNotes(customer.user.id, 'request_completed'), thanked[0] + 1);
+      assert.equal(await countNotes(provider.user.id, 'request_completed'), thanked[1] + 1);
+      // 5) the requester says «yes» straight away, and «not yet» pushes the question a day on
+      const b = await make('Flow B');
+      await api('/requests/'+b+'/status',{method:'PUT',token:provider.token,body:{status:'in_progress'}});
+      await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'no'}});
+      assert.equal((await stepOf(b)).flow_step, 'ask_client');
+      await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'yes'}});
+      assert.equal((await stepOf(b)).status, 'completed');
+      await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'maybe'}, expected: 400});
+    }
     const Review = require('../models/Review');
     await Review.create({request_id:ownRequest,reviewer_id:customer.user.id,rating:4,comment:'Good provider'});
     const reviewId = await Review.create({request_id:ownRequest,reviewer_id:provider.user.id,rating:3,comment:'Good requester'});
