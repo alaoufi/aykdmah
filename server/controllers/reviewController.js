@@ -71,6 +71,9 @@ const create = asyncHandler(async (req, res) => {
     catch (_) { return error(res, req.t('invalid_data'), 422); }
   }
   Review.validateReview(rating, parsedCriteria, comment);
+  // Under five stars (AYK-531): the reviewer says why, privately, to the administration.
+  const lowReason = typeof req.body.reason === 'string' ? req.body.reason.replace(/\0/g, '').trim().slice(0, 2000) : '';
+  if (Number(rating) < 5 && lowReason.length < 3) return error(res, req.t('review_reason_required'), 400);
   if (original_language != null && (typeof original_language !== 'string' || !translationService.SUPPORTED.includes(original_language.toLowerCase()))) return error(res, req.t('invalid_data'), 422);
   const lang = (original_language && /^[a-z]{2}$/i.test(original_language))
     ? original_language.toLowerCase()
@@ -89,6 +92,12 @@ const create = asyncHandler(async (req, res) => {
     images: files.map(file => file.file_url),
   }));
 
+  if (Number(rating) < 5) {
+    await require('../config/database').query('UPDATE reviews SET low_rating_reason = ? WHERE id = ?', [lowReason, id]);
+    const voice = require('../services/adminVoice');
+    await voice.ask(req.user.id, request.id, 'review_low_question', { title: request.title || '' }).catch(() => {});
+    await voice.userSays(req.user.id, request.id, `${'★'.repeat(Number(rating))}${'☆'.repeat(5 - Number(rating))}\n${lowReason}`, { title: 'تقييم أقل من 5 نجوم وسبب عدم الرضا' }).catch(() => {});
+  }
   await notificationService.notifyUser(target_user_id, {
     type: 'new_review',
     title: req.t('notif_new_review_title'),

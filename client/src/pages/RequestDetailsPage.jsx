@@ -62,6 +62,7 @@ export default function RequestDetailsPage() {
   const [err, setErr] = useState('');
   const [reloadVersion, setReloadVersion] = useState(0);
   const [negotiatingOfferId, setNegotiatingOfferId] = useState(null);
+  const [blocked, setBlocked] = useState({ open: false, text: '' }); // «not yet» asks what blocks the work (AYK-531)
   // Who the last failed contact was with, for "✅ Unblock" in the message (AYK-111). Above the
   // early returns: a hook below them broke the page once the request loaded (AYK-140).
   const [errWith, setErrWith] = useState(null);
@@ -184,8 +185,10 @@ export default function RequestDetailsPage() {
     catch (e) { !e?.cancelled && setErr(apiError(e)); }
   };
 
-  const answerFlow = async (answer) => {
-    try { await answerRequestFlow(request.id, answer); await load(); }
+  // «Not yet» asks what is blocking the work (AYK-531): the answer goes to the administration, who follow it up.
+  const answerFlow = async (answer, reason) => {
+    if (answer === 'no' && reason === undefined) { setBlocked({ open: true, text: '' }); return; }
+    try { await answerRequestFlow(request.id, answer, reason); setBlocked({ open: false, text: '' }); await load(); }
     catch (e) { !e?.cancelled && setErr(apiError(e)); }
   };
 
@@ -253,7 +256,20 @@ export default function RequestDetailsPage() {
             {!mine && request.flow_step === 'ask_provider' && <p className="text-sm text-muted mt-1">{t('request.flow_asked_provider')}</p>}
             <div className="flex flex-wrap gap-2 mt-2"><Button variant="primary" onClick={() => answerFlow('yes')} data-testid="flow-yes">✅ {t('request.flow_yes')}</Button><Button variant="outline" onClick={() => answerFlow('no')} data-testid="flow-no">{t('request.flow_not_yet')}</Button></div></>;
         } else body = <strong>🛠️ {t('request.flow_in_progress')}</strong>;
-        return <div className="card mb-4" data-testid="request-flow" style={{ borderInlineStart: '4px solid var(--primary)' }}>{body}</div>;
+        return (
+          <div className="card mb-4" data-testid="request-flow" style={{ borderInlineStart: '4px solid var(--primary)' }}>
+            {body}
+            {blocked.open && request.status === 'in_progress' && (
+              <form className="mt-3 space-y-2" data-testid="flow-blocked-form" onSubmit={e => { e.preventDefault(); answerFlow('no', blocked.text); }}>
+                <label className="block text-[13.5px] font-bold">{t('request.flow_blocked_q')}
+                  <textarea className="textarea mt-1" rows={3} maxLength={1000} value={blocked.text} onChange={e => setBlocked(b => ({ ...b, text: e.target.value }))}
+                    placeholder={t('request.flow_blocked_ph')} data-testid="flow-blocked-text" autoFocus />
+                </label>
+                <Button type="submit" variant="primary" disabled={blocked.text.trim().length < 3} data-testid="flow-blocked-send">{t('support.send')}</Button>
+              </form>
+            )}
+          </div>
+        );
       })()}
       {(isOwner || (user && user.id === request.assigned_provider_id)) && ['assigned', 'in_progress'].includes(request.status) && (
         <div className="card mb-4" data-testid="request-manage" style={{ borderInlineStart: '4px solid var(--primary)' }}>

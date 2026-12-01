@@ -75,8 +75,8 @@ export async function acceptWarranty(id) {
 }
 
 // AYK-525: the answer to «is it done?» ('yes' | 'no') from whoever the request is asking.
-export async function answerRequestFlow(id, answer) {
-  const { data } = await api.post(`/requests/${id}/flow`, { answer });
+export async function answerRequestFlow(id, answer, reason) {
+  const { data } = await api.post(`/requests/${id}/flow`, { answer, reason });
   return data.data;
 }
 

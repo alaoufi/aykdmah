@@ -347,8 +347,8 @@ const flowAnswer = asyncHandler(async (req, res) => {
   if (![request.client_id, request.assigned_provider_id].includes(req.user.id)) return forbidden(res, req.t('deny_request_parties'));
   const said = req.body?.answer;
   if (!['yes', 'no'].includes(said)) return error(res, req.t('invalid_data'));
-  const result = await require('../services/completionFlow').answer(request, req.user, said);
-  if (!result.ok) return error(res, req.t('invalid_status'), 409);
+  const result = await require('../services/completionFlow').answer(request, req.user, said, Date.now(), req.body?.reason);
+  if (!result.ok) return error(res, req.t(result.reason === 'reason_required' ? 'flow_reason_required' : 'invalid_status'), result.reason === 'reason_required' ? 400 : 409);
   return success(res, result);
 });
 

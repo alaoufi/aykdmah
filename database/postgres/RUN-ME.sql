@@ -6992,6 +6992,12 @@ CREATE INDEX IF NOT EXISTS idx_broadcast_recipients_ticket ON admin_broadcast_re
 ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS broadcast_id INT NULL;
 INSERT INTO schema_migrations(name) VALUES ('126_admin_broadcasts.sql');
 
+-- migrations/127_admin_voice.sql
+ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS request_id INT NULL;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS low_rating_reason TEXT NULL;
+CREATE INDEX IF NOT EXISTS idx_support_tickets_request ON support_tickets (user_id, request_id);
+INSERT INTO schema_migrations(name) VALUES ('127_admin_voice.sql');
+
 -- updated_at triggers and monotonic sequence synchronization.
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
 BEGIN NEW.updated_at = CURRENT_TIMESTAMP; RETURN NEW; END;

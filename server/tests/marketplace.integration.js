@@ -421,12 +421,30 @@ if (!databaseName) {
       // 5) the requester says «yes» straight away, and «not yet» pushes the question a day on
       const b = await make('Flow B');
       await api('/requests/'+b+'/status',{method:'PUT',token:provider.token,body:{status:'in_progress'}});
-      await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'no'}});
+      await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'no'},expected:400}); // «not yet» needs the reason
+      await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'no',reason:'المقدم لم يصل بعد'}});
       assert.equal((await stepOf(b)).flow_step, 'ask_client');
+      // AYK-531: the confirmations come from the administration, and the answer to «what blocks it?» reaches the administration's inbox
+      const thread = await db.queryOne("SELECT id FROM support_tickets WHERE user_id = ? AND request_id = ? AND topic = 'admin'",[customer.user.id,b]);
+      const said = await db.query('SELECT from_admin, body FROM support_messages WHERE ticket_id = ? ORDER BY id',[thread.id]);
+      assert.ok(said.some(m=>Number(m.from_admin)===1&&/Flow B|«Flow B»/.test(m.body)), 'the administration asked about this request');
+      assert.ok(said.some(m=>Number(m.from_admin)===0&&m.body==='المقدم لم يصل بعد'), 'the answer is in the thread');
+      assert.equal(Number((await db.queryOne('SELECT admin_unread FROM support_tickets WHERE id = ?',[thread.id])).admin_unread)>0,true);
       await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'yes'}});
       assert.equal((await stepOf(b)).status, 'completed');
       await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'maybe'}, expected: 400});
     }
+    // AYK-531: under five stars the reviewer must say why; it is kept privately and reaches the administration
+    const lowRequest = await Request.create({client_id:customer.user.id,title:'Low rating request',description:'test'});
+    await Offer.acceptOffer(await Offer.create({request_id:lowRequest,provider_id:provider.user.id,price:1}),customer.user.id);
+    await Conversation.findOrCreateBetween(customer.user.id,provider.user.id,lowRequest);
+    await api('/requests/'+lowRequest+'/status',{method:'PUT',token:provider.token,body:{status:'in_progress'}});
+    await api('/requests/'+lowRequest+'/status',{method:'PUT',token:customer.token,body:{status:'completed'}});
+    await api('/reviews',{method:'POST',token:customer.token,body:{request_id:lowRequest,rating:3,comment:'عادي'},expected:400});
+    await api('/reviews',{method:'POST',token:customer.token,body:{request_id:lowRequest,rating:3,comment:'عادي',reason:'تأخر كثيرًا'},expected:201});
+    assert.equal((await db.queryOne('SELECT low_rating_reason FROM reviews WHERE request_id = ? AND reviewer_id = ?',[lowRequest,customer.user.id])).low_rating_reason,'تأخر كثيرًا');
+    const lowThread = await db.queryOne("SELECT id FROM support_tickets WHERE user_id = ? AND request_id = ? AND topic = 'admin'",[customer.user.id,lowRequest]);
+    assert.match(JSON.stringify(await db.query('SELECT body FROM support_messages WHERE ticket_id = ?',[lowThread.id])),/تأخر كثيرًا/);
     const Review = require('../models/Review');
     await Review.create({request_id:ownRequest,reviewer_id:customer.user.id,rating:4,comment:'Good provider'});
     const reviewId = await Review.create({request_id:ownRequest,reviewer_id:provider.user.id,rating:3,comment:'Good requester'});

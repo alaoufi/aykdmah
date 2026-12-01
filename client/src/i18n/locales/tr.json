@@ -518,7 +518,9 @@
     "flow_not_yet": "Henüz değil",
     "flow_confirm_hint": "Hizmet veren işin bittiğini bildiriyor. Onaylayın ya da bitmediğini söyleyin; iki gün içinde yanıt gelmezse talep tamamlanmış sayılır.",
     "flow_confirm_yes": "Bittiğini onaylıyorum",
-    "flow_asked_provider": "Hizmet verene şimdi işin bitip bitmediği soruluyor"
+    "flow_asked_provider": "Hizmet verene şimdi işin bitip bitmediği soruluyor",
+    "flow_blocked_q": "Tamamlanmayı engelleyen sorunlar neler?",
+    "flow_blocked_ph": "Sorunu kısaca yazın…"
   },
   "offer": {
     "submit_title": "Fiyat teklifi ver",
@@ -946,7 +948,9 @@
     },
     "published": "Değerlendirmeniz yayınlandı",
     "published_hint": "Teşekkürler. Değerlendirmeniz başkalarının seçim yapmasına yardımcı olur.",
-    "back_to_request": "Talebe geri dön"
+    "back_to_request": "Talebe geri dön",
+    "low_reason_q": "Neden tam memnun kalmadınız?",
+    "low_reason_ph": "Nedeni yönetim için yazın (karşı taraf görmez)…"
   },
   "dispute": {
     "title": "Anlaşmazlık ayrıntıları",

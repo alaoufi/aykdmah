@@ -18,6 +18,7 @@ export default function ReviewPage() {
 
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
+  const [reason, setReason] = useState(''); // under five stars: why, for the administration only (AYK-531)
   const [request, setRequest] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -42,12 +43,14 @@ export default function ReviewPage() {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
+    if (rating < 5 && reason.trim().length < 3) { setError(t('review.low_reason_q')); return; }
     setLoading(true);
     try {
       const fd = new FormData();
       fd.append('request_id', id);
       fd.append('rating', rating);
       fd.append('comment', comment);
+      if (rating < 5) fd.append('reason', reason.trim());
       fd.append('original_language', (i18n.resolvedLanguage || 'ar').toLowerCase().split(/[-_]/)[0]);
       await submitReview(fd);
       setDone(true);
@@ -107,6 +110,17 @@ export default function ReviewPage() {
           value={comment}
           onChange={(e) => setComment(e.target.value)}
         />
+
+        {rating < 5 && (
+          <Input
+            as="textarea"
+            label={`${t('review.low_reason_q')} *`}
+            placeholder={t('review.low_reason_ph')}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            data-testid="review-low-reason"
+          />
+        )}
 
         {error && (
           <div ref={errorRef} role="alert" data-testid="review-error"

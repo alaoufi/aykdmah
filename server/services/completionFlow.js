@@ -6,6 +6,7 @@ const { query, queryOne } = require('../config/database');
 const notificationService = require('./notificationService');
 const { translate } = require('../utils/i18n');
 const logger = require('../utils/logger');
+const adminVoice = require('./adminVoice');
 
 const DAY = 24 * 60 * 60 * 1000;
 const CLIENT_ASKS = 2;       // unanswered days before the provider is asked
@@ -22,6 +23,8 @@ async function tell(userId, type, titleKey, bodyKey, request, nameOf) {
   const who = await person(userId);
   const vars = { title: request.title || '', name: nameOf(who.lang) };
   const link = `/requests/${request.id}`;
+  // From the administration (AYK-531): a message in the person's thread with the administration, and the notice that opens the request.
+  await adminVoice.adminSays(userId, request.id, `${translate(who.lang, titleKey)}\n${translate(who.lang, bodyKey, vars)}`).catch(() => {});
   await notificationService.notifyUser(userId, { type, title: translate(who.lang, titleKey), body: translate(who.lang, bodyKey, vars), link, data: { request_id: request.id } });
 }
 
@@ -55,7 +58,7 @@ async function complete(request) {
 }
 
 // POST answer: 'yes' | 'no' from the person the current step is asking.
-async function answer(request, user, said, now = Date.now()) {
+async function answer(request, user, said, now = Date.now(), reason = '') {
   const step = request.flow_step;
   const isClient = Number(user.id) === Number(request.client_id);
   const isProvider = Number(user.id) === Number(request.assigned_provider_id);
@@ -68,6 +71,11 @@ async function answer(request, user, said, now = Date.now()) {
     return { ok: true, status: 'await_client_confirm' };
   }
   if (said === 'no' && (isClient || isProvider)) {
+    // «What is blocking it?» (AYK-531): the answer is required, kept in the thread with the administration and sent to it.
+    const why = String(reason || '').trim();
+    if (why.length < 3) return { ok: false, reason: 'reason_required' };
+    await adminVoice.ask(user.id, request.id, 'flow_blocked_question', { title: request.title || '' });
+    await adminVoice.userSays(user.id, request.id, why, { title: 'مشاكل تعيق التنفيذ' });
     const next = isClient ? 'ask_client' : 'ask_provider';
     await query('UPDATE requests SET flow_step = ?, flow_asks = 0, flow_next_at = ? WHERE id = ?', [next, new Date(now + DAY), request.id]);
     return { ok: true, status: next };

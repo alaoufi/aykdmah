@@ -518,7 +518,9 @@
     "flow_not_yet": "Not yet",
     "flow_confirm_hint": "The provider says the work is done. Confirm it or tell us it is not; with no reply in two days the request counts as finished.",
     "flow_confirm_yes": "I confirm it is done",
-    "flow_asked_provider": "The provider is now being asked whether it is done"
+    "flow_asked_provider": "The provider is now being asked whether it is done",
+    "flow_blocked_q": "What problems are preventing completion?",
+    "flow_blocked_ph": "Briefly describe the problem…"
   },
   "offer": {
     "submit_title": "Send a price offer",
@@ -946,7 +948,9 @@
     },
     "published": "Your rating has been published",
     "published_hint": "Thank you. Your rating helps others choose.",
-    "back_to_request": "Back to the request"
+    "back_to_request": "Back to the request",
+    "low_reason_q": "Why were you not fully satisfied?",
+    "low_reason_ph": "Write the reason for the administration (the other side does not see it)…"
   },
   "dispute": {
     "title": "Dispute details",

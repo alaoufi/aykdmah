@@ -518,7 +518,9 @@
     "flow_not_yet": "Hindi pa",
     "flow_confirm_hint": "Sabi ng nagseserbisyo, tapos na ang trabaho. Kumpirmahin o sabihing hindi pa; kung walang sagot sa loob ng dalawang araw, ituturing na tapos na.",
     "flow_confirm_yes": "Kinukumpirma kong tapos na",
-    "flow_asked_provider": "Tinatanong na ngayon ang nagseserbisyo kung tapos na"
+    "flow_asked_provider": "Tinatanong na ngayon ang nagseserbisyo kung tapos na",
+    "flow_blocked_q": "Ano ang mga hadlang sa pagtapos?",
+    "flow_blocked_ph": "Ilarawan nang maikli ang problema…"
   },
   "offer": {
     "submit_title": "Mag-alok ng presyo",
@@ -946,7 +948,9 @@
     },
     "published": "Nai-publish na ang iyong rating",
     "published_hint": "Salamat. Nakatutulong ang iyong rating sa iba sa pagpili.",
-    "back_to_request": "Bumalik sa kahilingan"
+    "back_to_request": "Bumalik sa kahilingan",
+    "low_reason_q": "Bakit hindi ka lubos na nasiyahan?",
+    "low_reason_ph": "Isulat ang dahilan para sa administrasyon (hindi ito makikita ng kabila)…"
   },
   "dispute": {
     "title": "Detalye ng dispute",
