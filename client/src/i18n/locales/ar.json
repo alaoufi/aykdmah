@@ -2849,7 +2849,11 @@
     "form_title": "أو أرسل رسالة للإدارة",
     "login_to_write": "سجّل الدخول لترسل رسالة للإدارة وتتابع ردودها.",
     "login": "تسجيل الدخول",
-    "whatsapp_icon": "تواصل مع الدعم الفني"
+    "whatsapp_icon": "تواصل مع الدعم الفني",
+    "topic_broadcast": "رسالة من الإدارة",
+    "broadcast_rate": "قيّم هذه الرسالة",
+    "broadcast_rated": "شكرًا لتقييمك",
+    "broadcast_no_replies": "هذه الرسالة لا تقبل ردودًا."
   },
   "permissions": {
     "microphone": "الميكروفون",

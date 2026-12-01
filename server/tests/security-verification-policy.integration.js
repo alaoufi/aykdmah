@@ -378,4 +378,64 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     assert.equal((await api('/admin/integrations/sms-health/check', { user: admin, method: 'POST' })).data.result.skipped, true, 'no provider set: nothing to probe');
   });
 
+  test('AYK-530: messages from the administration to providers: one by phone, a profession, everyone; replies on or off; who received, read and rated', async () => {
+    const contentTranslation = require('../services/contentTranslation');
+    const plain = await account('admin');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [admin.id]);
+    const category = (await db.queryOne("INSERT INTO categories (name_ar, name_en, slug) VALUES ('سباكة اختبار', 'Test plumbing', 'bc-plumbing') RETURNING id")).id;
+    const other = (await db.queryOne("INSERT INTO categories (name_ar, name_en, slug) VALUES ('كهرباء اختبار', 'Test electric', 'bc-electric') RETURNING id")).id;
+    const makeProvider = async (lang, categoryId, phone) => {
+      const user = await account('provider');
+      await db.query('UPDATE users SET ui_lang = ?, phone = ? WHERE id = ?', [lang, phone, user.id]);
+      await db.query('INSERT INTO provider_profiles (user_id, category_id) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET category_id = EXCLUDED.category_id', [user.id, categoryId]);
+      return user;
+    };
+    const p1 = await makeProvider('en', category, '0555000111'), p2 = await makeProvider('ur', category, '0555000222'), p3 = await makeProvider('ar', other, '0555000333');
+    // only the administration with the users permission
+    for (const user of [undefined, client, provider]) await api('/admin/broadcasts', { user, expected: user ? 403 : 401 });
+    await api('/admin/broadcasts', { user: plain, expected: 403 });
+    // find by phone, any form
+    for (const q of ['0555000111', '+966555000111', '555000111']) assert.deepEqual((await api('/admin/broadcasts/providers?q=' + encodeURIComponent(q), { user: admin })).data.map(r => r.id), [p1.id], q);
+    // preview counts
+    assert.equal((await api('/admin/broadcasts/preview', { user: admin, method: 'POST', body: { audience: 'category', category_id: category } })).data.count, 2);
+    assert.equal((await api('/admin/broadcasts/preview', { user: admin, method: 'POST', body: { audience: 'users', user_ids: [p3.id, client.id] } })).data.count, 1, 'only providers');
+    // validation
+    await api('/admin/broadcasts', { user: admin, method: 'POST', body: { audience: 'all', title: '', body: 'x' }, expected: 400 });
+    await api('/admin/broadcasts', { user: admin, method: 'POST', body: { audience: 'category', category_id: 999999, title: 't', body: 'x' }, expected: 400 });
+    // one provider, replies OFF
+    const one = (await api('/admin/broadcasts', { user: admin, method: 'POST', expected: 201, body: { audience: 'users', user_ids: [p1.id], title: 'تنبيه مهم', body: 'يرجى تحديث بياناتك', replies_allowed: false } })).data;
+    assert.equal(one.recipients, 1);
+    const ticket1 = await db.queryOne("SELECT t.id FROM support_tickets t WHERE t.broadcast_id = ? AND t.user_id = ?", [one.id, p1.id]);
+    const note = await db.queryOne("SELECT title, link FROM notifications WHERE user_id = ? AND type = 'admin_message'", [p1.id]);
+    assert.equal(note.link, '/support/' + ticket1.id);
+    // the recipient reads it (marks it read), cannot reply, can rate 1..5 only
+    const seen = (await api('/support/' + ticket1.id, { user: p1 })).data;
+    assert.equal(seen.broadcast.replies_allowed, false);
+    assert.equal(seen.messages[0].body, 'يرجى تحديث بياناتك');
+    await api('/support/' + ticket1.id + '/messages', { user: p1, method: 'POST', body: { body: 'شكرا' }, expected: 403 });
+    await api('/support/' + ticket1.id + '/rating', { user: p1, method: 'POST', body: { rating: 6 }, expected: 400 });
+    await api('/support/' + ticket1.id + '/rating', { user: p1, method: 'POST', body: { rating: 4 } });
+    await api('/support/' + ticket1.id + '/rating', { user: p2, method: 'POST', body: { rating: 5 }, expected: 404 });
+    // a profession, replies ON: both in the profession, none outside it
+    const group = (await api('/admin/broadcasts', { user: admin, method: 'POST', expected: 201, body: { audience: 'category', category_id: category, title: 'عرض', body: 'نص الرسالة', replies_allowed: true } })).data;
+    assert.equal(group.recipients, 2);
+    assert.equal(Number((await db.queryOne('SELECT COUNT(*) AS n FROM support_tickets WHERE broadcast_id = ? AND user_id = ?', [group.id, p3.id])).n), 0);
+    const ticket2 = await db.queryOne('SELECT id FROM support_tickets WHERE broadcast_id = ? AND user_id = ?', [group.id, p2.id]);
+    await api('/support/' + ticket2.id + '/messages', { user: p2, method: 'POST', body: { body: 'تم' }, expected: 201 });
+    // the recipient's language is kept for each (the notice and the thread are read in it)
+    assert.equal((await db.queryOne('SELECT lang FROM admin_broadcast_recipients WHERE broadcast_id = ? AND user_id = ?', [group.id, p2.id])).lang, 'ur');
+    // everyone
+    const everyone = (await api('/admin/broadcasts', { user: admin, method: 'POST', expected: 201, body: { audience: 'all', title: 'للجميع', body: 'رسالة عامة' } })).data;
+    assert.ok(everyone.recipients >= 3);
+    // the report: who received, read, rated, replied
+    const report = (await api('/admin/broadcasts/' + one.id, { user: admin })).data;
+    assert.equal(report.recipients_count, 1); assert.equal(Number(report.read_count), 1); assert.equal(Number(report.rating_avg), 4);
+    assert.equal(report.recipients[0].user_id, p1.id); assert.ok(report.recipients[0].read_at); assert.equal(report.recipients[0].rating, 4);
+    const groupReport = (await api('/admin/broadcasts/' + group.id, { user: admin })).data;
+    assert.equal(Number(groupReport.replies_count), 1); assert.equal(groupReport.recipients.length, 2);
+    assert.ok((await api('/admin/broadcasts', { user: admin })).data.length >= 3);
+    assert.match(JSON.stringify(await db.query("SELECT action FROM activity_logs WHERE action = 'admin.broadcast.send'")), /admin\.broadcast\.send/);
+    assert.ok(contentTranslation.LANGS.includes('ur'));
+  });
+
 }

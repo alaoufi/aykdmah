@@ -53,3 +53,10 @@ export async function testSmsAccount(to) { const { data } = await api.post('/adm
 // AYK-528: the link to the SMS provider: its state and the table of outages.
 export async function getSmsHealth(days = 30) { const { data } = await api.get('/admin/integrations/sms-health', { params: { days } }); return data.data; }
 export async function checkSmsHealth() { const { data } = await api.post('/admin/integrations/sms-health/check'); return data.data; }
+
+// AYK-530: messages from the administration to providers.
+export async function findBroadcastProviders(q) { const { data } = await api.get('/admin/broadcasts/providers', { params: { q } }); return data.data; }
+export async function previewBroadcast(payload) { const { data } = await api.post('/admin/broadcasts/preview', payload); return data.data; }
+export async function sendBroadcast(payload) { const { data } = await api.post('/admin/broadcasts', payload); return data; }
+export async function listBroadcasts() { const { data } = await api.get('/admin/broadcasts'); return data.data; }
+export async function getBroadcast(id) { const { data } = await api.get(`/admin/broadcasts/${id}`); return data.data; }

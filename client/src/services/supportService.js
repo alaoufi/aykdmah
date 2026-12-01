@@ -59,3 +59,9 @@ export async function adminSupportWhatsAppHandled(id, handled = true) {
   const { data } = await api.put(`/admin/support/whatsapp/${id}`, { handled });
   return data.data;
 }
+
+// AYK-530: the reader's rating (1..5) of a message from the administration.
+export async function rateSupport(id, rating) {
+  const { data } = await api.post(`/support/${id}/rating`, { rating });
+  return data.data;
+}

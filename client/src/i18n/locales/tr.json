@@ -2820,7 +2820,11 @@
     "form_title": "Ya da yönetime mesaj gönderin",
     "login_to_write": "Yönetime mesaj göndermek ve yanıtları takip etmek için giriş yapın.",
     "login": "Giriş yap",
-    "whatsapp_icon": "Teknik destekle iletişime geç"
+    "whatsapp_icon": "Teknik destekle iletişime geç",
+    "topic_broadcast": "Yönetimden mesaj",
+    "broadcast_rate": "Bu mesajı puanlayın",
+    "broadcast_rated": "Puanınız için teşekkürler",
+    "broadcast_no_replies": "Bu mesaj yanıt kabul etmiyor."
   },
   "permissions": {
     "microphone": "Mikrofon",

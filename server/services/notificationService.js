@@ -17,7 +17,7 @@ const PHONE_TYPES = new Set([
   'request_new', 'request_contact', 'new_offer', 'offer_accepted', 'offer_rejected', 'request_withdrawn',
   'request_completed', 'request_reminder', 'request_warranty', 'admin_assigned', 'new_review', 'support_reply', 'support_new',
   'dispute_opened', 'dispute_message', 'dispute_status', 'dispute_resolved', 'admin_new_ip', 'sms_low_balance',
-  'request_flow_started', 'request_flow_ask', 'request_flow_confirm', 'sms_outage', 'sms_recovered',
+  'request_flow_started', 'request_flow_ask', 'request_flow_confirm', 'sms_outage', 'sms_recovered', 'admin_message',
 ]);
 
 function pushNotice(userId, notification, { type, title, body, link, data }) {

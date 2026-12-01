@@ -2820,7 +2820,11 @@
     "form_title": "O magpadala ng mensahe sa admin",
     "login_to_write": "Mag-sign in para magpadala ng mensahe sa admin at masubaybayan ang mga sagot.",
     "login": "Mag-sign in",
-    "whatsapp_icon": "Makipag-ugnayan sa technical support"
+    "whatsapp_icon": "Makipag-ugnayan sa technical support",
+    "topic_broadcast": "Mensahe mula sa administrasyon",
+    "broadcast_rate": "I-rate ang mensaheng ito",
+    "broadcast_rated": "Salamat sa iyong rating",
+    "broadcast_no_replies": "Hindi tumatanggap ng sagot ang mensaheng ito."
   },
   "permissions": {
     "microphone": "Mikropono",

@@ -8,7 +8,7 @@ DO $ayk_fresh$ BEGIN
   IF EXISTS (
     SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = current_schema() AND c.relkind IN ('r','p','v','m','f')
-      AND c.relname IN ('account_number_aliases','activity_logs','ad_admin_messages','ad_campaigns','ad_media','ad_placement_pricing','ad_stats_daily','ads','api_integrations','api_usage_logs','auth_rate_limits','call_diagnostics','call_reports','calls','categories','chat_forward_receipts','cities','conversation_archives','conversation_participants','conversations','countries','device_reports','dialect_term_flags','dialect_terms','directory_contacts','dispute_access_logs','dispute_evidence','dispute_messages','dispute_status_logs','disputes','district_name_cleanup_','districts','entity_views','governorates','install_lock','ip_geo_cache','location_shares','message_files','message_hidden','message_translations','messages','native_push_tokens','notifications','offers','payments','phone_codes','provider_badges','provider_coverage_districts','provider_profiles','push_subscriptions','referral_count_rewards','referral_rewards','regions','request_files','request_translations','requests','review_reports','review_translations','review_votes','reviews','roles','saved_providers','schema_migrations','security_events','services','settings','sms_account','sms_health_state','sms_outages','subscription_plans','subscription_rules','subscriptions','support_messages','support_tickets','support_whatsapp_contacts','translation_memory','translation_usage','ui_text_overrides','uploaded_media','user_blocks','user_profiles','user_verifications','users','verification_audit','verification_otps','verification_requests','visit_days','wallet_transactions','withdrawal_requests')
+      AND c.relname IN ('account_number_aliases','activity_logs','ad_admin_messages','ad_campaigns','ad_media','ad_placement_pricing','ad_stats_daily','admin_broadcast_recipients','admin_broadcasts','ads','api_integrations','api_usage_logs','auth_rate_limits','call_diagnostics','call_reports','calls','categories','chat_forward_receipts','cities','conversation_archives','conversation_participants','conversations','countries','device_reports','dialect_term_flags','dialect_terms','directory_contacts','dispute_access_logs','dispute_evidence','dispute_messages','dispute_status_logs','disputes','district_name_cleanup_','districts','entity_views','governorates','install_lock','ip_geo_cache','location_shares','message_files','message_hidden','message_translations','messages','native_push_tokens','notifications','offers','payments','phone_codes','provider_badges','provider_coverage_districts','provider_profiles','push_subscriptions','referral_count_rewards','referral_rewards','regions','request_files','request_translations','requests','review_reports','review_translations','review_votes','reviews','roles','saved_providers','schema_migrations','security_events','services','settings','sms_account','sms_health_state','sms_outages','subscription_plans','subscription_rules','subscriptions','support_messages','support_tickets','support_whatsapp_contacts','translation_memory','translation_usage','ui_text_overrides','uploaded_media','user_blocks','user_profiles','user_verifications','users','verification_audit','verification_otps','verification_requests','visit_days','wallet_transactions','withdrawal_requests')
   ) THEN
     RAISE EXCEPTION 'AY KHIDMA bootstrap requires a fresh database schema; use journaled migrations for an existing installation';
   END IF;
@@ -6962,6 +6962,34 @@ CREATE TABLE IF NOT EXISTS sms_outages (
 );
 CREATE INDEX IF NOT EXISTS idx_sms_outages_started ON sms_outages (started_at);
 INSERT INTO schema_migrations(name) VALUES ('125_sms_health.sql');
+
+-- migrations/126_admin_broadcasts.sql
+CREATE TABLE IF NOT EXISTS admin_broadcasts (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  body TEXT NOT NULL,
+  audience VARCHAR(12) NOT NULL,
+  category_id INT NULL,
+  replies_allowed SMALLINT NOT NULL DEFAULT 0,
+  recipients_count INT NOT NULL DEFAULT 0,
+  created_by INT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_admin_broadcasts_created ON admin_broadcasts (created_at);
+CREATE TABLE IF NOT EXISTS admin_broadcast_recipients (
+  id SERIAL PRIMARY KEY,
+  broadcast_id INT NOT NULL,
+  user_id INT NOT NULL,
+  ticket_id INT NULL,
+  lang VARCHAR(8) NULL,
+  read_at TIMESTAMP NULL,
+  rating SMALLINT NULL,
+  rated_at TIMESTAMP NULL,
+  CONSTRAINT uq_broadcast_recipient UNIQUE (broadcast_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_broadcast_recipients_ticket ON admin_broadcast_recipients (ticket_id);
+ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS broadcast_id INT NULL;
+INSERT INTO schema_migrations(name) VALUES ('126_admin_broadcasts.sql');
 
 -- updated_at triggers and monotonic sequence synchronization.
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$

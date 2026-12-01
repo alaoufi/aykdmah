@@ -2820,7 +2820,11 @@
     "form_title": "Or send a message to the administration",
     "login_to_write": "Sign in to send a message to the administration and follow its replies.",
     "login": "Sign in",
-    "whatsapp_icon": "Contact technical support"
+    "whatsapp_icon": "Contact technical support",
+    "topic_broadcast": "Message from the administration",
+    "broadcast_rate": "Rate this message",
+    "broadcast_rated": "Thank you for your rating",
+    "broadcast_no_replies": "This message does not accept replies."
   },
   "permissions": {
     "microphone": "Microphone",

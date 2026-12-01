@@ -15,7 +15,7 @@ import ProblemNotice from '../components/common/ProblemNotice';
 import SupportWhatsApp from '../components/support/SupportWhatsApp';
 
 const TOPICS = ['support', 'complaint', 'suggestion', 'admin'];
-const ICONS = { support: '🛠️', complaint: '⚠️', suggestion: '💡', admin: '🏛️' };
+const ICONS = { support: '🛠️', complaint: '⚠️', suggestion: '💡', admin: '🏛️', broadcast: '📣' };
 
 // Technical support and complaints, two ways (AYK-212): a WhatsApp chat with the number set in the
 // admin settings (open to guests too), or a message to the administration (AYK-046) that reaches the

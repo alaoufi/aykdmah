@@ -33,6 +33,8 @@ export const NAV_GROUPS = [
       { to: '/admin/marketers',     icon: '💳', labelKey: 'admin.marketers',       perm: 'wallets.manage' },
       // AYK-505 (the owner: «اجمع المتشابهات: المستخدمين ورصيد المستخدمين ورسائل المستخدمين»): the users' messages sit with the users.
       { to: '/admin/support',       icon: '📨', labelKey: 'support.admin_title',   perm: 'users.manage' },
+      // AYK-530: messages from the administration to providers (one, a profession, everyone). Arabic only (the admin area).
+      { to: '/admin/broadcasts',    icon: '📣', label: 'مراسلة مقدمي الخدمة',        perm: 'users.manage' },
     ],
   },
   {
