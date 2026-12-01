@@ -92,6 +92,23 @@ async function taqnyatSend({ credentials, config, to, message }) {
   return { provider_id: data?.messageId ? String(data.messageId) : null };
 }
 
+// AYK-523 (the owner: show the remaining balance and warn before it runs out): Taqnyat's own balance call, GET /account/balance with the
+// same Bearer token (their documentation: dev.taqnyat.sa). It exists only on Taqnyat's own host; an account posted through another
+// gateway's address has no such call here. The answer's balance is a string like "2044.000", in the currency it names (SAR).
+const TAQNYAT_BALANCE_URL = 'https://api.taqnyat.sa/account/balance';
+async function taqnyatBalance({ credentials, config }, fetcher = providerFetch) {
+  const token = credentials?.token;
+  if (!token) throw new Error('missing taqnyat credentials');
+  const host = new URL(smsGatewayUrl(credentials.api_url || config?.api_url, TAQNYAT_URL, TAQNYAT_HOSTS)).hostname.toLowerCase();
+  if (host !== 'api.taqnyat.sa') return { supported: false };
+  const r = await fetcher(TAQNYAT_BALANCE_URL, { method: 'GET', headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw providerError('taqnyat', r.status, data, [token]);
+  const balance = Number(data?.balance);
+  if (!Number.isFinite(balance)) throw new Error('taqnyat: no balance in the answer');
+  return { supported: true, balance, currency: String(data.currency || 'SAR').slice(0, 8), status: data.accountStatus ? String(data.accountStatus).slice(0, 30) : null, expires: data.accountExpiryDate ? String(data.accountExpiryDate).slice(0, 20) : null };
+}
+
 // The provider's own reason (never a secret) is shown to administrators when
 // they test an integration, instead of a generic failure.
 function providerError(name, status, data, secrets = []) {
@@ -159,6 +176,7 @@ module.exports = {
       noUrlInSecrets(data.credentials, ['token']);
     },
     send: taqnyatSend,
+    balance: taqnyatBalance,
   },
   '4jawaly': {
     label: '4jawaly SMS',

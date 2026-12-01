@@ -115,6 +115,7 @@ async function startOtp({ user, method, identifier, ip = null, locale = 'ar' }) 
         config:      integration?.config || {},
         to: identifier, message,
       });
+      require('./smsBalanceWatch').checkAfterSend().catch(() => {});
     }
     await ApiIntegration.logUsage({
       integration_id: integration?.id || null, type: method, provider: adapter.name || integration?.provider,

@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   listIntegrations, getIntegrationProviders, createIntegration,
-  updateIntegration, deleteIntegration, testIntegration,
+  updateIntegration, deleteIntegration, testIntegration, getIntegrationBalance,
 } from '../../services/integrationService';
 import { apiError } from '../../services/api';
 import Modal from '../../components/common/Modal';
@@ -106,6 +106,7 @@ export default function AdminIntegrationsPage() {
   const [testTarget, setTestTarget] = useState('');
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
+  const [balanceNote, setBalanceNote] = useState(null);
   const [confirm, setConfirm] = useState({ open: false });
   const editVersion = useRef(0);
   const saveInFlight = useRef(false);
@@ -195,6 +196,16 @@ export default function AdminIntegrationsPage() {
     });
   };
 
+  // الإدارة بالعربية فقط: نصوص الرصيد لا تدخل ملفات اللغات
+  const onBalance = async (it) => {
+    setBalanceNote({ id: it.id, text: '…', ok: true });
+    try {
+      const r = await getIntegrationBalance(it.id);
+      if (!r?.supported) return setBalanceNote({ id: it.id, ok: false, text: 'هذا المزود لا يوفّر قراءة الرصيد.' });
+      setBalanceNote({ id: it.id, ok: true, text: `الرصيد المتبقي: ${r.balance} ${r.currency || ''}${r.expires ? ` — ينتهي الاشتراك: ${r.expires}` : ''}` });
+    } catch (e) { setBalanceNote({ id: it.id, ok: false, text: apiError(e) }); }
+  };
+
   const onTest = async (it) => {
     if (testInFlight.current) return;
     testInFlight.current = true;
@@ -281,11 +292,20 @@ export default function AdminIntegrationsPage() {
                   className="px-3 py-1.5 rounded-pill text-[11.5px] font-semibold bg-info-soft text-info hover:opacity-80 disabled:opacity-60">
                   {testing ? '…' : t('integration.test')}
                 </button>
+                {it.type === 'sms' && it.provider === 'taqnyat' && (
+                  <button onClick={() => onBalance(it)} data-testid="balance-btn"
+                    className="px-3 py-1.5 rounded-pill text-[11.5px] font-semibold bg-success-soft text-success hover:opacity-80">
+                    الرصيد
+                  </button>
+                )}
                 <button onClick={() => onDelete(it)}
                   className="px-3 py-1.5 rounded-pill text-[11.5px] font-semibold bg-danger-soft text-danger hover:opacity-80">
                   {t('admin.delete')}
                 </button>
               </div>
+              {balanceNote?.id === it.id && (
+                <div data-testid="balance-note" className={`mt-2 text-[12px] ${balanceNote.ok ? 'text-success' : 'text-danger'}`}>{balanceNote.text}</div>
+              )}
             </div>
           ))}
         </div>

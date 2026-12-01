@@ -29,6 +29,11 @@ export async function deleteIntegration(id) {
   await api.delete(`/admin/integrations/${id}`);
 }
 
+export async function getIntegrationBalance(id) {
+  const { data } = await api.get(`/admin/integrations/${id}/balance`);
+  return data.data;
+}
+
 export async function testIntegration(id, payload = {}) {
   const { data } = await api.post(`/admin/integrations/${id}/test`, payload);
   return data.data;

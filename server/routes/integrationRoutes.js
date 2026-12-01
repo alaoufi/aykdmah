@@ -13,6 +13,7 @@ router.post('/', c.create);
 router.get('/:id', c.get);
 router.put('/:id', c.update);
 router.delete('/:id', c.remove);
+router.get('/:id/balance', c.balance);
 router.post('/:id/test', c.test);
 
 module.exports = router;

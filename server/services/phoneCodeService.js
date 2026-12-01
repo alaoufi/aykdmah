@@ -58,6 +58,7 @@ async function sendCode({ phone, purpose, ip = null, lang = 'ar' }) {
     await query('DELETE FROM phone_codes WHERE phone = ? AND purpose = ? AND consumed_at IS NULL', [phone, purpose]);
     throw fail('sms_failed', 502);
   }
+  require('./smsBalanceWatch').checkAfterSend().catch(() => {}); // AYK-523: warns the administrators before the balance runs out
   return { required: true, sent: true, length: policy.otp_length, ttl_minutes: policy.otp_ttl_minutes, resend_seconds: policy.otp_resend_seconds };
 }
 

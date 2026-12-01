@@ -6918,6 +6918,11 @@ INSERT INTO schema_migrations(name) VALUES ('120_users_hidden.sql');
 UPDATE settings SET setting_value = '4' WHERE setting_key = 'verify_otp_length' AND setting_value <> '4';
 INSERT INTO schema_migrations(name) VALUES ('121_otp_exactly_four.sql');
 
+-- migrations/122_sms_low_balance_threshold.sql
+INSERT INTO settings (setting_key, setting_value, setting_type, setting_group, is_public, description) VALUES
+('sms_low_balance_threshold', '20', 'number', 'auth', 0, 'حد تنبيه رصيد الرسائل النصية (بالريال)');
+INSERT INTO schema_migrations(name) VALUES ('122_sms_low_balance_threshold.sql');
+
 -- updated_at triggers and monotonic sequence synchronization.
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
 BEGIN NEW.updated_at = CURRENT_TIMESTAMP; RETURN NEW; END;

@@ -29,3 +29,21 @@ html[data-template="grid"] .ayk-provider-tile > :not(a) { order: 3; justify-cont
 
 /* A warm page for the default colours in the light mode only; the other colours and dark mode keep their own. */
 html[data-template="grid"][data-palette="brand"]:not([data-theme="dark"]):not([data-contrast="high"]) body { background: #FFF6EA; }
+
+/* The providers list of a signed-in member (components/catalog/MatchingProviders.jsx): the same tile look.
+   Two columns on a phone; the photo and name are centred, the long bio is left to the profile page. */
+html[data-template="grid"] .ayk-match-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 768px) { html[data-template="grid"] .ayk-match-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { html[data-template="grid"] .ayk-match-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+html[data-template="grid"] .ayk-match-grid > li.tone-provider {
+  background: rgb(var(--color-surface, 255 255 255)) !important;
+  border: 1px solid rgb(var(--color-border, 240 223 200) / .7) !important;
+  border-radius: 26px; padding: 14px 8px 12px; text-align: center;
+  box-shadow: 0 10px 26px rgb(var(--color-primary, 164 81 48) / .12);
+}
+html[data-template="grid"] .ayk-match-grid [data-testid="provider-card-head"] { flex-direction: column; text-align: center; gap: 6px; }
+html[data-template="grid"] .ayk-match-grid [data-testid="provider-card-head"] > :first-child { width: 76px; height: 76px; }
+html[data-template="grid"] .ayk-match-grid [data-testid="provider-card-head"] .flex,
+html[data-template="grid"] .ayk-match-grid li .flex-wrap { justify-content: center; }
+html[data-template="grid"] .ayk-match-grid [data-testid="provider-bio"] { display: none; }
+html[data-template="grid"] .ayk-match-grid [data-testid="provider-card-actions"] { justify-content: center; }

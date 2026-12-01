@@ -81,6 +81,20 @@ const remove = asyncHandler(async (req, res) => {
   return success(res, null, req.t('deleted'));
 });
 
+// GET /admin/integrations/:id/balance — the remaining balance, for gateways that can tell it (Taqnyat). Nothing is changed.
+const balance = asyncHandler(async (req, res) => {
+  const integration = await ApiIntegration.findById(req.params.id, { includeSecrets: true });
+  if (!integration) return notFound(res);
+  const adapter = integrations.getAdapter(integration.type, integration.provider);
+  if (!adapter?.balance) return success(res, { supported: false });
+  try {
+    return success(res, await adapter.balance({ credentials: integration.credentials || {}, config: integration.config || {} }));
+  } catch (err) {
+    // The provider's own reason, never a secret (providerError masks the token).
+    return error(res, err.providerMessage || 'تعذر قراءة الرصيد من المزود', 502);
+  }
+});
+
 // POST /admin/integrations/:id/test
 // Sends a minimal test request through the adapter and persists the result.
 const test = asyncHandler(async (req, res) => {
@@ -151,4 +165,4 @@ const usage = asyncHandler(async (req, res) => {
   return paginate(res, items, total, page, limit);
 });
 
-module.exports = { list, get, create, update, remove, test, providers, usage };
+module.exports = { balance, list, get, create, update, remove, test, providers, usage };

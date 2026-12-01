@@ -50,6 +50,19 @@ for (const viewport of wanted) {
     await page.context().close();
   }
 }
+
+// A signed-in member's home lists providers too (MatchingProviders): the grid applies there as well.
+for (const viewport of wanted) {
+  const client = fixtures.clients[2];
+  const page = await openAs({ token: client.token, viewport });
+  await page.addInitScript(() => { try { localStorage.setItem('ayk_theme_prefs', JSON.stringify({ template: 'grid' })); } catch (_) { /* private mode */ } });
+  await goto(page, '/'); await settle(page, 1500);
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-template') === 'grid', null, { timeout: 15000 }).catch(() => {});
+  const cols = await page.evaluate(() => { const g = document.querySelector('.ayk-match-grid'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length : -1; });
+  check(`UI template member ${viewport}: providers list has ${WANT[viewport]} columns`, cols === WANT[viewport], `got ${cols}`);
+  check(`UI template member ${viewport}: nothing runs past the edge`, (await overflow(page)) <= 0, `overflow ${await overflow(page)}`);
+  await page.context().close();
+}
 await close();
 saveReport('ui-template-grid');
 process.exit(summary('UI template grid').length ? 1 : 0);
