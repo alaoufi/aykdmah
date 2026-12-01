@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS admin_broadcasts (
   body TEXT NOT NULL,
   audience VARCHAR(12) NOT NULL,
   category_id INT NULL,
+  region_id INT NULL,
   replies_allowed SMALLINT NOT NULL DEFAULT 0,
   recipients_count INT NOT NULL DEFAULT 0,
   created_by INT NULL,

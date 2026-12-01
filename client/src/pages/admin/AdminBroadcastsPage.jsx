@@ -3,22 +3,23 @@
 // received it, who read it and how they rated it. The admin area is Arabic only, so these words are not in the locale files.
 import { useEffect, useState } from 'react';
 import { findBroadcastProviders, previewBroadcast, sendBroadcast, listBroadcasts, getBroadcast } from '../../services/integrationService';
-import { listCategoriesAdmin } from '../../services/adminService';
+import { listCategoriesAdmin, adminListRegions } from '../../services/adminService';
 import { apiError } from '../../services/api';
 import { askConfirm } from '../../components/common/AppDialog';
 import AdminPageHeader from '../../components/admin/AdminPageHeader';
 
-const AUDIENCES = [['users', 'مقدم خدمة محدد (بالرقم)'], ['category', 'حسب المهنة'], ['all', 'جميع مقدمي الخدمة']];
+const AUDIENCES = [['users', 'مقدم خدمة محدد (بالرقم)'], ['filter', 'حسب المهنة والمنطقة'], ['all', 'جميع مقدمي الخدمة']];
 const LANG_NAMES = { ar: 'العربية', en: 'English', ur: 'اردو', bn: 'বাংলা', hi: 'हिन्दी', ml: 'മലയാളം', fil: 'Filipino', id: 'Indonesia', ne: 'नेपाली', am: 'አማርኛ', tr: 'Türkçe' };
 const when = value => (value ? new Date(value).toLocaleString('ar-SA', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 const stars = value => (value ? '★'.repeat(value) + '☆'.repeat(5 - value) : '—');
 
 export default function AdminBroadcastsPage() {
-  const [form, setForm] = useState({ audience: 'users', category_id: '', title: '', body: '', replies_allowed: false });
+  const [form, setForm] = useState({ audience: 'users', category_id: '', region_id: '', title: '', body: '', replies_allowed: false });
   const [picked, setPicked] = useState([]);
   const [q, setQ] = useState('');
   const [found, setFound] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [regions, setRegions] = useState([]);
   const [count, setCount] = useState(null);
   const [note, setNote] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -26,22 +27,22 @@ export default function AdminBroadcastsPage() {
   const [open, setOpen] = useState(null);
 
   const loadList = async () => { try { setRows(await listBroadcasts()); } catch (e) { setNote({ bad: true, text: apiError(e) }); } };
-  useEffect(() => { loadList(); listCategoriesAdmin().then(c => setCategories(Array.isArray(c) ? c : c?.items || [])).catch(() => {}); }, []);
-  const payload = () => ({ audience: form.audience, category_id: form.category_id || undefined, user_ids: picked.map(p => p.id) });
+  useEffect(() => { loadList(); adminListRegions().then(r => setRegions(Array.isArray(r) ? r : r?.items || [])).catch(() => {}); listCategoriesAdmin().then(c => setCategories(Array.isArray(c) ? c : c?.items || [])).catch(() => {}); }, []);
+  const payload = () => ({ audience: form.audience, category_id: form.category_id || undefined, region_id: form.region_id || undefined, user_ids: picked.map(p => p.id) });
   useEffect(() => {
     let live = true; setCount(null);
-    const ready = form.audience === 'all' || (form.audience === 'category' && form.category_id) || (form.audience === 'users' && picked.length);
+    const ready = form.audience === 'all' || (form.audience === 'filter' && (form.category_id || form.region_id)) || (form.audience === 'users' && picked.length);
     if (!ready) return undefined;
     previewBroadcast(payload()).then(r => { if (live) setCount(r.count); }).catch(() => {});
     return () => { live = false; };
-  }, [form.audience, form.category_id, picked]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [form.audience, form.category_id, form.region_id, picked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const search = async () => { try { setFound(await findBroadcastProviders(q)); } catch (e) { setNote({ bad: true, text: apiError(e) }); } };
   const set = key => e => setForm(f => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const add = p => { if (!picked.some(x => x.id === p.id)) setPicked(list => [...list, p]); };
 
   const onSend = async () => {
-    const who = form.audience === 'all' ? 'جميع مقدمي الخدمة' : form.audience === 'category' ? 'مقدمي المهنة المختارة' : 'المحددين';
+    const who = form.audience === 'all' ? 'جميع مقدمي الخدمة' : form.audience === 'filter' ? 'مقدمي المهنة والمنطقة المختارتين' : 'المحددين';
     if (!await askConfirm({ title: 'إرسال الرسالة', message: `ستصل الرسالة إلى ${count ?? '؟'} مقدم خدمة (${who}) وتُرسل فورًا ولا تُسحب. متابعة؟`, tone: 'warning' })) return;
     setBusy(true); setNote(null);
     try {
@@ -81,11 +82,18 @@ export default function AdminBroadcastsPage() {
                 <button type="button" className="ms-1.5" aria-label="إزالة" onClick={() => setPicked(list => list.filter(x => x.id !== p.id))}>✕</button></span>))}</div>}
           </div>
         )}
-        {form.audience === 'category' && (
-          <select className="select" value={form.category_id} onChange={set('category_id')} data-testid="bc-category">
-            <option value="">اختر المهنة…</option>
-            {categories.map(c => <option key={c.id} value={c.id}>{c.name_ar}</option>)}
-          </select>
+        {form.audience === 'filter' && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            <select className="select" value={form.category_id} onChange={set('category_id')} data-testid="bc-category" aria-label="المهنة">
+              <option value="">كل المهن</option>
+              {categories.map(c => <option key={c.id} value={c.id}>{c.name_ar}</option>)}
+            </select>
+            <select className="select" value={form.region_id} onChange={set('region_id')} data-testid="bc-region" aria-label="المنطقة">
+              <option value="">كل المناطق</option>
+              {regions.map(r => <option key={r.id} value={r.id}>{r.name_ar}</option>)}
+            </select>
+            <p className="sm:col-span-2 text-[12px] text-fg-muted m-0">اختر مهنة أو منطقة أو الاثنتين معًا (مثل: سباكون في منطقة الرياض).</p>
+          </div>
         )}
         <label className="block text-[13px] font-semibold">عنوان الرسالة
           <input className="input mt-1" maxLength={200} value={form.title} onChange={set('title')} data-testid="bc-title" />
@@ -111,7 +119,7 @@ export default function AdminBroadcastsPage() {
               {rows.map(r => (
                 <tr key={r.id} className="border-t border-border cursor-pointer hover:bg-surface-alt" onClick={() => show(r.id)} data-testid="bc-row">
                   <td className="p-1.5">{when(r.created_at)}</td><td className="p-1.5 font-semibold">{r.title}</td>
-                  <td className="p-1.5">{r.audience === 'all' ? 'الجميع' : r.audience === 'category' ? `مهنة: ${r.category_name || ''}` : 'أفراد'}</td>
+                  <td className="p-1.5">{r.audience === 'all' ? 'الجميع' : (r.audience === 'category' || r.audience === 'filter') ? [r.category_name && `مهنة: ${r.category_name}`, r.region_name && `منطقة: ${r.region_name}`].filter(Boolean).join(' · ') : 'أفراد'}</td>
                   <td className="p-1.5">{r.recipients_count}</td><td className="p-1.5">{r.read_count}</td>
                   <td className="p-1.5">{r.rating_count > 0 ? `${r.rating_avg} (${r.rating_count})` : '—'}</td>
                   <td className="p-1.5">{Number(r.replies_allowed) ? r.replies_count : 'مغلقة'}</td>

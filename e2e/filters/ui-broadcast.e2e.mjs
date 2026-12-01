@@ -12,6 +12,13 @@ for (const viewport of wanted) {
   const label = `UI broadcast ${viewport}`;
   await admin.getByTestId('broadcast-form').waitFor({ timeout: 30000 });
   check(`${label}: send is off until the form is filled`, await admin.getByTestId('bc-send').isDisabled(), '');
+  // the profession + region filter shows the count of those who match
+  await admin.getByTestId('aud-filter').click();
+  const regionOptions = await admin.getByTestId('bc-region').locator('option').count();
+  check(`${label}: the region list is offered next to the profession`, regionOptions > 1, `options ${regionOptions}`);
+  await admin.getByTestId('bc-region').selectOption({ index: 1 }); await settle(admin, 800);
+  check(`${label}: choosing a region shows how many providers it reaches`, /سيصل إلى \d+ مقدم/.test(await admin.getByTestId('bc-count').innerText()), await admin.getByTestId('bc-count').innerText());
+  await admin.getByTestId('aud-users').click();
   // one provider, found by phone
   const row = await api('/admin/broadcasts/providers?q=' + encodeURIComponent(String(provider.phone || '').slice(-8)), { token: fixtures.adminToken });
   const phone = String(provider.phone || '');

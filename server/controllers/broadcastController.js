@@ -5,7 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { query } = require('../config/database');
 
 const fail = (res, err) => error(res, err.status ? err.message : 'تعذر تنفيذ العملية', err.status || 500);
-const options = body => ({ audience: body?.audience, category_id: body?.category_id, user_ids: body?.user_ids });
+const options = body => ({ audience: body?.audience, category_id: body?.category_id, region_id: body?.region_id, user_ids: body?.user_ids });
 
 const find = asyncHandler(async (req, res) => success(res, await service.searchProviders(req.query.q)));
 const preview = asyncHandler(async (req, res) => success(res, { count: await service.preview(options(req.body)) }));

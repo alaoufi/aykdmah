@@ -5,19 +5,24 @@ const { query, queryOne, transaction } = require('../config/database');
 const notificationService = require('./notificationService');
 const contentTranslation = require('./contentTranslation');
 
-const AUDIENCES = ['users', 'category', 'all'];
+const AUDIENCES = ['users', 'category', 'filter', 'all'];
 const MAX_USERS = 50;
 const text = value => (typeof value === 'string' ? value.replace(/\0/g, '').trim() : '');
 const ACTIVE = "u.role = 'provider' AND u.is_active = 1 AND u.is_blocked = 0 AND u.deleted_at IS NULL";
 
 // The providers an audience means: [{ id, ui_lang }].
-async function audience({ audience: kind, category_id, user_ids }) {
+async function audience({ audience: kind, category_id, region_id, user_ids }) {
   if (kind === 'all') return query(`SELECT u.id, u.ui_lang FROM users u WHERE ${ACTIVE} ORDER BY u.id`);
-  if (kind === 'category') {
-    const id = Number(category_id);
-    if (!Number.isSafeInteger(id) || id < 1) return [];
-    return query(`SELECT u.id, u.ui_lang FROM users u JOIN provider_profiles pp ON pp.user_id = u.id
-      WHERE ${ACTIVE} AND (pp.category_id = ? OR EXISTS (SELECT 1 FROM services s WHERE s.category_id = ? AND pp.service_ids @> to_jsonb(s.id))) ORDER BY u.id`, [id, id]);
+  if (kind === 'category' || kind === 'filter') {
+    // A profession and/or a region (the region of the provider's city); at least one of them.
+    const id = Number(category_id), region = Number(region_id);
+    const hasCategory = Number.isSafeInteger(id) && id > 0, hasRegion = Number.isSafeInteger(region) && region > 0;
+    if (!hasCategory && !hasRegion) return [];
+    const where = [ACTIVE]; const params = [];
+    if (hasCategory) { where.push('(pp.category_id = ? OR EXISTS (SELECT 1 FROM services s WHERE s.category_id = ? AND pp.service_ids @> to_jsonb(s.id)))'); params.push(id, id); }
+    if (hasRegion) { where.push('c.region_id = ?'); params.push(region); }
+    return query(`SELECT u.id, u.ui_lang FROM users u LEFT JOIN provider_profiles pp ON pp.user_id = u.id LEFT JOIN cities c ON c.id = u.city_id
+      WHERE ${where.join(' AND ')} ORDER BY u.id`, params);
   }
   if (kind === 'users') {
     const ids = [...new Set((Array.isArray(user_ids) ? user_ids : []).map(Number).filter(n => Number.isSafeInteger(n) && n > 0))].slice(0, MAX_USERS);
@@ -51,15 +56,15 @@ async function inLanguage(title, body, lang, cache) {
   return cache.get(lang);
 }
 
-async function send({ title, body, audience: kind, category_id, user_ids, replies_allowed, adminId }) {
+async function send({ title, body, audience: kind, category_id, region_id, user_ids, replies_allowed, adminId }) {
   title = text(title).slice(0, 200); body = text(body);
   if (!title || !body || body.length > 4000) throw Object.assign(new Error('اكتب عنوان الرسالة ونصها (حتى 4000 حرف)'), { status: 400 });
   if (!AUDIENCES.includes(kind)) throw Object.assign(new Error('اختر من تصل إليه الرسالة'), { status: 400 });
-  const recipients = await audience({ audience: kind, category_id, user_ids });
+  const recipients = await audience({ audience: kind, category_id, region_id, user_ids });
   if (!recipients.length) throw Object.assign(new Error('لا يوجد مقدمو خدمة بهذا الاختيار'), { status: 400 });
   const replies = replies_allowed ? 1 : 0;
-  const inserted = await query(`INSERT INTO admin_broadcasts (title, body, audience, category_id, replies_allowed, recipients_count, created_by)
-    VALUES (?, ?, ?, ?, ?, ?, ?)`, [title, body, kind, kind === 'category' ? Number(category_id) : null, replies, recipients.length, adminId]);
+  const inserted = await query(`INSERT INTO admin_broadcasts (title, body, audience, category_id, region_id, replies_allowed, recipients_count, created_by)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [title, body, kind, Number(category_id) > 0 ? Number(category_id) : null, Number(region_id) > 0 ? Number(region_id) : null, replies, recipients.length, adminId]);
   const broadcast = { id: inserted.insertId };
   const cache = new Map();
   let delivered = 0;
@@ -83,12 +88,12 @@ async function send({ title, body, audience: kind, category_id, user_ids, replie
 }
 
 async function list() {
-  return query(`SELECT b.*, c.name_ar AS category_name,
+  return query(`SELECT b.*, c.name_ar AS category_name, rg.name_ar AS region_name,
       (SELECT COUNT(*) FROM admin_broadcast_recipients r WHERE r.broadcast_id = b.id AND r.read_at IS NOT NULL) AS read_count,
       (SELECT COUNT(*) FROM admin_broadcast_recipients r WHERE r.broadcast_id = b.id AND r.rating IS NOT NULL) AS rating_count,
       (SELECT ROUND(AVG(r.rating)::numeric, 2) FROM admin_broadcast_recipients r WHERE r.broadcast_id = b.id AND r.rating IS NOT NULL) AS rating_avg,
       (SELECT COUNT(*) FROM support_messages m JOIN support_tickets t ON t.id = m.ticket_id WHERE t.broadcast_id = b.id AND m.from_admin = 0) AS replies_count
-    FROM admin_broadcasts b LEFT JOIN categories c ON c.id = b.category_id ORDER BY b.id DESC LIMIT 100`);
+    FROM admin_broadcasts b LEFT JOIN categories c ON c.id = b.category_id LEFT JOIN regions rg ON rg.id = b.region_id ORDER BY b.id DESC LIMIT 100`);
 }
 
 async function detail(id) {

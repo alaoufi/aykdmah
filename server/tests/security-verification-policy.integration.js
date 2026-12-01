@@ -402,6 +402,16 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     // validation
     await api('/admin/broadcasts', { user: admin, method: 'POST', body: { audience: 'all', title: '', body: 'x' }, expected: 400 });
     await api('/admin/broadcasts', { user: admin, method: 'POST', body: { audience: 'category', category_id: 999999, title: 't', body: 'x' }, expected: 400 });
+    // region (a provider's city's region), alone and with a profession
+    const region = (await db.queryOne("INSERT INTO regions (name_ar, name_en) VALUES ('منطقة اختبار', 'Test region') RETURNING id")).id;
+    const city = (await db.queryOne("INSERT INTO cities (name_ar, name_en, region_id) VALUES ('مدينة اختبار', 'Test city', ?) RETURNING id", [region])).id;
+    await db.query('UPDATE users SET city_id = ? WHERE id = ?', [city, p1.id]);
+    const countFor = async body => (await api('/admin/broadcasts/preview', { user: admin, method: 'POST', body })).data.count;
+    assert.equal(await countFor({ audience: 'filter', region_id: region }), 1, 'a region alone');
+    assert.equal(await countFor({ audience: 'filter', region_id: region, category_id: category }), 1, 'region and profession together');
+    assert.equal(await countFor({ audience: 'filter', region_id: region, category_id: other }), 0, 'the profession must match too');
+    assert.equal(await countFor({ audience: 'filter', category_id: category }), 2, 'a profession alone');
+    assert.equal(await countFor({ audience: 'filter' }), 0, 'neither: nobody');
     // one provider, replies OFF
     const one = (await api('/admin/broadcasts', { user: admin, method: 'POST', expected: 201, body: { audience: 'users', user_ids: [p1.id], title: 'تنبيه مهم', body: 'يرجى تحديث بياناتك', replies_allowed: false } })).data;
     assert.equal(one.recipients, 1);
