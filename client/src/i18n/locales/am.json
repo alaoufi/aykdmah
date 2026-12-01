@@ -413,7 +413,8 @@
     "who_are_you": "አገልግሎት ጠያቂ ነዎት ወይስ አገልግሎት ሰጪ?",
     "own_profession_label": "ሙያዬን አላገኘሁም? እዚህ ይጻፉ",
     "own_profession_send": "ላክ",
-    "own_profession_message": "ሙያዬ በዝርዝሩ ውስጥ የለም፣ እባክዎ ያክሉት፦ {{name}}"
+    "own_profession_message": "ሙያዬ በዝርዝሩ ውስጥ የለም፣ እባክዎ ያክሉት፦ {{name}}",
+    "sms_otp": "የማረጋገጫ ኮድዎ፦ {{code}}\nይህን ኮድ ለማንም አያጋሩ\ntrbhh.sa"
   },
   "request": {
     "create_title": "አዲስ ጥያቄ ይፍጠሩ",

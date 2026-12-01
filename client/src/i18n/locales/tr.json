@@ -413,7 +413,8 @@
     "who_are_you": "Hizmet arayan mısınız, hizmet veren mi?",
     "own_profession_label": "Mesleğimi bulamadım? Buraya yazın",
     "own_profession_send": "Gönder",
-    "own_profession_message": "Mesleğim listede yok, lütfen ekleyin: {{name}}"
+    "own_profession_message": "Mesleğim listede yok, lütfen ekleyin: {{name}}",
+    "sms_otp": "Doğrulama kodunuz: {{code}}\nBu kodu kimseyle paylaşmayın\ntrbhh.sa"
   },
   "request": {
     "create_title": "Yeni talep oluştur",

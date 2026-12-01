@@ -267,4 +267,16 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     assert.throws(() => verification.generateOtp(10), /Invalid OTP length/);
   });
 
+  test('AYK-521: the verification SMS uses the text the administration edited, and ignores an edit that lost the code', async () => {
+    const { otpSmsText } = require('../utils/otpMessage');
+    await db.query("DELETE FROM ui_text_overrides WHERE text_key = 'auth.sms_otp'");
+    assert.equal(await otpSmsText('4821', 'en'), 'Your verification code is: 4821\nDo not share this code with anyone\ntrbhh.sa');
+    await db.query("INSERT INTO ui_text_overrides (lang, text_key, text_value) VALUES ('en', 'auth.sms_otp', 'Code {{code}} - keep it private')");
+    assert.equal(await otpSmsText('4821', 'en'), 'Code 4821 - keep it private');
+    assert.equal(await otpSmsText('4821', 'ar'), 'رمز التحقق الخاص بك هو: 4821\nلا تشارك الرمز مع شخص آخر\ntrbhh.sa', 'another language is untouched');
+    await db.query("UPDATE ui_text_overrides SET text_value = 'Code without the number' WHERE lang = 'en' AND text_key = 'auth.sms_otp'");
+    assert.match(await otpSmsText('4821', 'en'), /4821/, 'an edit without {{code}} is ignored');
+    await db.query("DELETE FROM ui_text_overrides WHERE text_key = 'auth.sms_otp'");
+  });
+
 }

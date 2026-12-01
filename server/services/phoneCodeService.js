@@ -25,7 +25,7 @@ async function smsAvailable() {
   return Boolean(adapter?.send && integration);
 }
 
-async function sendCode({ phone, purpose, ip = null }) {
+async function sendCode({ phone, purpose, ip = null, lang = 'ar' }) {
   if (!PURPOSES.includes(purpose)) throw fail('invalid_data');
   phone = normalizePhone(phone);
   if (!validPhone(phone)) throw fail('invalid_phone');
@@ -48,7 +48,7 @@ async function sendCode({ phone, purpose, ip = null }) {
     [phone, purpose, UserVerification.hashCode(code), policy.otp_max_attempts, policy.otp_ttl_minutes, ip]);
   });
 
-  const message = `أي خدمة: رمز التحقق ${code} — صالح ${policy.otp_ttl_minutes} دقائق. Ay Khidma code: ${code}`;
+  const message = await require('../utils/otpMessage').otpSmsText(code, lang);
   try {
     await adapter.send({ credentials: integration.credentials || {}, config: integration.config || {}, to: phone, message });
   } catch (err) {

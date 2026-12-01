@@ -413,7 +413,8 @@
     "who_are_you": "আপনি কি সেবা প্রার্থী নাকি সেবা প্রদানকারী?",
     "own_profession_label": "আমার পেশা পাইনি? এখানে লিখুন",
     "own_profession_send": "পাঠান",
-    "own_profession_message": "আমার পেশা তালিকায় নেই, অনুগ্রহ করে যোগ করুন: {{name}}"
+    "own_profession_message": "আমার পেশা তালিকায় নেই, অনুগ্রহ করে যোগ করুন: {{name}}",
+    "sms_otp": "আপনার যাচাইকরণ কোড: {{code}}\nএই কোড কারও সাথে শেয়ার করবেন না\ntrbhh.sa"
   },
   "request": {
     "create_title": "একটি নতুন অনুরোধ তৈরি করুন",

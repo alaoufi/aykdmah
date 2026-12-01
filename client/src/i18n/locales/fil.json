@@ -413,7 +413,8 @@
     "who_are_you": "Ikaw ba ay humihingi ng serbisyo o nagbibigay ng serbisyo?",
     "own_profession_label": "Hindi nakita ang aking propesyon? Isulat dito",
     "own_profession_send": "Ipadala",
-    "own_profession_message": "Wala sa listahan ang aking propesyon, pakidagdag: {{name}}"
+    "own_profession_message": "Wala sa listahan ang aking propesyon, pakidagdag: {{name}}",
+    "sms_otp": "Ang iyong verification code ay: {{code}}\nHuwag ibahagi ang code na ito kaninuman\ntrbhh.sa"
   },
   "request": {
     "create_title": "Gumawa ng bagong kahilingan",

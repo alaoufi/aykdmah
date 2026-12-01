@@ -271,7 +271,7 @@ const sendPhoneCode = asyncHandler(async (req, res) => {
   // A reset for an unknown number answers like a sent code, so numbers cannot be probed.
   if (['reset', 'login'].includes(purpose) && !existing) return success(res, { required: true, sent: true }, req.t('code_sent'));
   try {
-    const result = await phoneCodes.sendCode({ phone, purpose, ip: req.ip });
+    const result = await phoneCodes.sendCode({ phone, purpose, ip: req.ip, lang: req.lang });
     return success(res, result, req.t('code_sent'));
   } catch (err) {
     const key = { throttled: 'phone_code_throttled', daily_limit: 'phone_code_daily_limit', sms_failed: 'sms_failed' }[err.message];
