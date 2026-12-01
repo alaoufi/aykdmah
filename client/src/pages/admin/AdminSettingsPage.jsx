@@ -9,6 +9,8 @@ import AdminPageHeader from '../../components/admin/AdminPageHeader';
 import { apiError } from '../../services/api';
 import { localizedSettingLabel } from '../../data/settingLabels';
 import { askConfirm } from '../../components/common/AppDialog';
+import SmsAccountTab from '../../components/admin/SmsAccountTab';
+import { useAuth } from '../../hooks/useAuth';
 
 const GROUP_ICONS = {
   general: '⚙️',
@@ -18,6 +20,7 @@ const GROUP_ICONS = {
   payments: '💳',
   notifications: '🔔',
   files: '📎',
+  sms: '✉️',
   system: '🛠️',
 };
 
@@ -47,9 +50,13 @@ const HANDLED_BY_CUSTOM_UI = new Set([
 
 export default function AdminSettingsPage() {
   const { t } = useTranslation();
+  const { user: me } = useAuth();
+  const isSuper = Number(me?.is_super_admin) === 1;
   const confirmAdminChange = useAdminConfirmation();
   const TABS = [
     { key: 'auth',          label: t('admin.settings_auth') },
+    // AYK-527: the SMS provider account, for the super administrator only (the server refuses everyone else).
+    ...(isSuper ? [{ key: 'sms', label: 'الرسائل النصية' }] : []),
     { key: 'general',       label: t('admin.settings_general') },
     { key: 'map',           label: t('admin.settings_map') },
     { key: 'requests',      label: t('admin.settings_requests') },
@@ -365,6 +372,8 @@ export default function AdminSettingsPage() {
           )}
         </div>
       )}
+
+      {activeTab === 'sms' && isSuper && <SmsAccountTab />}
 
       {/* === GENERIC TABS (general / map / requests / payments / notifications / files) === */}
       {activeTab === 'payments' && (

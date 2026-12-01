@@ -282,4 +282,61 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     await db.query("DELETE FROM ui_text_overrides WHERE text_key = 'auth.sms_otp'");
   });
 
+  test('AYK-527: the SMS account of the panel: super administrator only, key encrypted and never returned, test through a fake transport', async () => {
+    const smsAccount = require('../services/smsAccount');
+    const integrations = require('../services/integrations');
+    const plain = await account('admin');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [admin.id]);
+    // 403 for everyone but the super administrator
+    for (const user of [undefined, client, provider]) await api('/admin/sms-account', { user, expected: user ? 403 : 401 });
+    await api('/admin/sms-account', { user: plain, expected: 403 });
+    await api('/admin/sms-account', { user: plain, method: 'PUT', body: { provider: 'taqnyat', api_key: 'x' }, expected: 403 });
+    assert.equal((await api('/admin/sms-account', { user: admin })).data.configured, false);
+    // an unsafe address is refused
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'custom', api_url: 'https://127.0.0.1/send', api_key: 'SECRETKEY-9876' }, expected: 400 });
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'custom', api_url: 'http://sms.example.com/send', api_key: 'SECRETKEY-9876' }, expected: 400 });
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'taqnyat', sender: 'AnyService' }, expected: 400 }); // no key at all
+    // save: the key is in the database only encrypted, and not in the answer, the status or the log
+    const saved = await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'taqnyat', sender: 'AnyService', api_key: 'SECRETKEY-9876' } });
+    assert.doesNotMatch(JSON.stringify(saved), /SECRETKEY/);
+    assert.equal(saved.data.key_last4, '9876');
+    const stored = await db.queryOne('SELECT * FROM sms_account WHERE id = 1');
+    assert.doesNotMatch(JSON.stringify(stored), /SECRETKEY/);
+    assert.equal(require('../utils/encryption').decrypt(stored.api_key_encrypted), 'SECRETKEY-9876');
+    const logs = JSON.stringify(await db.query("SELECT * FROM activity_logs WHERE action LIKE 'admin.sms.%'"));
+    assert.doesNotMatch(logs, /SECRETKEY/);
+    assert.match(logs, /admin\.sms\.save/);
+    assert.match(logs, /api\.taqnyat\.sa/);
+    // changing the provider with the key left empty keeps the key
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'msegat', sender: 'AnyService', username: 'acct' } });
+    assert.equal(require('../utils/encryption').decrypt((await db.queryOne('SELECT api_key_encrypted FROM sms_account WHERE id = 1')).api_key_encrypted), 'SECRETKEY-9876');
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'taqnyat', sender: 'AnyService' } });
+    // every site SMS goes through the panel account now; the test goes out with the saved set-up, through a fake transport
+    const seen = [];
+    smsAccount._setTransport(async request => { seen.push(request); return { status: 201, text: JSON.stringify({ statusCode: 201 }) }; });
+    try {
+      const { adapter } = await integrations.resolveActive('sms');
+      assert.equal(adapter, smsAccount.panelAdapter);
+      await adapter.send({ to: '+966512345678', message: 'code 4821' });
+      assert.equal(seen[0].headers.Authorization, 'Bearer SECRETKEY-9876');
+      assert.deepEqual(JSON.parse(seen[0].body), { recipients: ['966512345678'], body: 'code 4821', sender: 'AnyService' });
+      await api('/admin/sms-account/test', { user: admin, method: 'POST', body: { to: '0512345678' } });
+      assert.equal(seen.length, 2);
+      // an answer without the success mark is a failure
+      smsAccount._setTransport(async () => ({ status: 200, text: JSON.stringify({ statusCode: 400 }) }));
+      await api('/admin/sms-account/test', { user: admin, method: 'POST', body: { to: '0512345678' }, expected: 502 });
+      smsAccount._setTransport(async () => ({ status: 500, text: '{}' }));
+      await api('/admin/sms-account/test', { user: admin, method: 'POST', body: { to: '0512345678' }, expected: 502 });
+      // five tests an hour (three used so far, failed ones count)
+      smsAccount._setTransport(async () => ({ status: 201, text: '{"statusCode":201}' }));
+      for (let i = 0; i < 2; i += 1) await api('/admin/sms-account/test', { user: admin, method: 'POST', body: { to: '0512345678' } });
+      await api('/admin/sms-account/test', { user: admin, method: 'POST', body: { to: '0512345678' }, expected: 429 });
+    } finally { smsAccount._setTransport(null); }
+    // back to the server set-up: the row goes, the activity is logged
+    await api('/admin/sms-account', { user: admin, method: 'DELETE' });
+    assert.equal((await api('/admin/sms-account', { user: admin })).data.configured, false);
+    assert.notEqual((await integrations.resolveActive('sms')).adapter, smsAccount.panelAdapter);
+    assert.match(JSON.stringify(await db.query("SELECT action FROM activity_logs WHERE action = 'admin.sms.remove'")), /admin\.sms\.remove/);
+  });
+
 }

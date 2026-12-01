@@ -64,6 +64,11 @@ function listAllTypes() {
 // Resolve the active adapter for a type. Returns { adapter, integration }
 // where integration may be null (in which case the noop fallback is used).
 async function resolveActive(type) {
+  // AYK-527: an SMS account kept from the admin panel comes first; without one (or when it is unusable) the integrations page decides.
+  if (type === 'sms') {
+    const panel = require('../smsAccount');
+    if (await panel.load().catch(() => null)) return { adapter: panel.panelAdapter, integration: { id: null, provider: 'panel', credentials: {}, config: {} } };
+  }
   const ApiIntegration = require('../../models/ApiIntegration');
   const integration = await ApiIntegration.findActive(type);
   if (integration) {
