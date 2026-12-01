@@ -48,6 +48,10 @@ const HANDLED_BY_CUSTOM_UI = new Set([
   'referral_commission_percent',
 ]);
 
+// AYK-526: settings with a fixed list of allowed values are chosen from a drop-down, so nothing unavailable can be typed.
+// A saved value outside the list shows as the first choice (the server treats it the same way).
+const FIXED_CHOICES = { verify_otp_length: ['4', '5', '6', '7', '8'] };
+
 export default function AdminSettingsPage() {
   const { t } = useTranslation();
   const { user: me } = useAuth();
@@ -496,6 +500,15 @@ function SettingRow({ it, update, t }) {
               {(it.setting_value === 'true' || it.setting_value === true) ? t('common.yes') : t('common.no')}
             </span>
           </label>
+        ) : FIXED_CHOICES[it.setting_key] ? (
+          <select
+            value={FIXED_CHOICES[it.setting_key].includes(String(it.setting_value)) ? String(it.setting_value) : FIXED_CHOICES[it.setting_key][0]}
+            onChange={(e) => update(it.setting_key, e.target.value)}
+            data-testid={`setting-choice-${it.setting_key}`}
+            className="w-full md:w-40 px-4 py-2.5 rounded-card border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-[14px]"
+          >
+            {FIXED_CHOICES[it.setting_key].map(v => <option key={v} value={v}>{v}</option>)}
+          </select>
         ) : isLong ? (
           <textarea
             value={it.setting_value || ''}

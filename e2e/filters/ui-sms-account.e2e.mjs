@@ -32,7 +32,14 @@ for (const viewport of wanted) {
   check(`${label}: the test button appears`, await page.getByTestId('sms-test').isVisible(), '');
   check(`${label}: nothing runs past the edge`, (await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, '');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${viewport}-after.png`, fullPage: true });
+  // AYK-526: the code length is a drop-down of exactly 4..8
+  await page.getByRole('button', { name: 'المصادقة والحسابات' }).first().click();
+  const choice = page.getByTestId('setting-choice-verify_otp_length');
+  await choice.waitFor({ timeout: 15000 }).catch(() => {});
+  const options = await choice.locator('option').allInnerTexts().catch(() => []);
+  check(`${label}: the code length offers exactly 4,5,6,7,8`, options.join(',') === '4,5,6,7,8', options.join(','));
   // back to the server set-up
+  await page.getByRole('button', { name: 'الرسائل النصية' }).first().click();
   page.once('dialog', d => d.accept());
   await page.getByTestId('sms-back').click();
   await page.getByRole('button', { name: /تأكيد|متابعة|نعم|حذف/ }).last().click({ timeout: 3000 }).catch(() => {});
