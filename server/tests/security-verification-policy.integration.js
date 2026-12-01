@@ -256,15 +256,18 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
       return db.query(sql, args);
     } }), err => err === databaseError);
   });
-  test('AYK-519: the verification code is exactly four digits, whatever an old saved setting says', async () => {
+  test('AYK-519/526: the verification code has 4 digits unless the administration sets 5 to 8; anything else means 4', async () => {
     const verification = require('../services/verificationService');
-    for (const stored of ['4', '6', '8', '10', 'abc', '']) {
-      await db.query("UPDATE settings SET setting_value = ? WHERE setting_key = 'verify_otp_length'", [stored]);
-      assert.equal((await verification.getPolicy()).otp_length, 4, `saved value «${stored}»`);
-    }
-    for (let i = 0; i < 300; i += 1) assert.match(verification.generateOtp(4), /^\d{4}$/);
-    assert.throws(() => verification.generateOtp(6), /Invalid OTP length/);
-    assert.throws(() => verification.generateOtp(10), /Invalid OTP length/);
+    const expected = { '4': 4, '5': 5, '6': 6, '8': 8, '3': 4, '9': 4, '10': 4, 'abc': 4, '': 4 };
+    try {
+      for (const [stored, want] of Object.entries(expected)) {
+        await db.query("UPDATE settings SET setting_value = ? WHERE setting_key = 'verify_otp_length'", [stored]);
+        assert.equal((await verification.getPolicy()).otp_length, want, `saved value «${stored}»`);
+      }
+    } finally { await db.query("UPDATE settings SET setting_value = '4' WHERE setting_key = 'verify_otp_length'"); }
+    for (const n of [4, 5, 6, 8]) for (let i = 0; i < 100; i += 1) assert.match(verification.generateOtp(n), new RegExp(`^\\d{${n}}$`));
+    assert.throws(() => verification.generateOtp(3), /Invalid OTP length/);
+    assert.throws(() => verification.generateOtp(9), /Invalid OTP length/);
   });
 
   test('AYK-521: the verification SMS uses the text the administration edited, and ignores an edit that lost the code', async () => {
