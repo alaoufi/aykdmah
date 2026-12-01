@@ -413,7 +413,8 @@
     "who_are_you": "Apakah Anda pencari layanan atau penyedia layanan?",
     "own_profession_label": "Profesi saya tidak ada? Tulis di sini",
     "own_profession_send": "Kirim",
-    "own_profession_message": "Profesi saya tidak ada di daftar, mohon ditambahkan: {{name}}"
+    "own_profession_message": "Profesi saya tidak ada di daftar, mohon ditambahkan: {{name}}",
+    "sms_otp": "Kode verifikasi Anda: {{code}}\nJangan bagikan kode ini kepada siapa pun\ntrbhh.sa"
   },
   "request": {
     "create_title": "Buat permintaan baru",

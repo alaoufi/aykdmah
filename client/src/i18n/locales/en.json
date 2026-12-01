@@ -413,7 +413,8 @@
     "who_are_you": "Are you a service requester or a service provider?",
     "own_profession_label": "Didn't find my profession? Write it here",
     "own_profession_send": "Send",
-    "own_profession_message": "My profession is not in the list, please add it: {{name}}"
+    "own_profession_message": "My profession is not in the list, please add it: {{name}}",
+    "sms_otp": "Your verification code is: {{code}}\nDo not share this code with anyone\ntrbhh.sa"
   },
   "request": {
     "create_title": "Create a new request",

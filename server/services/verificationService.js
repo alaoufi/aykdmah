@@ -87,7 +87,7 @@ async function startOtp({ user, method, identifier, ip = null, locale = 'ar' }) 
 
   const message = method === 'email'
     ? `${code}` // long-form HTML built below
-    : require('../utils/otpMessage').otpSmsText(code);
+    : await require('../utils/otpMessage').otpSmsText(code, locale);
   const subject = 'AY KHIDMA — Verification code';
   const html = `
     <div style="font-family:Cairo,system-ui,sans-serif;direction:${locale==='ar'?'rtl':'ltr'};max-width:480px;margin:auto;padding:24px">

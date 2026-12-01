@@ -413,7 +413,8 @@
     "who_are_you": "کیا آپ سروس کے طلبگار ہیں یا سروس فراہم کرنے والے؟",
     "own_profession_label": "میرا پیشہ نہیں ملا؟ یہاں لکھیں",
     "own_profession_send": "بھیجیں",
-    "own_profession_message": "میرا پیشہ فہرست میں نہیں ہے، براہ کرم شامل کریں: {{name}}"
+    "own_profession_message": "میرا پیشہ فہرست میں نہیں ہے، براہ کرم شامل کریں: {{name}}",
+    "sms_otp": "آپ کا تصدیقی کوڈ ہے: {{code}}\nیہ کوڈ کسی کے ساتھ شیئر نہ کریں\ntrbhh.sa"
   },
   "request": {
     "create_title": "نئی درخواست بنائیں",

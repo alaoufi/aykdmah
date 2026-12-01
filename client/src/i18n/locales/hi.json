@@ -413,7 +413,8 @@
     "who_are_you": "क्या आप सेवा चाहने वाले हैं या सेवा प्रदाता?",
     "own_profession_label": "मेरा पेशा नहीं मिला? यहाँ लिखें",
     "own_profession_send": "भेजें",
-    "own_profession_message": "मेरा पेशा सूची में नहीं है, कृपया जोड़ें: {{name}}"
+    "own_profession_message": "मेरा पेशा सूची में नहीं है, कृपया जोड़ें: {{name}}",
+    "sms_otp": "आपका सत्यापन कोड है: {{code}}\nयह कोड किसी के साथ साझा न करें\ntrbhh.sa"
   },
   "request": {
     "create_title": "नया अनुरोध बनाएं",
