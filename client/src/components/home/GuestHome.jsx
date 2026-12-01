@@ -116,13 +116,13 @@ export default function GuestHome() {
 
       {tab === 'providers' && <section data-testid="guest-providers">
         <h2 className="text-[16px] font-extrabold text-fg mb-1.5">{t('home.guest_providers')}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5" aria-busy={providers === null}>
+        <div className="ayk-provider-grid grid grid-cols-1 sm:grid-cols-2 gap-1.5" aria-busy={providers === null}>
           {providers === null ? Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-14 rounded-card bg-surface-alt animate-pulse" />)
             : !providers.length ? (filtered ? noneHere('home.guest_none_providers') : <div className="col-span-full"><BoardEmpty kind="providers" /></div>)
               : shownProviders.map(row => (
                 // AYK-435: a visitor sees the contact icons too; the chat asks them to sign in first.
-                <div key={row.id} className="tone-provider rounded-card px-2.5 py-2 flex items-center gap-2.5" data-testid="guest-provider">
-                  <Link to={`/providers/${row.id}`} className="min-w-0 flex-1 flex items-center gap-2.5 no-underline">
+                <div key={row.id} className="ayk-provider-tile tone-provider rounded-card px-2.5 py-2 flex items-center gap-2.5" data-testid="guest-provider">
+                  <Link to={`/providers/${row.id}`} className="ayk-tile-link min-w-0 flex-1 flex items-center gap-2.5 no-underline">
                     {row.avatar
                       ? <img src={row.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" loading="lazy" />
                       : <span className="w-10 h-10 rounded-full grid place-items-center bg-brand-50 text-[18px] shrink-0" aria-hidden="true">🛠️</span>}

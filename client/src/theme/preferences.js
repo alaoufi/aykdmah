@@ -114,7 +114,16 @@ const CONTRAST = {
     fg: '#FFFFFF', 'fg-muted': '#F0F0F0', 'fg-subtle': '#D6D6D6', 'primary-text': '#FFFFFF' },
 };
 
-export const DEFAULT_PREFS = { mode: 'light', palette: 'brand', contrast: false, scale: 'm' };
+// AYK-517 (the owner: «اجعل الشكل الحالي قالبًا يختاره الزائر»): a TEMPLATE is a whole look of the site (layout, shapes,
+// type), not just a colour. The look the site has today is the template «classic» and stays the default and always
+// available; any new look is added here as another entry and chosen by the visitor, never imposed. The choice is kept
+// on the visitor's device and written on <html data-template="…">, which a new look's styles key on.
+export const TEMPLATES = {
+  classic: { label: 'theme.template_classic' },
+  // «خ1 شبكي»: chosen by the owner from the previews; its styles (styles/template-grid.css) load only when it is chosen.
+  grid: { label: 'theme.template_grid', css: () => import('../styles/template-grid.css') },
+};
+export const DEFAULT_PREFS = { mode: 'light', palette: 'brand', contrast: false, scale: 'm', template: 'classic' };
 
 export function normalizePrefs(value = {}) {
   return {
@@ -122,6 +131,7 @@ export function normalizePrefs(value = {}) {
     palette: Object.prototype.hasOwnProperty.call(PALETTES, value.palette) ? value.palette : DEFAULT_PREFS.palette,
     contrast: value.contrast === true,
     scale: Object.prototype.hasOwnProperty.call(SCALES, value.scale) ? value.scale : DEFAULT_PREFS.scale,
+    template: Object.prototype.hasOwnProperty.call(TEMPLATES, value.template) ? value.template : DEFAULT_PREFS.template,
   };
 }
 

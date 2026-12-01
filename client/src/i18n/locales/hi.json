@@ -71,7 +71,7 @@
     "mode_light": "हल्का",
     "mode_dark": "गहरा",
     "mode_system": "डिवाइस अनुसार",
-    "color": "थीम",
+    "color": "रंग",
     "palette_brand": "ब्रांड रंग",
     "palette_burgundy": "बरगंडी",
     "text_size": "अक्षर का आकार",
@@ -83,7 +83,10 @@
     "palette_saudi": "सऊदी",
     "palette_desert": "रेगिस्तानी",
     "palette_mountain": "पहाड़ी",
-    "palette_sea": "समुद्री"
+    "palette_sea": "समुद्री",
+    "template": "साइट टेम्पलेट",
+    "template_classic": "क्लासिक (वर्तमान)",
+    "template_grid": "ग्रिड"
   },
   "language": {
     "label": "भाषा",
@@ -786,7 +789,7 @@
     "method_whatsapp": "व्हाट्सएप",
     "method_email": "ईमेल",
     "method_nafath": "नफ़ाथ",
-    "hint_sms": "हम आपके फ़ोन पर 6 अंकों का कोड भेजते हैं",
+    "hint_sms": "हम आपके फ़ोन पर 4 अंकों का कोड भेजते हैं",
     "hint_whatsapp": "हम कोड व्हाट्सएप पर भेजते हैं",
     "hint_email": "हम आपके ईमेल पर लिंक या कोड भेजते हैं",
     "hint_nafath": "नफ़ाथ ऐप में अपने राष्ट्रीय आईडी नंबर से सत्यापन करें",

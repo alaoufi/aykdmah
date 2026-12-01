@@ -45,7 +45,7 @@ router.post(
     body('identifier').optional({ checkFalsy: true }).isString().isLength({ min: 1, max: 200 }),
     body('email').optional({ checkFalsy: true }).isString().isLength({ min: 1, max: 200 }),
     body('password').if((value, { req }) => !req.body.phone_code).isString().isLength({ min: 1, max: 4096 }),
-    body('phone_code').optional({ values: 'falsy' }).isString().matches(/^\d{4,10}$/),
+    body('phone_code').optional({ values: 'falsy' }).isString().matches(/^\d{4}$/),
   ],
   validate,
   authController.login

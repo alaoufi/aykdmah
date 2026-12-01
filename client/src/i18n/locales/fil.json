@@ -71,7 +71,7 @@
     "mode_light": "Maliwanag",
     "mode_dark": "Madilim",
     "mode_system": "Ayon sa device",
-    "color": "Tema",
+    "color": "Mga kulay",
     "palette_brand": "Brand",
     "palette_burgundy": "Burgundy",
     "text_size": "Laki ng text",
@@ -83,7 +83,10 @@
     "palette_saudi": "Saudi",
     "palette_desert": "Desyerto",
     "palette_mountain": "Bundok",
-    "palette_sea": "Dagat"
+    "palette_sea": "Dagat",
+    "template": "Template ng site",
+    "template_classic": "Classic (kasalukuyan)",
+    "template_grid": "Grid"
   },
   "language": {
     "label": "Wika",
@@ -786,7 +789,7 @@
     "method_whatsapp": "WhatsApp",
     "method_email": "Email",
     "method_nafath": "Nafath",
-    "hint_sms": "Magpapadala kami ng 6-digit na code sa iyong mobile",
+    "hint_sms": "Magpapadala kami ng 4-digit na code sa iyong mobile",
     "hint_whatsapp": "Ipapadala namin ang verification code sa WhatsApp",
     "hint_email": "Magpapadala kami ng link o code sa iyong email",
     "hint_nafath": "I-verify gamit ang iyong National ID sa Nafath app",

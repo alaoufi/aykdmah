@@ -79,7 +79,7 @@ async function verifyCode({ phone, purpose, code }) {
     }
     const expected = Buffer.from(UserVerification.hashCode(String(code || '')), 'hex');
     const actual = Buffer.from(String(row.code_hash), 'hex');
-    if (!/^\d{4,10}$/.test(String(code || '')) || actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
+    if (!/^\d{4}$/.test(String(code || '')) || actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
       await conn.execute('UPDATE phone_codes SET attempts = attempts + 1 WHERE id = ?', [row.id]);
       return { ok: false, reason: 'invalid_code', remaining: Math.max(0, row.max_attempts - row.attempts - 1) };
     }

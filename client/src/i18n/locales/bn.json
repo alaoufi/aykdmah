@@ -71,7 +71,7 @@
     "mode_light": "হালকা",
     "mode_dark": "গাঢ়",
     "mode_system": "ডিভাইস অনুযায়ী",
-    "color": "থিম",
+    "color": "রং",
     "palette_brand": "ব্র্যান্ড",
     "palette_burgundy": "বারগান্ডি",
     "text_size": "লেখার আকার",
@@ -83,7 +83,10 @@
     "palette_saudi": "সৌদি",
     "palette_desert": "মরুভূমি",
     "palette_mountain": "পাহাড়ি",
-    "palette_sea": "সামুদ্রিক"
+    "palette_sea": "সামুদ্রিক",
+    "template": "সাইটের টেমপ্লেট",
+    "template_classic": "ক্লাসিক (বর্তমান)",
+    "template_grid": "গ্রিড"
   },
   "language": {
     "label": "ভাষা",
@@ -786,7 +789,7 @@
     "method_whatsapp": "হোয়াটসঅ্যাপ",
     "method_email": "ইমেইল",
     "method_nafath": "নফাথ",
-    "hint_sms": "আমরা আপনার ফোনে ৬ সংখ্যার কোড পাঠাই",
+    "hint_sms": "আমরা আপনার ফোনে ৪ সংখ্যার কোড পাঠাই",
     "hint_whatsapp": "আমরা হোয়াটসঅ্যাপের মাধ্যমে কোড পাঠাই",
     "hint_email": "আমরা আপনার ইমেইলে লিংক বা কোড পাঠাই",
     "hint_nafath": "নফাথ অ্যাপে জাতীয় পরিচয়পত্র নম্বর দিয়ে যাচাই করুন",

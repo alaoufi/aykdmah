@@ -71,7 +71,7 @@
     "mode_light": "Light",
     "mode_dark": "Dark",
     "mode_system": "Match device",
-    "color": "Theme",
+    "color": "Colors",
     "palette_brand": "Brand",
     "palette_burgundy": "Burgundy",
     "text_size": "Text size",
@@ -83,7 +83,10 @@
     "palette_saudi": "Saudi",
     "palette_desert": "Desert",
     "palette_mountain": "Mountain",
-    "palette_sea": "Sea"
+    "palette_sea": "Sea",
+    "template": "Site template",
+    "template_classic": "Classic (current)",
+    "template_grid": "Grid"
   },
   "language": {
     "label": "Language",
@@ -786,7 +789,7 @@
     "method_whatsapp": "WhatsApp",
     "method_email": "Email",
     "method_nafath": "Nafath",
-    "hint_sms": "We send a 6-digit code to your phone",
+    "hint_sms": "We send a 4-digit code to your phone",
     "hint_whatsapp": "We send the code over WhatsApp",
     "hint_email": "We send a link or code to your inbox",
     "hint_nafath": "Verify via the Saudi Nafath app with your national ID",

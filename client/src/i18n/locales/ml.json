@@ -71,7 +71,7 @@
     "mode_light": "ഇളം നിറം",
     "mode_dark": "ഇരുണ്ട നിറം",
     "mode_system": "ഉപകരണം അനുസരിച്ച്",
-    "color": "തീം",
+    "color": "നിറങ്ങൾ",
     "palette_brand": "ബ്രാൻഡ്",
     "palette_burgundy": "ബർഗണ്ടി",
     "text_size": "ടെക്സ്റ്റ് വലുപ്പം",
@@ -83,7 +83,10 @@
     "palette_saudi": "സൗദി",
     "palette_desert": "മരുഭൂമി",
     "palette_mountain": "പർവ്വതം",
-    "palette_sea": "കടൽ"
+    "palette_sea": "കടൽ",
+    "template": "സൈറ്റ് ടെംപ്ലേറ്റ്",
+    "template_classic": "ക്ലാസിക് (നിലവിലെ)",
+    "template_grid": "ഗ്രിഡ്"
   },
   "language": {
     "label": "ഭാഷ",
@@ -786,7 +789,7 @@
     "method_whatsapp": "വാട്സാപ്പ്",
     "method_email": "ഇമെയിൽ",
     "method_nafath": "നഫാത്ത്",
-    "hint_sms": "നിങ്ങളുടെ ഫോണിലേക്ക് ആറ് അക്ക കോഡ് അയയ്ക്കും",
+    "hint_sms": "നിങ്ങളുടെ ഫോണിലേക്ക് നാല് അക്ക കോഡ് അയയ്ക്കും",
     "hint_whatsapp": "സ്ഥിരീകരണ കോഡ് വാട്സാപ്പ് വഴി അയയ്ക്കും",
     "hint_email": "നിങ്ങളുടെ ഇമെയിലിലേക്ക് ഒരു ലിങ്കോ കോഡോ അയയ്ക്കും",
     "hint_nafath": "നഫാത്ത് ആപ്പ് വഴി ദേശീയ ഐഡി നമ്പർ ഉപയോഗിച്ച് സ്ഥിരീകരിക്കുക",

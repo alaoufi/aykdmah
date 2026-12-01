@@ -12,12 +12,12 @@ const UserVerification = require('../models/UserVerification');
 const integrations = require('./integrations');
 
 const ENABLED_DEFAULT = 'sms,email';
+const OTP_LENGTH = 4;
 
 async function getPolicy() {
-  const [enabled, otpLen, otpTtl, otpResend, otpMax, emailTtl,
+  const [enabled, otpTtl, otpResend, otpMax, emailTtl,
          reqProvider, reqClient, block, guestBrowse] = await Promise.all([
     Setting.get('verify_methods_enabled').catch(() => null),
-    Setting.get('verify_otp_length').catch(() => null),
     Setting.get('verify_otp_ttl_minutes').catch(() => null),
     Setting.get('verify_otp_resend_seconds').catch(() => null),
     Setting.get('verify_otp_max_attempts').catch(() => null),
@@ -31,8 +31,9 @@ async function getPolicy() {
   const bounded = (value, fallback, min, max) => Number.isInteger(Number(value)) && Number(value) >= min && Number(value) <= max ? Number(value) : fallback;
   return {
     enabled: csv(enabled, ENABLED_DEFAULT),
-    // Four digits by the owner's choice; attempts, expiry and resend limits bound guessing.
-    otp_length: bounded(otpLen, 4, 4, 10),
+    // Four digits by the owner's choice (AYK-519: fixed, whatever an old saved setting says); attempts, expiry and
+    // resend limits bound guessing.
+    otp_length: OTP_LENGTH,
     otp_ttl_minutes: bounded(otpTtl, 10, 1, 30),
     otp_resend_seconds: bounded(otpResend, 60, 30, 3600),
     otp_max_attempts: bounded(otpMax, 5, 1, 10),
@@ -44,8 +45,8 @@ async function getPolicy() {
   };
 }
 
-function generateOtp(length = 4) {
-  if (!Number.isInteger(length) || length < 4 || length > 10) throw new Error('Invalid OTP length');
+function generateOtp(length = OTP_LENGTH) {
+  if (length !== OTP_LENGTH) throw new Error('Invalid OTP length');
   const max = 10 ** length;
   return String(crypto.randomInt(0, max)).padStart(length, '0');
 }

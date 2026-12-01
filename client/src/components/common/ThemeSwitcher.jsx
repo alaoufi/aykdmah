@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useTranslation } from 'react-i18next';
 import SmartDropdown from './SmartDropdown';
-import { MODES, PALETTES, SCALES } from '../../theme/preferences';
+import { MODES, PALETTES, SCALES, TEMPLATES } from '../../theme/preferences';
 
 const MODE_ICONS = { light: '☀️', dark: '🌙', system: '📱' };
 const SCALE_LABELS = { s: 'A−', m: 'A', l: 'A+', xl: 'A++' };
@@ -38,6 +38,14 @@ export default function ThemeSwitcher({ className = '', variant = 'default' }) {
               {MODES.map(mode => <button key={mode} type="button" aria-pressed={prefs.mode === mode}
                 className={chip(prefs.mode === mode)} onClick={() => setPrefs({ mode })}>
                 {MODE_ICONS[mode]} {t(`theme.mode_${mode}`)}</button>)}
+            </div>
+          </section>
+          <section data-testid="theme-templates">
+            <div className="text-[11px] font-bold text-fg-subtle mb-1">{t('theme.template')}</div>
+            <div className="flex flex-col gap-1">
+              {Object.entries(TEMPLATES).map(([name, template]) => <button key={name} type="button" aria-pressed={prefs.template === name}
+                data-testid={`template-${name}`} className={chip(prefs.template === name)} onClick={() => setPrefs({ template: name })}>
+                {prefs.template === name ? '✓ ' : ''}{t(template.label)}</button>)}
             </div>
           </section>
           <section>

@@ -85,7 +85,7 @@
     "mode_light": "فاتح",
     "mode_dark": "داكن",
     "mode_system": "حسب الجهاز",
-    "color": "القالب",
+    "color": "الألوان",
     "palette_brand": "لون الهوية",
     "palette_burgundy": "عنابي",
     "text_size": "حجم الخط",
@@ -97,7 +97,10 @@
     "palette_saudi": "سعودي",
     "palette_desert": "صحراوي",
     "palette_mountain": "جبلي",
-    "palette_sea": "بحري"
+    "palette_sea": "بحري",
+    "template": "قالب الموقع",
+    "template_classic": "الكلاسيكي (الحالي)",
+    "template_grid": "شبكي"
   },
   "home": {
     "trust_pill": "«أي خدمة» لخدمات المنزل في جميع مناطق المملكة",
@@ -786,7 +789,7 @@
     "method_whatsapp": "واتساب",
     "method_email": "البريد الإلكتروني",
     "method_nafath": "نفاذ",
-    "hint_sms": "نرسل رمزاً مكوناً من 6 أرقام إلى جوالك",
+    "hint_sms": "نرسل رمزاً مكوناً من 4 أرقام إلى جوالك",
     "hint_whatsapp": "نرسل رمز التحقق عبر واتساب",
     "hint_email": "نرسل رابطاً أو رمزاً إلى بريدك",
     "hint_nafath": "تحقق برقم الهوية الوطنية عبر تطبيق نفاذ",
