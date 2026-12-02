@@ -59,7 +59,7 @@ export default function DeleteAccountPage() {
         </div>
         {!user ? (
           <p className="card text-[14px]">{t('account_delete.sign_in_first')} <Link to="/login" className="font-bold text-primary">{t('nav.login')}</Link>
-            <br />{t('account_delete.or_email')} <a href="mailto:support@aykdmh.com" dir="ltr">support@aykdmh.com</a></p>
+            <br />{t('account_delete.or_email')} <a href="mailto:trbhh1@gmail.com" dir="ltr">trbhh1@gmail.com</a></p>
         ) : (
           <form onSubmit={submit} className="card space-y-3">
             <p className="m-0 text-[14px]">{t('account_delete.signed_as')} <b>{user.full_name}</b> <span dir="ltr">({user.referral_code})</span></p>
