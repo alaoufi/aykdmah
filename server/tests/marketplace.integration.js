@@ -199,6 +199,59 @@ if (!databaseName) {
     assert.equal((await api('/providers/matching', { token: client.token })).data.area, null);
     await db.query('DELETE FROM users WHERE id IN (?, ?, ?, ?, ?)', [good, average, featured, elsewhere, otherTrade]);
   });
+  test('AYK-532: the domain-ownership token is set from the admin panel (own permission), saved plain and logged, and sent in the HTML the crawler fetches', async () => {
+    const jwt = require('../utils/jwt');
+    const dv = require('../services/domainVerification');
+    const mk = async (role, grants) => {
+      const username = `dv_${crypto.randomBytes(5).toString('hex')}`;
+      const id = await db.query ? (await require('../models/User').create({ full_name: 'Domain Fixture', username, email: `${username}@example.invalid`, phone: `05${String(crypto.randomInt(100000000)).padStart(8, '0')}`, password_hash: 'x', role })) : 0;
+      if (grants) await db.query('UPDATE users SET permissions = ?, is_admin = 1 WHERE id = ?', [JSON.stringify(grants), id]);
+      return { id, token: jwt.sign({ id, role, auth_version: 0 }) };
+    };
+    const owner = await mk('admin'); await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [owner.id]);
+    const granted = await mk('admin', ['domain.verify']);
+    const other = await mk('admin', ['users.manage']);
+    const plain = await mk('client');
+    const TOKEN = `sbc-${crypto.randomBytes(16).toString('hex')}`;
+    const put = (user, value, expected = 200) => api('/admin/domain-verification', { token: user.token, method: 'PUT', body: { value }, expected });
+    // the permission: super administrator and the one holding domain.verify; nobody else
+    await api('/admin/domain-verification', { token: other.token, expected: 403 });
+    await api('/admin/domain-verification', { token: plain.token, expected: 403 });
+    await put(other, TOKEN, 403);
+    assert.equal((await api('/admin/domain-verification', { token: granted.token })).data.token, '');
+    // refused: invalid shapes and injection; nothing is saved
+    for (const bad of ['short', `${TOKEN}"><script>alert(1)</script>`, `<meta name="domain-verification" content="${TOKEN}"><script>x</script>`]) await put(owner, bad, 400);
+    assert.equal((await api('/admin/domain-verification', { token: owner.token })).data.token, '');
+    // the three forms, saved plain in the settings table
+    for (const form of [`<meta name="domain-verification" content="${TOKEN}">`, `domain-verification=${TOKEN}`, TOKEN]) {
+      const saved = (await put(granted, form)).data;
+      assert.equal(saved.token, TOKEN);
+      assert.equal(saved.tag, `<meta name="domain-verification" content="${TOKEN}">`);
+    }
+    assert.equal((await db.queryOne("SELECT setting_value FROM settings WHERE setting_key = 'verify:domain'")).setting_value, TOKEN);
+    assert.equal((await db.queryOne("SELECT is_public FROM settings WHERE setting_key = 'verify:domain'")).is_public, 0);
+    // the crawler's request, straight to the server with no browser: the tag is in the HTML it receives
+    const shell = require('path').join(require('os').tmpdir(), `ayk-dv-${crypto.randomBytes(4).toString('hex')}.html`);
+    require('fs').writeFileSync(shell, '<!doctype html><html><head><title>x</title></head><body><div id="root"></div></body></html>');
+    process.env.SEO_INDEX_HTML = shell;
+    const home = await (await fetch(`${base}/seo/page/`)).text();
+    assert.equal((home.match(new RegExp(`<meta name="domain-verification" content="${TOKEN}">`, 'g')) || []).length, 1, 'once, in the head');
+    assert.ok(home.indexOf(`content="${TOKEN}"`) < home.indexOf('</head>'));
+    // a change shows at once: no stale copy
+    const NEXT = `sbc-${crypto.randomBytes(16).toString('hex')}`;
+    await put(owner, NEXT);
+    const changed = await (await fetch(`${base}/seo/page/`)).text();
+    assert.ok(changed.includes(`content="${NEXT}"`) && !changed.includes(`content="${TOKEN}"`));
+    // saved and removed are in the activity log, without anything secret
+    await put(owner, '   ');
+    const removed = await (await fetch(`${base}/seo/page/`)).text();
+    assert.ok(!removed.includes(NEXT));
+    const logs = await db.query("SELECT action, description FROM activity_logs WHERE action LIKE 'admin.domain_verification.%' ORDER BY id");
+    assert.ok(logs.some(l => l.action === 'admin.domain_verification.save') && logs.some(l => l.action === 'admin.domain_verification.remove'));
+    assert.match(logs.map(l => l.description).join(' '), /رمز إثبات ملكية النطاق/);
+    assert.equal((await api('/admin/domain-verification', { token: owner.token })).data.token, '');
+    assert.ok(dv.FIXED_TOKENS.every(t => removed.includes(`content="${t}"`)), 'the fixed token of the code stays');
+  });
   test('search-engine pages carry their own title, canonical, structured data and text; the sitemap lists them', async () => {
     const shell = require('path').join(require('os').tmpdir(), `ayk-seo-${crypto.randomBytes(4).toString('hex')}.html`);
     require('fs').writeFileSync(shell, '<!doctype html><html><head><meta name="description" content="x" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><title>x</title></head><body><div id="root"></div></body></html>');

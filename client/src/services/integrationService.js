@@ -60,3 +60,7 @@ export async function previewBroadcast(payload) { const { data } = await api.pos
 export async function sendBroadcast(payload) { const { data } = await api.post('/admin/broadcasts', payload); return data; }
 export async function listBroadcasts() { const { data } = await api.get('/admin/broadcasts'); return data.data; }
 export async function getBroadcast(id) { const { data } = await api.get(`/admin/broadcasts/${id}`); return data.data; }
+
+// AYK-532: the domain-ownership token of the Saudi Business Center.
+export async function getDomainVerification() { const { data } = await api.get('/admin/domain-verification'); return data.data; }
+export async function saveDomainVerification(value) { const { data } = await api.put('/admin/domain-verification', { value }); return data; }

@@ -216,7 +216,7 @@ export default function AdminPermissionsEditor({ open, userId, userName, onClose
                     {list.map((p) => (
                       <label key={p.key} className="flex items-center gap-2 p-2 rounded bg-surface hover:bg-primary-soft transition cursor-pointer">
                         <input type="checkbox" checked={granted.includes(p.key)} onChange={() => toggle(p.key)} className="w-4 h-4 accent-primary" />
-                        <span className="text-[12.5px] text-ink flex-1">{t(p.label, p.key)}</span>
+                        <span className="text-[12.5px] text-ink flex-1">{t(p.label, p.text || p.key)}</span>
                         {p.sensitive && <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">{t('admin.perm_sensitive')}</span>}
                       </label>
                     ))}

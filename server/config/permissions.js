@@ -43,6 +43,8 @@ const PERMISSIONS = [
   { key: 'texts.manage',         group: 'system',       label: 'admin.perm.texts' },
   { key: 'activity_logs.view',   group: 'system',       label: 'admin.perm.activity_logs' },
   { key: 'test_data.manage',     group: 'system',       label: 'admin.perm.test_data',       sensitive: true },
+  // AYK-532: the domain-ownership token for the Saudi Business Center (its label is Arabic text: the admin area is Arabic only).
+  { key: 'domain.verify',        group: 'system',       label: 'admin.perm.domain_verify',   text: 'إثبات ملكية النطاق' },
 ];
 
 const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);

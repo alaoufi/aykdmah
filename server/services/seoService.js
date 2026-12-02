@@ -262,6 +262,8 @@ function verificationTags(v = {}) {
 function render(page) {
   let html = indexHtml();
   if (!html) return null;
+  // AYK-532: the domain-ownership token set from the admin panel, in the HTML the crawler receives (it runs no JavaScript).
+  html = require('./domainVerification').inject(html);
   if (!page) return html.replace('<head>', '<head>\n    <meta name="robots" content="noindex" />');
   const url = `${SITE}${page.path === '/' ? '/' : page.path}`;
   html = html

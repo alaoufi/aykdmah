@@ -83,6 +83,8 @@ export const NAV_GROUPS = [
       { to: '/admin/form-fields',  icon: '🧩', labelKey: 'admin.form_fields.title', perm: 'settings.manage' },
       { to: '/admin/menu-layout',  icon: '🧭', labelKey: 'admin.menu_layout.title', perm: 'settings.manage' }, // AYK-410
       { to: '/admin/integrations', icon: '🔌', labelKey: 'admin.integrations', perm: 'integrations.manage' },
+      // AYK-532: the domain-ownership token for the Saudi Business Center (its own permission).
+      { to: '/admin/domain-verification', icon: '✅', label: 'إثبات ملكية النطاق', perm: 'domain.verify' },
     ],
   },
 ];
