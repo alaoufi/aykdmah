@@ -263,7 +263,7 @@ if (!databaseName) {
     const home = await page('/');
     assert.equal(home.status, 200);
     assert.match(home.html, /<title>أي خدمة \| صيانة منزلية/);
-    assert.match(home.html, /<link rel="canonical" href="https:\/\/aykdmh.com\/" \/>/);
+    assert.match(home.html, /<link rel="canonical" href="https:\/\/aykdmh.sa\/" \/>/);
     assert.match(home.html, /"@type":"WebSite"/);
     assert.ok(home.html.includes(`href="/services/${service.id}"`), 'home links every service');
 
@@ -281,8 +281,8 @@ if (!databaseName) {
     const sitemap = await fetch(`${base}/seo/sitemap.xml`);
     assert.equal(sitemap.status, 200);
     const xml = await sitemap.text();
-    assert.ok(xml.includes(`<loc>https://aykdmh.com/services/${service.id}</loc>`));
-    assert.ok(xml.includes(`<loc>https://aykdmh.com/services/category/${category.slug}</loc>`));
+    assert.ok(xml.includes(`<loc>https://aykdmh.sa/services/${service.id}</loc>`));
+    assert.ok(xml.includes(`<loc>https://aykdmh.sa/services/category/${category.slug}</loc>`));
     // A page per profession and city, with the city's neighbourhoods (AYK-239).
     const city = await db.queryOne(`SELECT c.id, c.name_ar FROM cities c WHERE c.is_active = 1
       AND (SELECT COUNT(*) FROM districts d WHERE d.city_id = c.id AND d.is_active = 1) >= 3 ORDER BY c.id LIMIT 1`);
