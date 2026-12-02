@@ -65,7 +65,7 @@ export default function WalletPage() {
   if (loadError) return <ErrorState message={t(loadError)} />;
   if (!data) return <LoadingState />;
 
-  // AYK-354: the short invite link, aykdmh.com/i/<number>.
+  // AYK-354: the short invite link, aykdmh.sa/i/<number>.
   const link = inviteLink(data.referral_code);
   const shareText = t('wallet.share_text', { code: data.referral_code, url: link });
   const copyLink = async () => {

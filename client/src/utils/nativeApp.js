@@ -11,7 +11,7 @@ export function nativeAppVersion() {
 }
 
 // Where the app was installed from (AYK-148), sent by app 1.3.1 and later as ?src=: "play" (Google
-// Play updates it, and forces its own updates) or "apk" (downloaded from aykdmh.com/dl).
+// Play updates it, and forces its own updates) or "apk" (downloaded from aykdmh.sa/dl).
 const SOURCE_KEY = 'ayk_native_src';
 export function nativeAppSource() {
   try {

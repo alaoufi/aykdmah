@@ -391,7 +391,7 @@
     "provider_venue_point_required": "Tandai lokasi tempat layanan di peta",
     "location_later": "Tidak apa-apa: lokasi Anda kami ambil otomatis saat permintaan pertama, dan bisa Anda ubah.",
     "terms_by_signup": "Dengan membuat akun, Anda menyetujui",
-    "admin_use_panel": "Ini akun admin: masuk di aykdmh.com/admin. Untuk situs, gunakan akun pengguna biasa.",
+    "admin_use_panel": "Ini akun admin: masuk di aykdmh.sa/admin. Untuk situs, gunakan akun pengguna biasa.",
     "forgot_login_info": "Lupa detail masuk?",
     "registration_success": "Akun berhasil dibuat",
     "registration_login": "Ketuk di sini untuk masuk",
@@ -1832,7 +1832,7 @@
     "terms_unavailable": "Ketentuan tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
     "default_terms_html": "<h3>Syarat dan ketentuan — Ay Khidma</h3>\n<p><b>1. Persetujuan penggunaan</b><br>Dengan mendaftar di Ay Khidma, Anda menyetujui syarat ini dan menyatakan bahwa Anda sudah dewasa menurut hukum yang berlaku di negara Anda.</p>\n<p><b>2. Kebenaran informasi</b><br>Anda menjamin bahwa semua data yang Anda berikan (nama, nomor telepon, email, lokasi, dan dokumen) benar. Informasi yang menyesatkan dapat menyebabkan akun Anda langsung ditangguhkan.</p>\n<p><b>3. Layanan dan pembayaran</b><br>Platform adalah perantara antara pelanggan dan penyedia layanan. Anda menyepakati rincian pekerjaan dan harga secara langsung. Platform berperan sebagai penengah jika terjadi perselisihan, berdasarkan catatan percakapan dan kesepakatan.</p>\n<p><b>4. Peninjauan percakapan untuk menjaga kualitas dan kejujuran</b><br><u>Anda mengetahui dan menyetujui</u> bahwa admin platform dapat melihat percakapan teks dan suara serta catatan berbagi lokasi antara Anda dan pihak lain, hanya dalam keadaan berikut:</p>\n<ul><li>Saat salah satu pihak membuka perselisihan atau keluhan</li><li>Untuk memastikan kesepakatan dilaksanakan dan melindungi hak</li><li>Untuk memastikan tidak ada konten yang melanggar hukum atau kesopanan umum</li><li>Untuk memastikan kejujuran penyedia layanan baru sebelum disetujui</li></ul>\n<p>Setiap kali percakapan dilihat, hal itu dicatat dalam sistem audit internal beserta waktu dan identitas petugas, dan tidak digunakan untuk pemasaran atau tujuan lain di luar keadaan ini.</p>\n<p><b>5. Perlindungan data pribadi</b><br>Data Anda tidak akan dibagikan kepada pihak ketiga tanpa izin Anda, kecuali atas perintah pengadilan. Anda berhak meminta penghapusan akun dan semua data Anda kapan saja.</p>\n<p><b>6. Perilaku yang diperbolehkan</b><br>Hal berikut dilarang keras: penipuan, penghinaan, konten yang menyinggung, meminta atau membayar uang di luar platform, dan menyamar sebagai orang lain. Pelanggaran menyebabkan akun diblokir permanen.</p>\n<p><b>7. Perubahan ketentuan</b><br>Platform berhak memperbarui dokumen ini. Jika ada perubahan penting, Anda akan diminta menyetujuinya lagi saat masuk berikutnya.</p>\n<p><b>8. Hukum yang berlaku</b><br>Syarat ini tunduk pada peraturan Kerajaan Arab Saudi dan negara anggota sesuai lokasi Anda.</p>",
     "deletion_title": "Penghapusan akun",
-    "deletion_body": "Anda bisa menghapus akun kapan saja dari «Profil saya» ← «Hapus akun saya» atau di aykdmh.com/delete-account. Data identitas Anda langsung dihapus; pesan lama Anda tetap ada di percakapan orang lain dengan nama «Pengguna terhapus», begitu juga catatan keuangan yang wajib disimpan menurut hukum."
+    "deletion_body": "Anda bisa menghapus akun kapan saja dari «Profil saya» ← «Hapus akun saya» atau di aykdmh.sa/delete-account. Data identitas Anda langsung dihapus; pesan lama Anda tetap ada di percakapan orang lain dengan nama «Pengguna terhapus», begitu juga catatan keuangan yang wajib disimpan menurut hukum."
   },
   "geo": {
     "country_names": {
@@ -1951,7 +1951,7 @@
       },
       "app_update": {
         "question": "Muncul pesan «Something went wrong» dari Google Play saat saya membuka aplikasi. Apa yang harus saya lakukan?",
-        "answer": "Tenang, pesan ini berasal dari Google Play, bukan dari Ay Khidma, dan akun serta data Anda aman. Ketuk Close lalu buka kembali aplikasinya. Jika terus muncul, perbarui Google Play dan aplikasinya dari toko, pastikan ponsel punya ruang kosong, lalu mulai ulang. Jika masih berlanjut, hapus lalu pasang ulang aplikasinya, atau langsung gunakan situsnya di browser di aykdmh.com."
+        "answer": "Tenang, pesan ini berasal dari Google Play, bukan dari Ay Khidma, dan akun serta data Anda aman. Ketuk Close lalu buka kembali aplikasinya. Jika terus muncul, perbarui Google Play dan aplikasinya dari toko, pastikan ponsel punya ruang kosong, lalu mulai ulang. Jika masih berlanjut, hapus lalu pasang ulang aplikasinya, atau langsung gunakan situsnya di browser di aykdmh.sa."
       }
     },
     "start_title": "Siap untuk memulai?",
@@ -2837,7 +2837,7 @@
     "location": "Lokasi",
     "camera": "Kamera",
     "bar": "Izinkan lokasi, mikrofon, kamera, dan notifikasi agar pesan dan panggilan berfungsi.",
-    "blocked": "Browser sudah memblokir izin ini sebelumnya dan tidak akan bertanya lagi. Ketuk 🔒 di samping aykdmh.com di bagian atas → «Izin» → ubah ke «Izinkan», lalu ketuk «Izinkan semua».",
+    "blocked": "Browser sudah memblokir izin ini sebelumnya dan tidak akan bertanya lagi. Ketuk 🔒 di samping aykdmh.sa di bagian atas → «Izin» → ubah ke «Izinkan», lalu ketuk «Izinkan semua».",
     "busy": "Mikrofon atau kamera sedang dipakai aplikasi lain. Tutup aplikasinya, lalu ketuk «Izinkan semua».",
     "enabled": "Aktif",
     "tap_to_enable": "Ketuk untuk mengaktifkan",
@@ -2883,10 +2883,10 @@
     "test_sent": "Notifikasi uji coba sudah dikirim ke ponsel Anda. Tutup situs dan lihat apakah muncul di atas aplikasi lain.",
     "test_none": "Perangkat ini belum terdaftar untuk notifikasi. Ketuk «🔔 Notifikasi» di bagian atas «Profil saya», lalu coba.",
     "android_title": "Tampilkan notifikasi di atas aplikasi dengan nada khas (Android)",
-    "android_steps": "Buka Setelan ponsel → Aplikasi → Chrome → Notifikasi.|Gulir ke «Situs» dan ketuk aykdmh.com.|Aktifkan «Muncul di layar» atau «Pop-up».|Ketuk «Suara» dan pilih nada khas untuk Ay Khidma.|Aktifkan «Abaikan Jangan Ganggu» jika tidak ingin melewatkan panggilan.|Kembali dan ketuk «🔔 Coba notifikasi» untuk memastikan.",
+    "android_steps": "Buka Setelan ponsel → Aplikasi → Chrome → Notifikasi.|Gulir ke «Situs» dan ketuk aykdmh.sa.|Aktifkan «Muncul di layar» atau «Pop-up».|Ketuk «Suara» dan pilih nada khas untuk Ay Khidma.|Aktifkan «Abaikan Jangan Ganggu» jika tidak ingin melewatkan panggilan.|Kembali dan ketuk «🔔 Coba notifikasi» untuk memastikan.",
     "ios_must_install": "Di iPhone, notifikasi saat situs tertutup hanya datang setelah situs ditambahkan ke Layar Utama dan dibuka dari ikonnya.",
     "ios_title": "Notifikasi iPhone (iOS 16.4 atau lebih baru)",
-    "ios_steps": "Buka aykdmh.com di Safari.|Ketuk tombol Bagikan (kotak dan panah) di bagian bawah layar.|Pilih «Tambahkan ke Layar Utama», lalu «Tambah».|Buka Ay Khidma dari ikon barunya dan masuk.|Di «Profil saya» ketuk «🔔 Notifikasi» dan izinkan.|Di Pengaturan → Notifikasi → Ay Khidma: aktifkan «Banner» dan «Suara», dan aktifkan «Notifikasi Sensitif Waktu».|Ketuk «🔔 Coba notifikasi» untuk memastikan.",
+    "ios_steps": "Buka aykdmh.sa di Safari.|Ketuk tombol Bagikan (kotak dan panah) di bagian bawah layar.|Pilih «Tambahkan ke Layar Utama», lalu «Tambah».|Buka Ay Khidma dari ikon barunya dan masuk.|Di «Profil saya» ketuk «🔔 Notifikasi» dan izinkan.|Di Pengaturan → Notifikasi → Ay Khidma: aktifkan «Banner» dan «Suara», dan aktifkan «Notifikasi Sensitif Waktu».|Ketuk «🔔 Coba notifikasi» untuk memastikan.",
     "app_ring": "Dering panggilan di aplikasi",
     "app_ring_on": "aktif",
     "app_ring_reopen": "tutup aplikasi sepenuhnya lalu buka lagi"

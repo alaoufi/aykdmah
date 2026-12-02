@@ -35,7 +35,7 @@ const render = () => createRoot(document.getElementById('root')).render(
     </ThemeProvider>
   </StrictMode>
 );
-// AYK-351: aykdmh.com/app, /gl, /ios on a phone go straight to the store, nothing is drawn.
+// AYK-351: aykdmh.sa/app, /gl, /ios on a phone go straight to the store, nothing is drawn.
 const leaving = followShortLink();
 
 // AYK-334: a signed-in person's account is asked for now, not after the first drawing.

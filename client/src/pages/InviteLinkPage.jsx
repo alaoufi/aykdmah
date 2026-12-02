@@ -5,7 +5,7 @@ import { keepInvite } from '../utils/invite';
 import { insideApp } from '../utils/nativeApp';
 import { phoneOf, shortLinkTarget } from '../utils/shortLinks';
 
-// aykdmh.com/i/<number> (AYK-354): keeps the inviter's number (30 days, until a sign-up uses it).
+// aykdmh.sa/i/<number> (AYK-354): keeps the inviter's number (30 days, until a sign-up uses it).
 // AYK-509 (the owner: «ابيه يحول للمتجر حسب نظامه»): on an iPhone it leaves for the App Store, on an Android
 // phone it opens the page with the big Google Play button (/app); the number is already kept, so whoever
 // signs up afterwards on this phone is still counted. On a computer, inside the app, or when signed in, it

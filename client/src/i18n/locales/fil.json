@@ -391,7 +391,7 @@
     "provider_venue_point_required": "Markahan sa mapa ang lugar kung saan mo ibinibigay ang serbisyo",
     "location_later": "Ayos lang: kusa naming kukunin ang lokasyon mo sa una mong kahilingan, at mapapalitan mo ito.",
     "terms_by_signup": "Sa paggawa ng account, sumasang-ayon ka sa",
-    "admin_use_panel": "Admin account ito: mag-sign in sa aykdmh.com/admin. Para gamitin ang site bilang user, mag-sign in gamit ang karaniwang user account.",
+    "admin_use_panel": "Admin account ito: mag-sign in sa aykdmh.sa/admin. Para gamitin ang site bilang user, mag-sign in gamit ang karaniwang user account.",
     "forgot_login_info": "Nakalimutan ang detalye sa pag-sign in?",
     "registration_success": "Matagumpay kang naka-register",
     "registration_login": "Pindutin dito para mag-sign in",
@@ -1832,7 +1832,7 @@
     "terms_unavailable": "Hindi ma-load ang mga tuntunin. I-reload ang page para subukan ulit.",
     "default_terms_html": "<h3>Mga Tuntunin at Kundisyon — Ay Khidma</h3>\n<p><b>1. Pagtanggap sa paggamit</b><br>Sa pag-register mo sa Ay Khidma, sumasang-ayon ka sa mga tuntuning ito at kinukumpirma mong nasa hustong gulang ka na ayon sa batas ng iyong bansa.</p>\n<p><b>2. Tamang impormasyon</b><br>Nangangako ka na tama ang lahat ng impormasyong ibinibigay mo (pangalan, mobile number, email, lokasyon at mga dokumento). Ang anumang mapanlinlang na impormasyon ay maaaring magresulta sa agarang pagsuspinde ng iyong account.</p>\n<p><b>3. Serbisyo at bayad</b><br>Tagapamagitan ang platform sa pagitan ng mga kliyente at mga provider. Kayo mismo ang nagkakasundo sa detalye ng trabaho at presyo. Ang platform ang hahatol kapag may dispute, batay sa record ng chat at sa kasunduan.</p>\n<p><b>4. Pagsusuri ng chat para sa kalidad at katapatan</b><br><u>Alam mo at pumapayag ka</u> na maaaring tingnan ng admin ng platform ang mga text at voice chat at ang record ng pagbabahagi ng lokasyon sa pagitan mo at ng kabilang panig, sa mga sumusunod na kaso lamang:</p>\n<ul><li>Kapag may nagbukas ng dispute o reklamo sa alinmang panig</li><li>Para matiyak na natupad ang kasunduan at maprotektahan ang mga karapatan</li><li>Para matiyak na walang nilalamang labag sa batas o sa kagandahang-asal</li><li>Para matiyak ang katapatan ng mga bagong provider bago sila aprubahan</li></ul>\n<p>Ang bawat pagtingin ay itinatala sa internal na audit log kasama ang oras at pagkakakilanlan ng staff, at hindi ito ginagamit sa marketing o sa ibang layunin maliban sa mga kasong ito.</p>\n<p><b>5. Proteksyon ng personal na datos</b><br>Hindi ibabahagi ang iyong datos sa ibang partido nang walang pahintulot mo maliban kung may utos ng korte. May karapatan kang hilingin na burahin ang iyong account at lahat ng datos mo anumang oras.</p>\n<p><b>6. Tamang pag-uugali</b><br>Mahigpit na ipinagbabawal ang: panloloko, pang-iinsulto, pag-post ng nakakasakit na nilalaman, paghingi o pagbabayad ng pera sa labas ng platform, at pagpapanggap bilang ibang tao. Ang paglabag ay magreresulta sa permanenteng pagsuspinde.</p>\n<p><b>7. Pagbabago sa mga tuntunin</b><br>Puwedeng i-update ng platform ang dokumentong ito. Kapag may mahalagang pagbabago, hihilingin sa iyong tanggapin ulit ang mga tuntunin sa susunod mong pag-sign in.</p>\n<p><b>8. Batas na umiiral</b><br>Saklaw ang mga tuntuning ito ng mga batas ng Kaharian ng Saudi Arabia at ng mga miyembrong bansa ayon sa iyong lokasyon.</p>",
     "deletion_title": "Pagbura ng account",
-    "deletion_body": "Puwede mong i-delete ang iyong account anumang oras sa «Aking profile» ← «I-delete ang aking account» o sa aykdmh.com/delete-account. Agad na mabubura ang datos ng iyong pagkakakilanlan; mananatili ang mga dati mong mensahe sa chat ng iba sa pangalang «Binurang user», pati ang mga record ng bayad na kailangang itago ayon sa batas."
+    "deletion_body": "Puwede mong i-delete ang iyong account anumang oras sa «Aking profile» ← «I-delete ang aking account» o sa aykdmh.sa/delete-account. Agad na mabubura ang datos ng iyong pagkakakilanlan; mananatili ang mga dati mong mensahe sa chat ng iba sa pangalang «Binurang user», pati ang mga record ng bayad na kailangang itago ayon sa batas."
   },
   "geo": {
     "country_names": {
@@ -1951,7 +1951,7 @@
       },
       "app_update": {
         "question": "May lumalabas na mensaheng «Something went wrong» mula sa Google Play kapag binuksan ko ang app. Ano ang gagawin ko?",
-        "answer": "Huwag mag-alala: galing sa Google Play ang mensaheng ito, hindi sa Ay Khidma, at ligtas ang iyong account at data. I-tap ang Close at buksan muli ang app. Kung paulit-ulit, i-update ang Google Play at ang app mula sa store, siguraduhing may bakanteng espasyo ang telepono, at i-restart ito. Kung hindi pa rin nawawala, i-uninstall at i-install muli ang app, o gamitin na lang ang site sa browser sa aykdmh.com."
+        "answer": "Huwag mag-alala: galing sa Google Play ang mensaheng ito, hindi sa Ay Khidma, at ligtas ang iyong account at data. I-tap ang Close at buksan muli ang app. Kung paulit-ulit, i-update ang Google Play at ang app mula sa store, siguraduhing may bakanteng espasyo ang telepono, at i-restart ito. Kung hindi pa rin nawawala, i-uninstall at i-install muli ang app, o gamitin na lang ang site sa browser sa aykdmh.sa."
       }
     },
     "start_title": "Handa ka na bang magsimula?",
@@ -2837,7 +2837,7 @@
     "location": "Lokasyon",
     "camera": "Camera",
     "bar": "Payagan ang site na gamitin ang lokasyon, mikropono, camera at notification para gumana ang mga mensahe at tawag.",
-    "blocked": "Hinarang ng browser ang pahintulot dati at hindi na ito magtatanong ulit. Pindutin ang 🔒 sa tabi ng aykdmh.com sa itaas ← «Permissions» ← gawing «Allow», saka pindutin ang «Payagan lahat».",
+    "blocked": "Hinarang ng browser ang pahintulot dati at hindi na ito magtatanong ulit. Pindutin ang 🔒 sa tabi ng aykdmh.sa sa itaas ← «Permissions» ← gawing «Allow», saka pindutin ang «Payagan lahat».",
     "busy": "Ginagamit ng ibang app ang mikropono o camera. Isara ito, saka pindutin ang «Payagan lahat».",
     "enabled": "Naka-on",
     "tap_to_enable": "Pindutin para i-on",
@@ -2883,10 +2883,10 @@
     "test_sent": "May test na notification na ipinadala sa phone mo ngayon. Isara ang site at tingnan kung lalabas ito sa ibabaw ng ibang app.",
     "test_none": "Hindi pa naka-subscribe sa notification ang device na ito. Pindutin ang «🔔 Mga notification» sa itaas ng «Aking profile», saka subukan.",
     "android_title": "Palabasin ang notification sa ibabaw ng ibang app na may natatanging tono (Android)",
-    "android_steps": "Buksan ang Settings ng phone → Apps → Chrome → Notifications.|Bumaba sa «Sites» at pindutin ang aykdmh.com.|I-on ang «Pop on screen».|Pindutin ang «Sound» at pumili ng natatanging tono para sa Ay Khidma.|I-on ang «Override Do Not Disturb» kung ayaw mong makaligtaan ang mga tawag.|Bumalik at pindutin ang «🔔 Subukan ang notification» para matiyak.",
+    "android_steps": "Buksan ang Settings ng phone → Apps → Chrome → Notifications.|Bumaba sa «Sites» at pindutin ang aykdmh.sa.|I-on ang «Pop on screen».|Pindutin ang «Sound» at pumili ng natatanging tono para sa Ay Khidma.|I-on ang «Override Do Not Disturb» kung ayaw mong makaligtaan ang mga tawag.|Bumalik at pindutin ang «🔔 Subukan ang notification» para matiyak.",
     "ios_must_install": "Sa iPhone, darating lang ang notification kapag sarado ang site kung idinagdag mo ito sa Home Screen at binuksan mula sa icon nito.",
     "ios_title": "Notification sa iPhone (iOS 16.4 o mas bago)",
-    "ios_steps": "Buksan ang aykdmh.com sa Safari.|Pindutin ang Share button (kahon na may arrow) sa ibaba ng screen.|Piliin ang «Add to Home Screen», saka «Add».|Buksan ang «Ay Khidma» mula sa bago nitong icon at mag-sign in.|Sa «Aking profile», pindutin ang «🔔 Mga notification» at payagan ito.|Sa Settings → Notifications → Ay Khidma: i-on ang «Banners» at «Sounds», at i-on din ang «Time Sensitive Notifications».|Pindutin ang «🔔 Subukan ang notification» para matiyak.",
+    "ios_steps": "Buksan ang aykdmh.sa sa Safari.|Pindutin ang Share button (kahon na may arrow) sa ibaba ng screen.|Piliin ang «Add to Home Screen», saka «Add».|Buksan ang «Ay Khidma» mula sa bago nitong icon at mag-sign in.|Sa «Aking profile», pindutin ang «🔔 Mga notification» at payagan ito.|Sa Settings → Notifications → Ay Khidma: i-on ang «Banners» at «Sounds», at i-on din ang «Time Sensitive Notifications».|Pindutin ang «🔔 Subukan ang notification» para matiyak.",
     "app_ring": "Ring ng tawag sa app",
     "app_ring_on": "naka-on",
     "app_ring_reopen": "isara nang buo ang app at buksan muli"

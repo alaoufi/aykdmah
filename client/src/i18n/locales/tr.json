@@ -391,7 +391,7 @@
     "provider_venue_point_required": "Hizmet verdiğiniz yeri haritada belirleyin",
     "location_later": "Sorun değil: konumunuzu ilk talebinizde otomatik alırız, sonra değiştirebilirsiniz.",
     "terms_by_signup": "Hesap oluşturarak şunları kabul edersiniz:",
-    "admin_use_panel": "Bu bir yönetici hesabı: aykdmh.com/admin adresinden girin. Siteyi kullanıcı olarak kullanmak için normal bir kullanıcı hesabıyla kaydolun.",
+    "admin_use_panel": "Bu bir yönetici hesabı: aykdmh.sa/admin adresinden girin. Siteyi kullanıcı olarak kullanmak için normal bir kullanıcı hesabıyla kaydolun.",
     "forgot_login_info": "Giriş bilgilerinizi mi unuttunuz?",
     "registration_success": "Kaydınız başarıyla tamamlandı",
     "registration_login": "Giriş yapmak için buraya dokunun",
@@ -1832,7 +1832,7 @@
     "terms_unavailable": "Şartlar yüklenemedi. Tekrar denemek için sayfayı yenileyin.",
     "default_terms_html": "<h3>Şartlar ve Koşullar — «Ay Khidma» platformu</h3>\n\n<p><b>1. Kullanımın kabulü</b><br>\n«Ay Khidma» platformuna kaydolarak bu şartları kabul etmiş olursunuz ve ülkenizde geçerli kurallara göre reşit olduğunuzu beyan edersiniz.</p>\n\n<p><b>2. Bilgilerin doğruluğu</b><br>\nVerdiğiniz tüm bilgilerin (ad, telefon, e-posta, konum, belgeler) doğru olduğunu taahhüt edersiniz. Yanıltıcı bilgiler hesabınızın hemen askıya alınmasına yol açabilir.</p>\n\n<p><b>3. Hizmet ve ödeme</b><br>\nPlatform, müşteriler ile hizmet verenler arasında aracıdır. İşin ayrıntılarında ve fiyatta doğrudan anlaşırsınız. Anlaşmazlık durumunda platform, sohbet kayıtlarına ve anlaşmaya göre hakemlik yapar.</p>\n\n<p><b>4. Kalite ve güvenilirlik için sohbetlerin incelenmesi</b><br>\n<u>Bildiğinizi ve kabul ettiğinizi beyan edersiniz:</u> platform yönetimi, sizinle karşı taraf arasındaki yazılı ve sesli sohbetleri ve konum paylaşım kayıtlarını yalnızca şu durumlarda görebilir:\n</p>\n<ul style=\"padding-inline-start:20px\">\n  <li>Taraflardan biri anlaşmazlık veya şikâyet açtığında</li>\n  <li>Anlaşmanın yerine getirildiğini doğrulamak ve hakları korumak için</li>\n  <li>Kurallara veya genel ahlaka aykırı içerik olmadığından emin olmak için</li>\n  <li>Yeni hizmet verenleri onaylamadan önce güvenilirliklerini sağlamak için</li>\n</ul>\n<p>Her görüntüleme, zamanı ve çalışanın kimliğiyle birlikte iç denetim sistemine kaydedilir; pazarlama için veya bu durumlar dışında kullanılmaz.</p>\n\n<p><b>5. Kişisel verilerin korunması</b><br>\nBilgileriniz, mahkeme kararı olmadıkça izniniz olmadan hiçbir üçüncü tarafla paylaşılmaz. Hesabınızın ve tüm verilerinizin silinmesini istediğiniz zaman isteyebilirsiniz.</p>\n\n<p><b>6. Kabul edilebilir davranış</b><br>\nŞunlar kesinlikle yasaktır: hile, hakaret, rahatsız edici içerik paylaşmak, platform dışında para istemek veya ödemek, başka birinin kimliğine bürünmek. İhlal, hesabın kalıcı olarak kapatılmasına yol açar.</p>\n\n<p><b>7. Şartların değiştirilmesi</b><br>\nPlatform bu belgeyi güncelleyebilir. Önemli bir değişiklik olduğunda, bir sonraki girişinizde şartları yeniden kabul etmeniz istenir.</p>\n\n<p><b>8. Uygulanacak hukuk</b><br>\nBu şartlar, konumunuza göre Suudi Arabistan Krallığı'nın ve üye ülkelerin mevzuatına tabidir.</p>",
     "deletion_title": "Hesap silme",
-    "deletion_body": "Hesabınızı istediğiniz zaman «Profilim» ← «Hesabımı sil» bölümünden veya aykdmh.com/delete-account adresinden silebilirsiniz. Kimlik bilgileriniz hemen silinir; önceki mesajlarınız başkalarının sohbetlerinde «Silinmiş kullanıcı» adıyla kalır, yasal olarak saklanması gereken mali kayıtlar da korunur."
+    "deletion_body": "Hesabınızı istediğiniz zaman «Profilim» ← «Hesabımı sil» bölümünden veya aykdmh.sa/delete-account adresinden silebilirsiniz. Kimlik bilgileriniz hemen silinir; önceki mesajlarınız başkalarının sohbetlerinde «Silinmiş kullanıcı» adıyla kalır, yasal olarak saklanması gereken mali kayıtlar da korunur."
   },
   "geo": {
     "country_names": {
@@ -1951,7 +1951,7 @@
       },
       "app_update": {
         "question": "Uygulamayı açarken Google Play'den «Something went wrong» mesajı geliyor, ne yapmalıyım?",
-        "answer": "Endişelenmeyin: bu mesaj Ay Khidma'dan değil, Google Play'den gelir; hesabınız ve verileriniz güvendedir. Close'a dokunup uygulamayı yeniden açın. Tekrarlarsa mağazadan Google Play'i ve uygulamayı güncelleyin, telefonda boş alan olduğundan emin olup yeniden başlatın. Yine de sürerse uygulamayı silip yeniden yükleyin ya da siteyi doğrudan tarayıcıda aykdmh.com adresinden kullanın."
+        "answer": "Endişelenmeyin: bu mesaj Ay Khidma'dan değil, Google Play'den gelir; hesabınız ve verileriniz güvendedir. Close'a dokunup uygulamayı yeniden açın. Tekrarlarsa mağazadan Google Play'i ve uygulamayı güncelleyin, telefonda boş alan olduğundan emin olup yeniden başlatın. Yine de sürerse uygulamayı silip yeniden yükleyin ya da siteyi doğrudan tarayıcıda aykdmh.sa adresinden kullanın."
       }
     },
     "start_title": "Başlamaya hazır mısınız?",
@@ -2837,7 +2837,7 @@
     "location": "Konum",
     "camera": "Kamera",
     "bar": "Mesajların ve aramaların çalışması için siteye konum, mikrofon, kamera ve bildirim izni verin.",
-    "blocked": "Tarayıcı bu izni daha önce engelledi ve tekrar sormayacak. Üstte aykdmh.com yanındaki 🔒 simgesine dokunun ← «İzinler» ← «İzin ver» yapın, sonra «Tümüne izin ver»e dokunun.",
+    "blocked": "Tarayıcı bu izni daha önce engelledi ve tekrar sormayacak. Üstte aykdmh.sa yanındaki 🔒 simgesine dokunun ← «İzinler» ← «İzin ver» yapın, sonra «Tümüne izin ver»e dokunun.",
     "busy": "Mikrofon veya kamera başka bir uygulama tarafından kullanılıyor. O uygulamayı kapatıp «Tümüne izin ver»e dokunun.",
     "enabled": "Açık",
     "tap_to_enable": "Açmak için dokunun",
@@ -2883,10 +2883,10 @@
     "test_sent": "Telefonunuza şimdi deneme bildirimi gönderildi. Siteyi kapatın ve diğer uygulamaların üzerinde görünüp görünmediğine bakın.",
     "test_none": "Bu cihaz henüz bildirimlere kayıtlı değil. «Profilim» üstündeki «🔔 Bildirimler»e dokunup tekrar deneyin.",
     "android_title": "Bildirimin uygulamaların üzerinde özel bir sesle görünmesini sağlayın (Android)",
-    "android_steps": "Telefon Ayarları ← Uygulamalar ← Chrome ← Bildirimler bölümünü açın.|«Siteler» kısmına inip aykdmh.com'a dokunun.|«Ekranda göster» veya «Açılır pencere» seçeneğini açın.|«Ses»e dokunup Ay Khidma için özel bir ses seçin.|Aramaları kaçırmamak isterseniz «Rahatsız Etmeyin modunu geçersiz kıl» seçeneğini açın.|Geri dönüp kontrol için «🔔 Bildirimi dene»ye dokunun.",
+    "android_steps": "Telefon Ayarları ← Uygulamalar ← Chrome ← Bildirimler bölümünü açın.|«Siteler» kısmına inip aykdmh.sa'a dokunun.|«Ekranda göster» veya «Açılır pencere» seçeneğini açın.|«Ses»e dokunup Ay Khidma için özel bir ses seçin.|Aramaları kaçırmamak isterseniz «Rahatsız Etmeyin modunu geçersiz kıl» seçeneğini açın.|Geri dönüp kontrol için «🔔 Bildirimi dene»ye dokunun.",
     "ios_must_install": "iPhone’da site kapalıyken bildirim, yalnızca site Ana Ekrana eklenip simgesinden açılınca gelir.",
     "ios_title": "iPhone bildirimleri (iOS 16.4 veya üstü)",
-    "ios_steps": "aykdmh.com'u Safari'de açın.|Ekranın altındaki Paylaş düğmesine (kare ve ok) dokunun.|«Ana Ekrana Ekle»yi, ardından «Ekle»yi seçin.|«Ay Khidma»yı yeni simgesinden açıp giriş yapın.|«Profilim» içinde «🔔 Bildirimler»e dokunup izin verin.|Ayarlar ← Bildirimler ← Ay Khidma: «Afişler» ve «Sesler»i açın, «Zamana Duyarlı Bildirimler»i de etkin yapın.|Kontrol için «🔔 Bildirimi dene»ye dokunun.",
+    "ios_steps": "aykdmh.sa'u Safari'de açın.|Ekranın altındaki Paylaş düğmesine (kare ve ok) dokunun.|«Ana Ekrana Ekle»yi, ardından «Ekle»yi seçin.|«Ay Khidma»yı yeni simgesinden açıp giriş yapın.|«Profilim» içinde «🔔 Bildirimler»e dokunup izin verin.|Ayarlar ← Bildirimler ← Ay Khidma: «Afişler» ve «Sesler»i açın, «Zamana Duyarlı Bildirimler»i de etkin yapın.|Kontrol için «🔔 Bildirimi dene»ye dokunun.",
     "app_ring": "Uygulamada arama zili",
     "app_ring_on": "Açık",
     "app_ring_reopen": "Uygulamayı tamamen kapatıp yeniden açın"

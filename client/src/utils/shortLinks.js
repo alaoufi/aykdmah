@@ -1,7 +1,7 @@
 // AYK-351 (the owner): short addresses for the apps, to share anywhere.
-//   aykdmh.com/app  -> the store of this phone (App Store on iPhone, Google Play on Android);
+//   aykdmh.sa/app  -> the store of this phone (App Store on iPhone, Google Play on Android);
 //                      on a computer, a page with both.
-//   aykdmh.com/gl   -> Google Play.        aykdmh.com/ios -> App Store.
+//   aykdmh.sa/gl   -> Google Play.        aykdmh.sa/ios -> App Store.
 // The store links come from the admin settings; these are used only if the settings cannot be read.
 
 export const SHORT_LINKS = { '/app': 'auto', '/gl': 'android', '/ios': 'ios' };
