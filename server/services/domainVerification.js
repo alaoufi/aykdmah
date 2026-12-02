@@ -12,7 +12,7 @@ const TOKEN = /^[A-Za-z0-9._:-]{8,200}$/;
 const TTL_MS = 10 * 1000;
 const INVALID = 'الرمز غير صالح: الصق الرمز أو الوسم كما يظهر في منصة المركز السعودي للأعمال';
 // Tokens kept in the code for domains the owner holds; shown with the administrator's, never twice.
-const FIXED_TOKENS = ['19e126edde9457ce741a3d0d04c4d79e336663d78c0ca2fffbaacc9e30f218fc'];
+const FIXED_TOKENS = ['19e126edde9457ce741a3d0d04c4d79e336663d78c0ca2fffbaacc9e30f218fc', '029acd849e9b54ac1f5ce41f4ea625bd0708b9d855aec78b1776831e24609efc'];
 
 // The token inside any of the three forms, or throws INVALID. An empty text means «remove» and returns ''.
 function extractToken(input) {
