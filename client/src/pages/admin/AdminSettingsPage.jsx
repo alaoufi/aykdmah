@@ -9,6 +9,8 @@ import AdminPageHeader from '../../components/admin/AdminPageHeader';
 import { apiError } from '../../services/api';
 import { localizedSettingLabel } from '../../data/settingLabels';
 import { askConfirm } from '../../components/common/AppDialog';
+import SmsAccountTab from '../../components/admin/SmsAccountTab';
+import { useAuth } from '../../hooks/useAuth';
 
 const GROUP_ICONS = {
   general: '⚙️',
@@ -18,6 +20,7 @@ const GROUP_ICONS = {
   payments: '💳',
   notifications: '🔔',
   files: '📎',
+  sms: '✉️',
   system: '🛠️',
 };
 
@@ -45,11 +48,19 @@ const HANDLED_BY_CUSTOM_UI = new Set([
   'referral_commission_percent',
 ]);
 
+// AYK-526: settings with a fixed list of allowed values are chosen from a drop-down, so nothing unavailable can be typed.
+// A saved value outside the list shows as the first choice (the server treats it the same way).
+const FIXED_CHOICES = { verify_otp_length: ['4', '5', '6', '7', '8'] };
+
 export default function AdminSettingsPage() {
   const { t } = useTranslation();
+  const { user: me } = useAuth();
+  const isSuper = Number(me?.is_super_admin) === 1;
   const confirmAdminChange = useAdminConfirmation();
   const TABS = [
     { key: 'auth',          label: t('admin.settings_auth') },
+    // AYK-527: the SMS provider account, for the super administrator only (the server refuses everyone else).
+    ...(isSuper ? [{ key: 'sms', label: 'الرسائل النصية' }] : []),
     { key: 'general',       label: t('admin.settings_general') },
     { key: 'map',           label: t('admin.settings_map') },
     { key: 'requests',      label: t('admin.settings_requests') },
@@ -366,6 +377,8 @@ export default function AdminSettingsPage() {
         </div>
       )}
 
+      {activeTab === 'sms' && isSuper && <SmsAccountTab />}
+
       {/* === GENERIC TABS (general / map / requests / payments / notifications / files) === */}
       {activeTab === 'payments' && (
         <Link to="/admin/wallets" className="block mb-3 rounded-card border-2 border-primary bg-primary-soft px-4 py-3 text-fg font-bold no-underline" data-testid="marketing-settings-link">
@@ -487,6 +500,15 @@ function SettingRow({ it, update, t }) {
               {(it.setting_value === 'true' || it.setting_value === true) ? t('common.yes') : t('common.no')}
             </span>
           </label>
+        ) : FIXED_CHOICES[it.setting_key] ? (
+          <select
+            value={FIXED_CHOICES[it.setting_key].includes(String(it.setting_value)) ? String(it.setting_value) : FIXED_CHOICES[it.setting_key][0]}
+            onChange={(e) => update(it.setting_key, e.target.value)}
+            data-testid={`setting-choice-${it.setting_key}`}
+            className="w-full md:w-40 px-4 py-2.5 rounded-card border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-[14px]"
+          >
+            {FIXED_CHOICES[it.setting_key].map(v => <option key={v} value={v}>{v}</option>)}
+          </select>
         ) : isLong ? (
           <textarea
             value={it.setting_value || ''}

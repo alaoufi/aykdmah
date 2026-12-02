@@ -29,6 +29,11 @@ export async function deleteIntegration(id) {
   await api.delete(`/admin/integrations/${id}`);
 }
 
+export async function getIntegrationBalance(id) {
+  const { data } = await api.get(`/admin/integrations/${id}/balance`);
+  return data.data;
+}
+
 export async function testIntegration(id, payload = {}) {
   const { data } = await api.post(`/admin/integrations/${id}/test`, payload);
   return data.data;
@@ -38,3 +43,24 @@ export async function getIntegrationUsage(params = {}) {
   const { data } = await api.get('/admin/integrations/usage', { params });
   return data;
 }
+
+// AYK-527: the SMS provider account kept from the admin panel (super administrator only).
+export async function getSmsAccount() { const { data } = await api.get('/admin/sms-account'); return data.data; }
+export async function saveSmsAccount(payload) { const { data } = await api.put('/admin/sms-account', payload); return data.data; }
+export async function removeSmsAccount() { const { data } = await api.delete('/admin/sms-account'); return data.data; }
+export async function testSmsAccount(to) { const { data } = await api.post('/admin/sms-account/test', { to }); return data.data; }
+
+// AYK-528: the link to the SMS provider: its state and the table of outages.
+export async function getSmsHealth(days = 30) { const { data } = await api.get('/admin/integrations/sms-health', { params: { days } }); return data.data; }
+export async function checkSmsHealth() { const { data } = await api.post('/admin/integrations/sms-health/check'); return data.data; }
+
+// AYK-530: messages from the administration to providers.
+export async function findBroadcastProviders(q) { const { data } = await api.get('/admin/broadcasts/providers', { params: { q } }); return data.data; }
+export async function previewBroadcast(payload) { const { data } = await api.post('/admin/broadcasts/preview', payload); return data.data; }
+export async function sendBroadcast(payload) { const { data } = await api.post('/admin/broadcasts', payload); return data; }
+export async function listBroadcasts() { const { data } = await api.get('/admin/broadcasts'); return data.data; }
+export async function getBroadcast(id) { const { data } = await api.get(`/admin/broadcasts/${id}`); return data.data; }
+
+// AYK-532: the domain-ownership token of the Saudi Business Center.
+export async function getDomainVerification() { const { data } = await api.get('/admin/domain-verification'); return data.data; }
+export async function saveDomainVerification(value) { const { data } = await api.put('/admin/domain-verification', { value }); return data; }

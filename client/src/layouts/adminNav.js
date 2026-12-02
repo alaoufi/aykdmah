@@ -33,6 +33,8 @@ export const NAV_GROUPS = [
       { to: '/admin/marketers',     icon: '💳', labelKey: 'admin.marketers',       perm: 'wallets.manage' },
       // AYK-505 (the owner: «اجمع المتشابهات: المستخدمين ورصيد المستخدمين ورسائل المستخدمين»): the users' messages sit with the users.
       { to: '/admin/support',       icon: '📨', labelKey: 'support.admin_title',   perm: 'users.manage' },
+      // AYK-530: messages from the administration to providers (one, a profession, everyone). Arabic only (the admin area).
+      { to: '/admin/broadcasts',    icon: '📣', label: 'مراسلة مقدمي الخدمة',        perm: 'users.manage' },
     ],
   },
   {
@@ -81,6 +83,8 @@ export const NAV_GROUPS = [
       { to: '/admin/form-fields',  icon: '🧩', labelKey: 'admin.form_fields.title', perm: 'settings.manage' },
       { to: '/admin/menu-layout',  icon: '🧭', labelKey: 'admin.menu_layout.title', perm: 'settings.manage' }, // AYK-410
       { to: '/admin/integrations', icon: '🔌', labelKey: 'admin.integrations', perm: 'integrations.manage' },
+      // AYK-532: the domain-ownership token for the Saudi Business Center (its own permission).
+      { to: '/admin/domain-verification', icon: '✅', label: 'إثبات ملكية النطاق', perm: 'domain.verify' },
     ],
   },
 ];

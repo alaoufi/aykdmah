@@ -508,7 +508,19 @@
     "chip_views": "Dilihat",
     "chip_budget": "Anggaran",
     "chip_distance": "Jarak",
-    "my_offer_title": "Penawaran saya untuk permintaan ini"
+    "my_offer_title": "Penawaran saya untuk permintaan ini",
+    "flow_provider_title": "Ada kesepakatan yang menunggu balasan Anda",
+    "flow_provider_accept": "Saya setuju dan mulai mengerjakan",
+    "flow_wait_provider": "Menunggu penyedia jasa menyetujui kesepakatan",
+    "flow_in_progress": "Sepakat — pekerjaan berjalan",
+    "flow_ask_title": "Apakah sudah selesai?",
+    "flow_yes": "Ya, sudah selesai",
+    "flow_not_yet": "Belum",
+    "flow_confirm_hint": "Penyedia jasa menyatakan pekerjaan selesai. Konfirmasi atau beri tahu jika belum; tanpa balasan dalam dua hari, permintaan dianggap selesai.",
+    "flow_confirm_yes": "Saya konfirmasi sudah selesai",
+    "flow_asked_provider": "Penyedia jasa sedang ditanya apakah sudah selesai",
+    "flow_blocked_q": "Masalah apa yang menghambat penyelesaian?",
+    "flow_blocked_ph": "Jelaskan masalahnya secara singkat…"
   },
   "offer": {
     "submit_title": "Kirim penawaran harga",
@@ -936,7 +948,9 @@
     },
     "published": "Penilaian Anda telah diterbitkan",
     "published_hint": "Terima kasih. Penilaian Anda membantu orang lain memilih.",
-    "back_to_request": "Kembali ke permintaan"
+    "back_to_request": "Kembali ke permintaan",
+    "low_reason_q": "Mengapa Anda kurang puas?",
+    "low_reason_ph": "Tulis alasannya untuk administrasi (pihak lain tidak melihatnya)…"
   },
   "dispute": {
     "title": "Rincian perselisihan",
@@ -2810,7 +2824,11 @@
     "form_title": "Atau kirim pesan ke admin",
     "login_to_write": "Masuk untuk mengirim pesan ke admin dan mengikuti balasannya.",
     "login": "Masuk",
-    "whatsapp_icon": "Hubungi dukungan teknis"
+    "whatsapp_icon": "Hubungi dukungan teknis",
+    "topic_broadcast": "Pesan dari administrasi",
+    "broadcast_rate": "Beri nilai pesan ini",
+    "broadcast_rated": "Terima kasih atas penilaian Anda",
+    "broadcast_no_replies": "Pesan ini tidak menerima balasan."
   },
   "permissions": {
     "microphone": "Mikrofon",

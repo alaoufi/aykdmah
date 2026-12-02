@@ -25,7 +25,8 @@ export function findCurrentItem(pathname) {
 }
 
 function findCurrentLabel(pathname) {
-  return findCurrentItem(pathname)?.labelKey || 'admin.dashboard';
+  const item = findCurrentItem(pathname);
+  return item?.labelKey || item?.label || 'admin.dashboard'; // an item may carry a plain Arabic `label` (the admin area is Arabic only)
 }
 
 function AdminLayoutFrame() {
@@ -124,7 +125,7 @@ function AdminLayoutFrame() {
                     }
                   >
                     <span className="text-[16px] w-5 text-center">{it.icon}</span>
-                    {t(it.labelKey)}
+                    {it.label || t(it.labelKey)}
                   </NavLink>
                 ))}
               </div>

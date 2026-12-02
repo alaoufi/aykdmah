@@ -75,12 +75,7 @@ const accept = asyncHandler(async (req, res) => {
 
   await Offer.acceptOffer(req.params.id, req.user.id);
 
-  await notificationService.notifyUser(offer.provider_id, {
-    type: 'offer_accepted',
-    title: req.t('notif_offer_accepted_title'),
-    body: req.t('notif_offer_accepted_body', { title: request.title }),
-    link: `/requests/${request.id}`,
-  });
+  await require('../services/completionFlow').proposeToProvider({ ...request, assigned_provider_id: offer.provider_id }).catch(() => {});
 
   await Conversation.findOrCreateBetween(req.user.id, offer.provider_id, request.id);
   return success(res, null, req.t('offer_accepted'));

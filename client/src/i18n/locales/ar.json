@@ -508,7 +508,19 @@
     "chip_views": "المشاهدات",
     "chip_budget": "الميزانية",
     "chip_distance": "البعد",
-    "my_offer_title": "عرضي على هذا الطلب"
+    "my_offer_title": "عرضي على هذا الطلب",
+    "flow_provider_title": "طلب اتفاق بانتظار ردّك",
+    "flow_provider_accept": "أوافق وأبدأ التنفيذ",
+    "flow_wait_provider": "بانتظار موافقة مقدم الخدمة على الاتفاق",
+    "flow_in_progress": "تم الاتفاق، والتنفيذ قيد العمل",
+    "flow_ask_title": "هل تم التنفيذ؟",
+    "flow_yes": "نعم، تم التنفيذ",
+    "flow_not_yet": "ليس بعد",
+    "flow_confirm_hint": "مقدم الخدمة يفيد بإتمام التنفيذ. أكّد ذلك أو أخبرنا أنه لم يتم؛ وإن لم تردّ خلال يومين يُعتبر الطلب منتهيًا.",
+    "flow_confirm_yes": "أؤكد إتمام التنفيذ",
+    "flow_asked_provider": "سُئل مقدم الخدمة الآن عن إتمام التنفيذ",
+    "flow_blocked_q": "ما هي المشاكل التي تعيق التنفيذ؟",
+    "flow_blocked_ph": "اكتب المشكلة بإيجاز…"
   },
   "offer": {
     "submit_title": "قدم عرض سعر",
@@ -936,7 +948,9 @@
     },
     "published": "تم نشر تقييمك",
     "published_hint": "شكرًا لك، تقييمك يساعد الآخرين على الاختيار.",
-    "back_to_request": "العودة إلى الطلب"
+    "back_to_request": "العودة إلى الطلب",
+    "low_reason_q": "ما سبب عدم رضاك؟",
+    "low_reason_ph": "اكتب السبب ليصل للإدارة (لا يظهر للطرف الآخر)…"
   },
   "dispute": {
     "title": "تفاصيل النزاع",
@@ -2839,7 +2853,11 @@
     "form_title": "أو أرسل رسالة للإدارة",
     "login_to_write": "سجّل الدخول لترسل رسالة للإدارة وتتابع ردودها.",
     "login": "تسجيل الدخول",
-    "whatsapp_icon": "تواصل مع الدعم الفني"
+    "whatsapp_icon": "تواصل مع الدعم الفني",
+    "topic_broadcast": "رسالة من الإدارة",
+    "broadcast_rate": "قيّم هذه الرسالة",
+    "broadcast_rated": "شكرًا لتقييمك",
+    "broadcast_no_replies": "هذه الرسالة لا تقبل ردودًا."
   },
   "permissions": {
     "microphone": "الميكروفون",

@@ -4,8 +4,8 @@ import { localizedSettingLabel, SETTING_LABELS } from '../src/data/settingLabels
 
 const scripts = { ar: /[\u0600-\u06ff]/u, en: /[a-z]/iu, ur: /[\u0600-\u06ff]/u, hi: /[\u0900-\u097f]/u, bn: /[\u0980-\u09ff]/u };
 
-test('all 73 seeded setting labels have native translations in each supported language', () => {
-  assert.equal(Object.keys(SETTING_LABELS).length, 73); // AYK-440: + marketplace_restrict_views; AYK-481: + presence_visible, availability_visible, availability_needs_alerts
+test('all 74 seeded setting labels have native translations in each supported language', () => {
+  assert.equal(Object.keys(SETTING_LABELS).length, 74); // AYK-523: + sms_low_balance_threshold; AYK-440: + marketplace_restrict_views; AYK-481: + presence_visible, availability_visible, availability_needs_alerts
   for (const [setting_key, labels] of Object.entries(SETTING_LABELS)) {
     const setting = { setting_key, description: labels.ar };
     for (const [lang, script] of Object.entries(scripts)) {

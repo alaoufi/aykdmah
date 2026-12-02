@@ -34,6 +34,7 @@ router.get('/:id/translation', optionalAuth, requireMarketplaceBrowse, c.getTran
 router.get('/:id/reach', authenticate, c.getReach); // AYK-399
 router.put('/:id', authenticate, requireMarketplaceWrite, c.update); // AYK-402
 router.put('/:id/status', authenticate, c.updateStatus);
+router.post('/:id/flow', authenticate, requireMarketplaceWrite, c.flowAnswer);
 router.put('/:id/reminders', authenticate, c.setReminders);
 router.put('/:id/warranty', authenticate, c.proposeWarranty);
 router.post('/:id/warranty/accept', authenticate, c.acceptWarranty);

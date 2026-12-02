@@ -3,12 +3,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   listIntegrations, getIntegrationProviders, createIntegration,
-  updateIntegration, deleteIntegration, testIntegration,
+  updateIntegration, deleteIntegration, testIntegration, getIntegrationBalance,
 } from '../../services/integrationService';
 import { apiError } from '../../services/api';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/admin/AdminConfirmDialog';
 import AdminPageHeader from '../../components/admin/AdminPageHeader';
+import SmsHealthPanel from '../../components/admin/SmsHealthPanel';
 import AdminButton from '../../components/admin/AdminButton';
 import EmptyState from '../../components/admin/EmptyState';
 import AdminFab from '../../components/admin/AdminFab';
@@ -106,6 +107,7 @@ export default function AdminIntegrationsPage() {
   const [testTarget, setTestTarget] = useState('');
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
+  const [balanceNote, setBalanceNote] = useState(null);
   const [confirm, setConfirm] = useState({ open: false });
   const editVersion = useRef(0);
   const saveInFlight = useRef(false);
@@ -195,6 +197,16 @@ export default function AdminIntegrationsPage() {
     });
   };
 
+  // الإدارة بالعربية فقط: نصوص الرصيد لا تدخل ملفات اللغات
+  const onBalance = async (it) => {
+    setBalanceNote({ id: it.id, text: '…', ok: true });
+    try {
+      const r = await getIntegrationBalance(it.id);
+      if (!r?.supported) return setBalanceNote({ id: it.id, ok: false, text: 'هذا المزود لا يوفّر قراءة الرصيد.' });
+      setBalanceNote({ id: it.id, ok: true, text: `الرصيد المتبقي: ${r.balance} ${r.currency || ''}${r.expires ? ` — ينتهي الاشتراك: ${r.expires}` : ''}` });
+    } catch (e) { setBalanceNote({ id: it.id, ok: false, text: apiError(e) }); }
+  };
+
   const onTest = async (it) => {
     if (testInFlight.current) return;
     testInFlight.current = true;
@@ -204,6 +216,7 @@ export default function AdminIntegrationsPage() {
       setTestResult({ ok: true, ...res });
       load();
     } catch (e) {
+      load(); // the failed result is saved too: the card's lamp turns red
       // The provider's own reason (secrets already stripped) helps the administrator fix the fields.
       const reason = e.response?.data?.message;
       setTestResult({ ok: false, message: typeof reason === 'string' && reason.startsWith('Provider: ') ? `${apiError(e)} — ${reason.slice(10)}` : apiError(e) });
@@ -217,6 +230,9 @@ export default function AdminIntegrationsPage() {
       <AdminPageHeader title={t('admin.integrations')} count={items.length}>
         <AdminButton variant="primary" icon="+" onClick={openCreate}>{t('admin.new')}</AdminButton>
       </AdminPageHeader>
+
+      {/* AYK-528: the link with the SMS provider and its outages */}
+      <SmsHealthPanel />
 
       {!editOpen && err && <div role="alert" className="px-3 py-2 rounded bg-danger-soft text-danger text-[13px]">{err}</div>}
 
@@ -240,6 +256,12 @@ export default function AdminIntegrationsPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
+                    {/* AYK-529 (the owner): every link tool shows green = linked, red = not linked (by its last test; never tested = red) */}
+                    <span data-testid="link-lamp" data-linked={it.last_test_at && it.last_test_ok ? 'yes' : 'no'}
+                      title={it.last_test_at ? 'نتيجة آخر اختبار' : 'لم يُختبر بعد، اضغط «اختبار»'}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill text-[11.5px] font-extrabold ${it.last_test_at && it.last_test_ok ? 'bg-success text-white' : 'bg-danger text-white'}`}>
+                      <span aria-hidden className="w-2 h-2 rounded-full bg-white" />{it.last_test_at && it.last_test_ok ? 'مربوط' : 'غير مربوط'}
+                    </span>
                     <h3 className="font-extrabold text-fg text-[15px]">{it.label || it.provider}</h3>
                     <span className="px-2 py-0.5 rounded-pill bg-surface-alt text-fg-muted text-[10.5px] font-bold uppercase">
                       {typeLabel(it.type)} / {it.provider}
@@ -281,11 +303,20 @@ export default function AdminIntegrationsPage() {
                   className="px-3 py-1.5 rounded-pill text-[11.5px] font-semibold bg-info-soft text-info hover:opacity-80 disabled:opacity-60">
                   {testing ? '…' : t('integration.test')}
                 </button>
+                {it.type === 'sms' && it.provider === 'taqnyat' && (
+                  <button onClick={() => onBalance(it)} data-testid="balance-btn"
+                    className="px-3 py-1.5 rounded-pill text-[11.5px] font-semibold bg-success-soft text-success hover:opacity-80">
+                    الرصيد
+                  </button>
+                )}
                 <button onClick={() => onDelete(it)}
                   className="px-3 py-1.5 rounded-pill text-[11.5px] font-semibold bg-danger-soft text-danger hover:opacity-80">
                   {t('admin.delete')}
                 </button>
               </div>
+              {balanceNote?.id === it.id && (
+                <div data-testid="balance-note" className={`mt-2 text-[12px] ${balanceNote.ok ? 'text-success' : 'text-danger'}`}>{balanceNote.text}</div>
+              )}
             </div>
           ))}
         </div>

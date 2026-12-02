@@ -333,15 +333,23 @@ const updateStatus = asyncHandler(async (req, res) => {
     }).catch(() => {});
   }
 
-  if (status === 'completed' && updated.assigned_provider_id && updated.client_id) {
-    await notificationService.notifyUser(updated.client_id, {
-      type: 'request_completed',
-      title: req.t('notif_request_completed_title'),
-      body: `تم إكمال طلبك: ${updated.title}`,
-      link: `/requests/${updated.id}`,
-    });
-  }
+  const flow = require('../services/completionFlow');
+  if (status === 'in_progress' && updated.assigned_provider_id) await flow.providerAccepted(updated).catch(() => {});
+  if (status === 'completed' && updated.assigned_provider_id && updated.client_id) await flow.finished(updated).catch(() => {});
   return success(res, updated, req.t('status_updated'));
+});
+
+// POST /requests/:id/flow { answer: 'yes' | 'no' } — the answer to «is it done?» from whoever the flow is asking (AYK-525).
+const flowAnswer = asyncHandler(async (req, res) => {
+  if (!validId(req.params.id)) return notFound(res);
+  const request = await Request.findById(req.params.id);
+  if (!request) return notFound(res);
+  if (![request.client_id, request.assigned_provider_id].includes(req.user.id)) return forbidden(res, req.t('deny_request_parties'));
+  const said = req.body?.answer;
+  if (!['yes', 'no'].includes(said)) return error(res, req.t('invalid_data'));
+  const result = await require('../services/completionFlow').answer(request, req.user, said, Date.now(), req.body?.reason);
+  if (!result.ok) return error(res, req.t(result.reason === 'reason_required' ? 'flow_reason_required' : 'invalid_status'), result.reason === 'reason_required' ? 400 : 409);
+  return success(res, result);
 });
 
 const setReminders = asyncHandler(async (req, res) => {
@@ -398,12 +406,7 @@ const agree = asyncHandler(async (req, res) => {
   let offer = await queryOne("SELECT id FROM offers WHERE request_id = ? AND provider_id = ? AND status = 'pending'", [request.id, providerId]);
   if (!offer) offer = { id: await Offer.create({ request_id: request.id, provider_id: providerId, contact: true }) };
   await Offer.acceptOffer(offer.id, req.user.id);
-  await notificationService.notifyUser(providerId, {
-    type: 'offer_accepted',
-    title: req.t('notif_offer_accepted_title'),
-    body: req.t('notif_offer_accepted_body', { title: request.title }),
-    link: `/requests/${request.id}`,
-  });
+  await require('../services/completionFlow').proposeToProvider({ ...request, assigned_provider_id: providerId }).catch(() => {});
   const conversationId = await Conversation.findOrCreateBetween(req.user.id, providerId, request.id);
   return success(res, { conversation_id: conversationId }, req.t('offer_accepted'));
 });
@@ -516,6 +519,7 @@ const acceptWarranty = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  flowAnswer,
   getRecent,
   getPreviousClients, getReach, update,
   getTranslation, create, getMy, getNearby, getOne, updateStatus, setReminders, contact, agree, direct, remove, startChat, proposeWarranty, acceptWarranty };

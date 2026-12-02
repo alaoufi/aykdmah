@@ -12,5 +12,6 @@ router.get('/unread', authenticate, c.unreadMine);
 router.post('/', authenticate, generalLimiter, c.create);
 router.get('/:id', authenticate, c.getMine);
 router.post('/:id/messages', authenticate, generalLimiter, c.replyMine);
+router.post('/:id/rating', authenticate, generalLimiter, c.rateMine);
 
 module.exports = router;

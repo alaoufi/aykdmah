@@ -51,13 +51,16 @@ async function sendCode({ phone, purpose, ip = null, lang = 'ar' }) {
   const message = await require('../utils/otpMessage').otpSmsText(code, lang);
   try {
     await adapter.send({ credentials: integration.credentials || {}, config: integration.config || {}, to: phone, message });
+    require('./smsHealth').recordSend(true, integration.provider);
   } catch (err) {
     // Adapter errors carry the provider name and status, never a credential.
+    require('./smsHealth').recordSend(false, integration.provider, err.providerMessage || err.message);
     console.warn('[phone code send failed]', purpose, err.message, err.providerMessage || '');
     // A code that never left must not block a retry for the resend wait.
     await query('DELETE FROM phone_codes WHERE phone = ? AND purpose = ? AND consumed_at IS NULL', [phone, purpose]);
     throw fail('sms_failed', 502);
   }
+  require('./smsBalanceWatch').checkAfterSend().catch(() => {}); // AYK-523: warns the administrators before the balance runs out
   return { required: true, sent: true, length: policy.otp_length, ttl_minutes: policy.otp_ttl_minutes, resend_seconds: policy.otp_resend_seconds };
 }
 
@@ -79,7 +82,7 @@ async function verifyCode({ phone, purpose, code }) {
     }
     const expected = Buffer.from(UserVerification.hashCode(String(code || '')), 'hex');
     const actual = Buffer.from(String(row.code_hash), 'hex');
-    if (!/^\d{4}$/.test(String(code || '')) || actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
+    if (!/^\d{4,8}$/.test(String(code || '')) || actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
       await conn.execute('UPDATE phone_codes SET attempts = attempts + 1 WHERE id = ?', [row.id]);
       return { ok: false, reason: 'invalid_code', remaining: Math.max(0, row.max_attempts - row.attempts - 1) };
     }

@@ -508,7 +508,19 @@
     "chip_views": "እይታዎች",
     "chip_budget": "በጀት",
     "chip_distance": "ርቀት",
-    "my_offer_title": "በዚህ ጥያቄ ላይ ያለኝ ቅናሽ"
+    "my_offer_title": "በዚህ ጥያቄ ላይ ያለኝ ቅናሽ",
+    "flow_provider_title": "ስምምነት የእርስዎን መልስ እየጠበቀ ነው",
+    "flow_provider_accept": "እስማማለሁ፣ ሥራውን እጀምራለሁ",
+    "flow_wait_provider": "የአገልግሎት ሰጪው ስምምነት በመጠበቅ ላይ",
+    "flow_in_progress": "ተስማምተዋል — ሥራው በሂደት ላይ ነው",
+    "flow_ask_title": "ተጠናቋል?",
+    "flow_yes": "አዎ፣ ተጠናቋል",
+    "flow_not_yet": "ገና አልተጠናቀቀም",
+    "flow_confirm_hint": "አገልግሎት ሰጪው ሥራው ተጠናቋል ይላል። ያረጋግጡ ወይም አልተጠናቀቀም ይበሉ፤ በሁለት ቀን ውስጥ መልስ ካልሰጡ ጥያቄው እንደተጠናቀቀ ይቆጠራል።",
+    "flow_confirm_yes": "መጠናቀቁን አረጋግጣለሁ",
+    "flow_asked_provider": "አሁን አገልግሎት ሰጪው ተጠናቋል ወይ ተብሎ እየተጠየቀ ነው",
+    "flow_blocked_q": "ሥራው እንዳይጠናቀቅ ምን እንቅፋቶች አሉ?",
+    "flow_blocked_ph": "ችግሩን በአጭሩ ይጻፉ…"
   },
   "offer": {
     "submit_title": "የዋጋ ቅናሽ ያቅርቡ",
@@ -936,7 +948,9 @@
     },
     "published": "ደረጃዎ ታትሟል",
     "published_hint": "እናመሰግናለን፣ ደረጃዎ ሌሎች እንዲመርጡ ይረዳል።",
-    "back_to_request": "ወደ ጥያቄው ይመለሱ"
+    "back_to_request": "ወደ ጥያቄው ይመለሱ",
+    "low_reason_q": "ለምን ሙሉ በሙሉ አልረኩም?",
+    "low_reason_ph": "ምክንያቱን ለአስተዳደሩ ይጻፉ (ሌላኛው ወገን አያየውም)…"
   },
   "dispute": {
     "title": "የክርክር ዝርዝሮች",
@@ -2810,7 +2824,11 @@
     "form_title": "ወይም ለአስተዳደሩ መልዕክት ይላኩ",
     "login_to_write": "ለአስተዳደሩ መልዕክት ለመላክና ምላሾቹን ለመከታተል ይግቡ።",
     "login": "ይግቡ",
-    "whatsapp_icon": "የቴክኒክ ድጋፍን ያግኙ"
+    "whatsapp_icon": "የቴክኒክ ድጋፍን ያግኙ",
+    "topic_broadcast": "ከአስተዳደሩ የመጣ መልእክት",
+    "broadcast_rate": "ይህን መልእክት ደረጃ ይስጡ",
+    "broadcast_rated": "ለደረጃዎ እናመሰግናለን",
+    "broadcast_no_replies": "ይህ መልእክት ምላሽ አይቀበልም።"
   },
   "permissions": {
     "microphone": "ማይክሮፎን",

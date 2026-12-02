@@ -81,6 +81,20 @@ const remove = asyncHandler(async (req, res) => {
   return success(res, null, req.t('deleted'));
 });
 
+// GET /admin/integrations/:id/balance — the remaining balance, for gateways that can tell it (Taqnyat). Nothing is changed.
+const balance = asyncHandler(async (req, res) => {
+  const integration = await ApiIntegration.findById(req.params.id, { includeSecrets: true });
+  if (!integration) return notFound(res);
+  const adapter = integrations.getAdapter(integration.type, integration.provider);
+  if (!adapter?.balance) return success(res, { supported: false });
+  try {
+    return success(res, await adapter.balance({ credentials: integration.credentials || {}, config: integration.config || {} }));
+  } catch (err) {
+    // The provider's own reason, never a secret (providerError masks the token).
+    return error(res, err.providerMessage || 'تعذر قراءة الرصيد من المزود', 502);
+  }
+});
+
 // POST /admin/integrations/:id/test
 // Sends a minimal test request through the adapter and persists the result.
 const test = asyncHandler(async (req, res) => {
@@ -151,4 +165,20 @@ const usage = asyncHandler(async (req, res) => {
   return paginate(res, items, total, page, limit);
 });
 
-module.exports = { list, get, create, update, remove, test, providers, usage };
+// GET /admin/integrations/sms-health — the state of the link to the SMS provider and the table of outages (last 30 days by default).
+const smsHealth = asyncHandler(async (req, res) => {
+  const days = Math.min(365, Math.max(1, Number(req.query.days) || 30));
+  return success(res, await require('../services/smsHealth').report(days));
+});
+
+// POST /admin/integrations/sms-health/check — probe the link now (free: no SMS is sent).
+const smsHealthCheck = asyncHandler(async (req, res) => {
+  const smsHealthService = require('../services/smsHealth');
+  const used = Number((await require('../config/database').queryOne("SELECT COUNT(*) AS n FROM activity_logs WHERE user_id = ? AND action = 'admin.sms.health_check' AND created_at > CURRENT_TIMESTAMP - INTERVAL '1 hour'", [req.user.id]))?.n || 0);
+  if (used >= 30) return error(res, 'كثرت الفحوص اليدوية، حاول بعد قليل', 429);
+  await require('../config/database').query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id, description) VALUES (?, 'admin.sms.health_check', 'sms_account', 1, 'فحص ربط مزوّد الرسائل')", [req.user.id]);
+  const result = await smsHealthService.check({ force: true });
+  return success(res, { result: result.skipped ? { skipped: true, reason: result.reason } : { ok: result.ok, provider: result.provider, error: result.error || null }, report: await smsHealthService.report(30) });
+});
+
+module.exports = { smsHealth, smsHealthCheck, balance, list, get, create, update, remove, test, providers, usage };

@@ -508,7 +508,19 @@
     "chip_views": "Mga view",
     "chip_budget": "Badyet",
     "chip_distance": "Layo",
-    "my_offer_title": "Ang alok ko sa request na ito"
+    "my_offer_title": "Ang alok ko sa request na ito",
+    "flow_provider_title": "May kasunduang naghihintay ng sagot mo",
+    "flow_provider_accept": "Sumasang-ayon ako at sisimulan ko",
+    "flow_wait_provider": "Hinihintay ang pagsang-ayon ng nagseserbisyo",
+    "flow_in_progress": "Nagkasundo na — isinasagawa ang trabaho",
+    "flow_ask_title": "Tapos na ba?",
+    "flow_yes": "Oo, tapos na",
+    "flow_not_yet": "Hindi pa",
+    "flow_confirm_hint": "Sabi ng nagseserbisyo, tapos na ang trabaho. Kumpirmahin o sabihing hindi pa; kung walang sagot sa loob ng dalawang araw, ituturing na tapos na.",
+    "flow_confirm_yes": "Kinukumpirma kong tapos na",
+    "flow_asked_provider": "Tinatanong na ngayon ang nagseserbisyo kung tapos na",
+    "flow_blocked_q": "Ano ang mga hadlang sa pagtapos?",
+    "flow_blocked_ph": "Ilarawan nang maikli ang problema…"
   },
   "offer": {
     "submit_title": "Mag-alok ng presyo",
@@ -936,7 +948,9 @@
     },
     "published": "Nai-publish na ang iyong rating",
     "published_hint": "Salamat. Nakatutulong ang iyong rating sa iba sa pagpili.",
-    "back_to_request": "Bumalik sa kahilingan"
+    "back_to_request": "Bumalik sa kahilingan",
+    "low_reason_q": "Bakit hindi ka lubos na nasiyahan?",
+    "low_reason_ph": "Isulat ang dahilan para sa administrasyon (hindi ito makikita ng kabila)…"
   },
   "dispute": {
     "title": "Detalye ng dispute",
@@ -2810,7 +2824,11 @@
     "form_title": "O magpadala ng mensahe sa admin",
     "login_to_write": "Mag-sign in para magpadala ng mensahe sa admin at masubaybayan ang mga sagot.",
     "login": "Mag-sign in",
-    "whatsapp_icon": "Makipag-ugnayan sa technical support"
+    "whatsapp_icon": "Makipag-ugnayan sa technical support",
+    "topic_broadcast": "Mensahe mula sa administrasyon",
+    "broadcast_rate": "I-rate ang mensaheng ito",
+    "broadcast_rated": "Salamat sa iyong rating",
+    "broadcast_no_replies": "Hindi tumatanggap ng sagot ang mensaheng ito."
   },
   "permissions": {
     "microphone": "Mikropono",

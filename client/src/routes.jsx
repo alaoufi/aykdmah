@@ -63,6 +63,8 @@ const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
 const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage'));
 const AdminIntegrationsPage = lazy(() => import('./pages/admin/AdminIntegrationsPage'));
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
+const AdminBroadcastsPage = lazy(() => import('./pages/admin/AdminBroadcastsPage'));
+const AdminDomainVerificationPage = lazy(() => import('./pages/admin/AdminDomainVerificationPage'));
 const AdminMenuLayoutPage = lazy(() => import('./pages/admin/AdminMenuLayoutPage'));
 const AdminDialectPage = lazy(() => import('./pages/admin/AdminDialectPage'));
 const AdminTextsPage = lazy(() => import('./pages/admin/AdminTextsPage'));
@@ -280,6 +282,8 @@ export default function AppRoutes() {
           <Route path="/admin/countries" element={<AdminCountriesPage />} />
           <Route path="/admin/locations" element={<AdminLocationsPage />} />
           <Route path="/admin/conversations" element={<AdminConversationsPage />} />
+          <Route path="/admin/broadcasts" element={<AdminBroadcastsPage />} />
+          <Route path="/admin/domain-verification" element={<AdminDomainVerificationPage />} />
           <Route path="/admin/support" element={<AdminSupportPage />} />
           <Route path="/admin/support/:id" element={<AdminSupportPage />} />
           <Route path="/admin/calls" element={<AdminCallsPage />} />

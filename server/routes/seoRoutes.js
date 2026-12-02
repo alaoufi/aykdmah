@@ -7,6 +7,7 @@ const logger = require('../utils/logger');
 router.get(/^\/page(\/.*)?$/, async (req, res) => {
   let result = null;
   try { result = await seo.pageFor(req.params[0] || '/'); } catch (err) { logger.warn('SEO page failed:', err.message); }
+  await require('../services/domainVerification').refresh();
   const html = seo.render(result?.page || null);
   if (!html) return res.status(503).end();
   res.setHeader('Cache-Control', 'no-cache');

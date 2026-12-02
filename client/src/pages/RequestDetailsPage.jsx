@@ -6,7 +6,7 @@ import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   getRequest, getOffersForRequest, acceptOffer, rejectOffer,
-  startRequestChat, updateRequestStatus, contactRequest, agreeRequest
+  startRequestChat, updateRequestStatus, contactRequest, agreeRequest, answerRequestFlow
 } from '../services/requestService';
 import MatchingProviders from '../components/catalog/MatchingProviders';
 import RequestMedia from '../components/requests/RequestMedia';
@@ -62,6 +62,7 @@ export default function RequestDetailsPage() {
   const [err, setErr] = useState('');
   const [reloadVersion, setReloadVersion] = useState(0);
   const [negotiatingOfferId, setNegotiatingOfferId] = useState(null);
+  const [blocked, setBlocked] = useState({ open: false, text: '' }); // «not yet» asks what blocks the work (AYK-531)
   // Who the last failed contact was with, for "✅ Unblock" in the message (AYK-111). Above the
   // early returns: a hook below them broke the page once the request loaded (AYK-140).
   const [errWith, setErrWith] = useState(null);
@@ -184,6 +185,13 @@ export default function RequestDetailsPage() {
     catch (e) { !e?.cancelled && setErr(apiError(e)); }
   };
 
+  // «Not yet» asks what is blocking the work (AYK-531): the answer goes to the administration, who follow it up.
+  const answerFlow = async (answer, reason) => {
+    if (answer === 'no' && reason === undefined) { setBlocked({ open: true, text: '' }); return; }
+    try { await answerRequestFlow(request.id, answer, reason); setBlocked({ open: false, text: '' }); await load(); }
+    catch (e) { !e?.cancelled && setErr(apiError(e)); }
+  };
+
   // Ask for confirmation before any destructive status change.
   const STATUS_TONE = { cancelled: 'danger', completed: 'warning', in_progress: 'primary' };
   const changeStatus = (newStatus) => {
@@ -230,12 +238,45 @@ export default function RequestDetailsPage() {
     <div className="container page">
       <AdSlot placement="request_details_top" className="mb-4" />
       {/* What each side can do with this request, at the top and in words (AYK-071). */}
+      {/* AYK-525: agreement steps — the provider accepts, then «is it done?» is asked of the right person. */}
+      {(isOwner || (user && user.id === request.assigned_provider_id)) && ['assigned', 'in_progress'].includes(request.status) && (() => {
+        const mine = !isOwner;
+        let body = null;
+        if (request.status === 'assigned') {
+          body = mine
+            ? <><strong>{t('request.flow_provider_title')}</strong><div className="mt-2"><Button variant="primary" onClick={() => performStatusChange('in_progress')} data-testid="flow-accept">✅ {t('request.flow_provider_accept')}</Button></div></>
+            : <strong>⏳ {t('request.flow_wait_provider')}</strong>;
+        } else if (request.flow_step === 'await_client_confirm') {
+          body = mine
+            ? <strong>⏳ {t('request.flow_in_progress')}</strong>
+            : <><strong>{t('request.flow_ask_title')}</strong><p className="text-sm text-muted mt-1 mb-2">{t('request.flow_confirm_hint')}</p>
+              <div className="flex flex-wrap gap-2"><Button variant="primary" onClick={() => answerFlow('yes')} data-testid="flow-confirm-yes">✅ {t('request.flow_confirm_yes')}</Button><Button variant="outline" onClick={() => answerFlow('no')} data-testid="flow-no">{t('request.flow_not_yet')}</Button></div></>;
+        } else if (!mine || request.flow_step === 'ask_provider') {
+          body = <><strong>{t('request.flow_ask_title')}</strong>
+            {!mine && request.flow_step === 'ask_provider' && <p className="text-sm text-muted mt-1">{t('request.flow_asked_provider')}</p>}
+            <div className="flex flex-wrap gap-2 mt-2"><Button variant="primary" onClick={() => answerFlow('yes')} data-testid="flow-yes">✅ {t('request.flow_yes')}</Button><Button variant="outline" onClick={() => answerFlow('no')} data-testid="flow-no">{t('request.flow_not_yet')}</Button></div></>;
+        } else body = <strong>🛠️ {t('request.flow_in_progress')}</strong>;
+        return (
+          <div className="card mb-4" data-testid="request-flow" style={{ borderInlineStart: '4px solid var(--primary)' }}>
+            {body}
+            {blocked.open && request.status === 'in_progress' && (
+              <form className="mt-3 space-y-2" data-testid="flow-blocked-form" onSubmit={e => { e.preventDefault(); answerFlow('no', blocked.text); }}>
+                <label className="block text-[13.5px] font-bold">{t('request.flow_blocked_q')}
+                  <textarea className="textarea mt-1" rows={3} maxLength={1000} value={blocked.text} onChange={e => setBlocked(b => ({ ...b, text: e.target.value }))}
+                    placeholder={t('request.flow_blocked_ph')} data-testid="flow-blocked-text" autoFocus />
+                </label>
+                <Button type="submit" variant="primary" disabled={blocked.text.trim().length < 3} data-testid="flow-blocked-send">{t('support.send')}</Button>
+              </form>
+            )}
+          </div>
+        );
+      })()}
       {(isOwner || (user && user.id === request.assigned_provider_id)) && ['assigned', 'in_progress'].includes(request.status) && (
         <div className="card mb-4" data-testid="request-manage" style={{ borderInlineStart: '4px solid var(--primary)' }}>
           <strong>🗂️ {t('request.manage_title')}</strong>
           <p className="text-sm text-muted mt-1 mb-3">{t(isOwner ? 'request.manage_owner_hint' : 'request.manage_provider_hint')}</p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="primary" onClick={() => changeStatus('completed')} data-testid="manage-complete">✅ {t('request.complete')}</Button>
+            {isOwner && <Button variant="primary" onClick={() => changeStatus('completed')} data-testid="manage-complete">✅ {t('request.complete')}</Button>}
             {isOwner
               ? <Button variant="danger" onClick={() => changeStatus('cancelled')} data-testid="manage-cancel">✖ {t('request.cancel')}</Button>
               : <Button variant="outline" onClick={() => changeStatus('open')} data-testid="manage-withdraw">↩ {t('request.withdraw')}</Button>}
@@ -340,9 +381,6 @@ export default function RequestDetailsPage() {
               </Button>
               <Suspense fallback={null}><CallButtons userId={user?.id === request.client_id ? request.assigned_provider_id : request.client_id} /></Suspense>
             </>
-          )}
-          {isOwner && request.status === 'assigned' && (
-            <Button variant="outline" onClick={() => changeStatus('in_progress')}>{t('request.start_progress')}</Button>
           )}
           {isOwner && request.status === 'open' && (
             <Button variant="danger" onClick={() => changeStatus('cancelled')}>{t('request.cancel')}</Button>

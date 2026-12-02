@@ -256,15 +256,18 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
       return db.query(sql, args);
     } }), err => err === databaseError);
   });
-  test('AYK-519: the verification code is exactly four digits, whatever an old saved setting says', async () => {
+  test('AYK-519/526: the verification code has 4 digits unless the administration sets 5 to 8; anything else means 4', async () => {
     const verification = require('../services/verificationService');
-    for (const stored of ['4', '6', '8', '10', 'abc', '']) {
-      await db.query("UPDATE settings SET setting_value = ? WHERE setting_key = 'verify_otp_length'", [stored]);
-      assert.equal((await verification.getPolicy()).otp_length, 4, `saved value «${stored}»`);
-    }
-    for (let i = 0; i < 300; i += 1) assert.match(verification.generateOtp(4), /^\d{4}$/);
-    assert.throws(() => verification.generateOtp(6), /Invalid OTP length/);
-    assert.throws(() => verification.generateOtp(10), /Invalid OTP length/);
+    const expected = { '4': 4, '5': 5, '6': 6, '8': 8, '3': 4, '9': 4, '10': 4, 'abc': 4, '': 4 };
+    try {
+      for (const [stored, want] of Object.entries(expected)) {
+        await db.query("UPDATE settings SET setting_value = ? WHERE setting_key = 'verify_otp_length'", [stored]);
+        assert.equal((await verification.getPolicy()).otp_length, want, `saved value «${stored}»`);
+      }
+    } finally { await db.query("UPDATE settings SET setting_value = '4' WHERE setting_key = 'verify_otp_length'"); }
+    for (const n of [4, 5, 6, 8]) for (let i = 0; i < 100; i += 1) assert.match(verification.generateOtp(n), new RegExp(`^\\d{${n}}$`));
+    assert.throws(() => verification.generateOtp(3), /Invalid OTP length/);
+    assert.throws(() => verification.generateOtp(9), /Invalid OTP length/);
   });
 
   test('AYK-521: the verification SMS uses the text the administration edited, and ignores an edit that lost the code', async () => {
@@ -277,6 +280,172 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     await db.query("UPDATE ui_text_overrides SET text_value = 'Code without the number' WHERE lang = 'en' AND text_key = 'auth.sms_otp'");
     assert.match(await otpSmsText('4821', 'en'), /4821/, 'an edit without {{code}} is ignored');
     await db.query("DELETE FROM ui_text_overrides WHERE text_key = 'auth.sms_otp'");
+  });
+
+  test('AYK-527: the SMS account of the panel: super administrator only, key encrypted and never returned, test through a fake transport', async () => {
+    const smsAccount = require('../services/smsAccount');
+    const integrations = require('../services/integrations');
+    const plain = await account('admin');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [admin.id]);
+    // 403 for everyone but the super administrator
+    for (const user of [undefined, client, provider]) await api('/admin/sms-account', { user, expected: user ? 403 : 401 });
+    await api('/admin/sms-account', { user: plain, expected: 403 });
+    await api('/admin/sms-account', { user: plain, method: 'PUT', body: { provider: 'taqnyat', api_key: 'x' }, expected: 403 });
+    assert.equal((await api('/admin/sms-account', { user: admin })).data.configured, false);
+    // an unsafe address is refused
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'custom', api_url: 'https://127.0.0.1/send', api_key: 'SECRETKEY-9876' }, expected: 400 });
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'custom', api_url: 'http://sms.example.com/send', api_key: 'SECRETKEY-9876' }, expected: 400 });
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'taqnyat', sender: 'AnyService' }, expected: 400 }); // no key at all
+    // save: the key is in the database only encrypted, and not in the answer, the status or the log
+    const saved = await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'taqnyat', sender: 'AnyService', api_key: 'SECRETKEY-9876' } });
+    assert.doesNotMatch(JSON.stringify(saved), /SECRETKEY/);
+    assert.equal(saved.data.key_last4, '9876');
+    const stored = await db.queryOne('SELECT * FROM sms_account WHERE id = 1');
+    assert.doesNotMatch(JSON.stringify(stored), /SECRETKEY/);
+    assert.equal(require('../utils/encryption').decrypt(stored.api_key_encrypted), 'SECRETKEY-9876');
+    const logs = JSON.stringify(await db.query("SELECT * FROM activity_logs WHERE action LIKE 'admin.sms.%'"));
+    assert.doesNotMatch(logs, /SECRETKEY/);
+    assert.match(logs, /admin\.sms\.save/);
+    assert.match(logs, /api\.taqnyat\.sa/);
+    // changing the provider with the key left empty keeps the key
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'msegat', sender: 'AnyService', username: 'acct' } });
+    assert.equal(require('../utils/encryption').decrypt((await db.queryOne('SELECT api_key_encrypted FROM sms_account WHERE id = 1')).api_key_encrypted), 'SECRETKEY-9876');
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'taqnyat', sender: 'AnyService' } });
+    // every site SMS goes through the panel account now; the test goes out with the saved set-up, through a fake transport
+    const seen = [];
+    smsAccount._setTransport(async request => { seen.push(request); return { status: 201, text: JSON.stringify({ statusCode: 201 }) }; });
+    try {
+      const { adapter } = await integrations.resolveActive('sms');
+      assert.equal(adapter, smsAccount.panelAdapter);
+      await adapter.send({ to: '+966512345678', message: 'code 4821' });
+      assert.equal(seen[0].headers.Authorization, 'Bearer SECRETKEY-9876');
+      assert.deepEqual(JSON.parse(seen[0].body), { recipients: ['966512345678'], body: 'code 4821', sender: 'AnyService' });
+      await api('/admin/sms-account/test', { user: admin, method: 'POST', body: { to: '0512345678' } });
+      assert.equal(seen.length, 2);
+      // an answer without the success mark is a failure
+      smsAccount._setTransport(async () => ({ status: 200, text: JSON.stringify({ statusCode: 400 }) }));
+      await api('/admin/sms-account/test', { user: admin, method: 'POST', body: { to: '0512345678' }, expected: 502 });
+      smsAccount._setTransport(async () => ({ status: 500, text: '{}' }));
+      await api('/admin/sms-account/test', { user: admin, method: 'POST', body: { to: '0512345678' }, expected: 502 });
+      // five tests an hour (three used so far, failed ones count)
+      smsAccount._setTransport(async () => ({ status: 201, text: '{"statusCode":201}' }));
+      for (let i = 0; i < 2; i += 1) await api('/admin/sms-account/test', { user: admin, method: 'POST', body: { to: '0512345678' } });
+      await api('/admin/sms-account/test', { user: admin, method: 'POST', body: { to: '0512345678' }, expected: 429 });
+    } finally { smsAccount._setTransport(null); }
+    // back to the server set-up: the row goes, the activity is logged
+    await api('/admin/sms-account', { user: admin, method: 'DELETE' });
+    assert.equal((await api('/admin/sms-account', { user: admin })).data.configured, false);
+    assert.notEqual((await integrations.resolveActive('sms')).adapter, smsAccount.panelAdapter);
+    assert.match(JSON.stringify(await db.query("SELECT action FROM activity_logs WHERE action = 'admin.sms.remove'")), /admin\.sms\.remove/);
+  });
+
+  test('AYK-528: the link to the SMS provider is watched: two failures open an outage, administrators are told, the first success closes it with its length', async () => {
+    const health = require('../services/smsHealth');
+    const plain = await account('admin');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [admin.id]);
+    await db.query('DELETE FROM sms_outages'); await db.query("UPDATE sms_health_state SET status = 'unknown', fail_streak = 0, last_check_at = NULL WHERE id = 1");
+    const noted = async (user, type) => Number((await db.queryOne('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND type = ?', [user.id, type])).n);
+    const t0 = new Date('2026-12-01T10:00:00Z');
+    await health.record({ ok: true, provider: 'taqnyat', now: t0 });
+    assert.equal((await health.report()).status, 'up');
+    await health.record({ ok: false, provider: 'taqnyat', error: 'timeout', now: new Date(t0.getTime() + 300000) });
+    assert.equal((await health.report()).outage_count, 0, 'one failure is not an outage');
+    await health.record({ ok: false, provider: 'taqnyat', error: 'timeout', now: new Date(t0.getTime() + 600000) });
+    let report = await health.report(); assert.equal(report.status, 'down'); assert.equal(report.outage_count, 1); assert.equal(report.outages[0].ongoing, true);
+    assert.equal(await noted(admin, 'sms_outage'), 1);
+    assert.equal(await noted(plain, 'sms_outage'), 0, 'an administrator without the integrations permission is not told');
+    await health.record({ ok: false, provider: 'taqnyat', error: 'timeout', now: new Date(t0.getTime() + 900000) });
+    assert.equal((await health.report()).outage_count, 1, 'a longer outage is still one row');
+    assert.equal(await noted(admin, 'sms_outage'), 1, 'and one notice');
+    // the first success closes it, with the length: it began with the first failure of the streak (10 minutes before the confirming one)
+    await health.record({ ok: true, provider: 'taqnyat', now: new Date(t0.getTime() + 1800000) });
+    report = await health.report(); assert.equal(report.status, 'up'); assert.equal(report.outages[0].ongoing, false);
+    assert.equal(report.outages[0].duration_seconds, 1500, 'from 10:05 to 10:30');
+    assert.equal(await noted(admin, 'sms_recovered'), 1);
+    assert.match((await db.queryOne("SELECT body FROM notifications WHERE user_id = ? AND type = 'sms_recovered'", [admin.id])).body, /25 دقيقة/);
+    assert.ok(report.availability_percent < 100 && report.availability_percent > 99);
+    // the five-minute check: one copy at a time, and a probe that fails counts
+    await db.query("UPDATE sms_health_state SET last_check_at = NULL WHERE id = 1");
+    const now = new Date('2026-12-02T10:00:00Z');
+    assert.equal((await health.check({ now, probeFn: async () => ({ ok: false, provider: 'taqnyat', error: 'refused' }) })).ok, false);
+    assert.equal((await health.check({ now: new Date(now.getTime() + 1000), probeFn: async () => assert.fail('a second copy must not probe') })).skipped, true);
+    assert.equal((await db.queryOne('SELECT fail_streak FROM sms_health_state WHERE id = 1')).fail_streak, 1);
+    // the page: administrators with the permission only
+    await api('/admin/integrations/sms-health', { user: client, expected: 403 });
+    await api('/admin/integrations/sms-health', { user: plain, expected: 403 });
+    const shown = (await api('/admin/integrations/sms-health', { user: admin })).data;
+    assert.ok(Array.isArray(shown.outages)); assert.equal(shown.outages[0].duration_seconds, 1500);
+    assert.equal((await api('/admin/integrations/sms-health/check', { user: admin, method: 'POST' })).data.result.skipped, true, 'no provider set: nothing to probe');
+  });
+
+  test('AYK-530: messages from the administration to providers: one by phone, a profession, everyone; replies on or off; who received, read and rated', async () => {
+    const contentTranslation = require('../services/contentTranslation');
+    const plain = await account('admin');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [admin.id]);
+    const category = (await db.queryOne("INSERT INTO categories (name_ar, name_en, slug) VALUES ('سباكة اختبار', 'Test plumbing', 'bc-plumbing') RETURNING id")).id;
+    const other = (await db.queryOne("INSERT INTO categories (name_ar, name_en, slug) VALUES ('كهرباء اختبار', 'Test electric', 'bc-electric') RETURNING id")).id;
+    const makeProvider = async (lang, categoryId, phone) => {
+      const user = await account('provider');
+      await db.query('UPDATE users SET ui_lang = ?, phone = ? WHERE id = ?', [lang, phone, user.id]);
+      await db.query('INSERT INTO provider_profiles (user_id, category_id) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET category_id = EXCLUDED.category_id', [user.id, categoryId]);
+      return user;
+    };
+    const p1 = await makeProvider('en', category, '0555000111'), p2 = await makeProvider('ur', category, '0555000222'), p3 = await makeProvider('ar', other, '0555000333');
+    // only the administration with the users permission
+    for (const user of [undefined, client, provider]) await api('/admin/broadcasts', { user, expected: user ? 403 : 401 });
+    await api('/admin/broadcasts', { user: plain, expected: 403 });
+    // find by phone, any form
+    for (const q of ['0555000111', '+966555000111', '555000111']) assert.deepEqual((await api('/admin/broadcasts/providers?q=' + encodeURIComponent(q), { user: admin })).data.map(r => r.id), [p1.id], q);
+    // preview counts
+    assert.equal((await api('/admin/broadcasts/preview', { user: admin, method: 'POST', body: { audience: 'category', category_id: category } })).data.count, 2);
+    assert.equal((await api('/admin/broadcasts/preview', { user: admin, method: 'POST', body: { audience: 'users', user_ids: [p3.id, client.id] } })).data.count, 1, 'only providers');
+    // validation
+    await api('/admin/broadcasts', { user: admin, method: 'POST', body: { audience: 'all', title: '', body: 'x' }, expected: 400 });
+    await api('/admin/broadcasts', { user: admin, method: 'POST', body: { audience: 'category', category_id: 999999, title: 't', body: 'x' }, expected: 400 });
+    // region (a provider's city's region), alone and with a profession
+    const region = (await db.queryOne("INSERT INTO regions (name_ar, name_en) VALUES ('منطقة اختبار', 'Test region') RETURNING id")).id;
+    const city = (await db.queryOne("INSERT INTO cities (name_ar, name_en, region_id) VALUES ('مدينة اختبار', 'Test city', ?) RETURNING id", [region])).id;
+    await db.query('UPDATE users SET city_id = ? WHERE id = ?', [city, p1.id]);
+    const countFor = async body => (await api('/admin/broadcasts/preview', { user: admin, method: 'POST', body })).data.count;
+    assert.equal(await countFor({ audience: 'filter', region_id: region }), 1, 'a region alone');
+    assert.equal(await countFor({ audience: 'filter', region_id: region, category_id: category }), 1, 'region and profession together');
+    assert.equal(await countFor({ audience: 'filter', region_id: region, category_id: other }), 0, 'the profession must match too');
+    assert.equal(await countFor({ audience: 'filter', category_id: category }), 2, 'a profession alone');
+    assert.equal(await countFor({ audience: 'filter' }), 0, 'neither: nobody');
+    // one provider, replies OFF
+    const one = (await api('/admin/broadcasts', { user: admin, method: 'POST', expected: 201, body: { audience: 'users', user_ids: [p1.id], title: 'تنبيه مهم', body: 'يرجى تحديث بياناتك', replies_allowed: false } })).data;
+    assert.equal(one.recipients, 1);
+    const ticket1 = await db.queryOne("SELECT t.id FROM support_tickets t WHERE t.broadcast_id = ? AND t.user_id = ?", [one.id, p1.id]);
+    const note = await db.queryOne("SELECT title, link FROM notifications WHERE user_id = ? AND type = 'admin_message'", [p1.id]);
+    assert.equal(note.link, '/support/' + ticket1.id);
+    // the recipient reads it (marks it read), cannot reply, can rate 1..5 only
+    const seen = (await api('/support/' + ticket1.id, { user: p1 })).data;
+    assert.equal(seen.broadcast.replies_allowed, false);
+    assert.equal(seen.messages[0].body, 'يرجى تحديث بياناتك');
+    await api('/support/' + ticket1.id + '/messages', { user: p1, method: 'POST', body: { body: 'شكرا' }, expected: 403 });
+    await api('/support/' + ticket1.id + '/rating', { user: p1, method: 'POST', body: { rating: 6 }, expected: 400 });
+    await api('/support/' + ticket1.id + '/rating', { user: p1, method: 'POST', body: { rating: 4 } });
+    await api('/support/' + ticket1.id + '/rating', { user: p2, method: 'POST', body: { rating: 5 }, expected: 404 });
+    // a profession, replies ON: both in the profession, none outside it
+    const group = (await api('/admin/broadcasts', { user: admin, method: 'POST', expected: 201, body: { audience: 'category', category_id: category, title: 'عرض', body: 'نص الرسالة', replies_allowed: true } })).data;
+    assert.equal(group.recipients, 2);
+    assert.equal(Number((await db.queryOne('SELECT COUNT(*) AS n FROM support_tickets WHERE broadcast_id = ? AND user_id = ?', [group.id, p3.id])).n), 0);
+    const ticket2 = await db.queryOne('SELECT id FROM support_tickets WHERE broadcast_id = ? AND user_id = ?', [group.id, p2.id]);
+    await api('/support/' + ticket2.id + '/messages', { user: p2, method: 'POST', body: { body: 'تم' }, expected: 201 });
+    // the recipient's language is kept for each (the notice and the thread are read in it)
+    assert.equal((await db.queryOne('SELECT lang FROM admin_broadcast_recipients WHERE broadcast_id = ? AND user_id = ?', [group.id, p2.id])).lang, 'ur');
+    // everyone
+    const everyone = (await api('/admin/broadcasts', { user: admin, method: 'POST', expected: 201, body: { audience: 'all', title: 'للجميع', body: 'رسالة عامة' } })).data;
+    assert.ok(everyone.recipients >= 3);
+    // the report: who received, read, rated, replied
+    const report = (await api('/admin/broadcasts/' + one.id, { user: admin })).data;
+    assert.equal(report.recipients_count, 1); assert.equal(Number(report.read_count), 1); assert.equal(Number(report.rating_avg), 4);
+    assert.equal(report.recipients[0].user_id, p1.id); assert.ok(report.recipients[0].read_at); assert.equal(report.recipients[0].rating, 4);
+    const groupReport = (await api('/admin/broadcasts/' + group.id, { user: admin })).data;
+    assert.equal(Number(groupReport.replies_count), 1); assert.equal(groupReport.recipients.length, 2);
+    assert.ok((await api('/admin/broadcasts', { user: admin })).data.length >= 3);
+    assert.match(JSON.stringify(await db.query("SELECT action FROM activity_logs WHERE action = 'admin.broadcast.send'")), /admin\.broadcast\.send/);
+    assert.ok(contentTranslation.LANGS.includes('ur'));
   });
 
 }

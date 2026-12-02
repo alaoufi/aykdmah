@@ -12,11 +12,12 @@ const UserVerification = require('../models/UserVerification');
 const integrations = require('./integrations');
 
 const ENABLED_DEFAULT = 'sms,email';
-const OTP_LENGTH = 4;
+const OTP_LENGTH = 4;   // the default, and the shortest allowed
+const OTP_MAX_LENGTH = 8;
 
 async function getPolicy() {
   const [enabled, otpTtl, otpResend, otpMax, emailTtl,
-         reqProvider, reqClient, block, guestBrowse] = await Promise.all([
+         reqProvider, reqClient, block, guestBrowse, otpLength] = await Promise.all([
     Setting.get('verify_methods_enabled').catch(() => null),
     Setting.get('verify_otp_ttl_minutes').catch(() => null),
     Setting.get('verify_otp_resend_seconds').catch(() => null),
@@ -26,14 +27,14 @@ async function getPolicy() {
     Setting.get('verify_required_for_client').catch(() => null),
     Setting.get('verify_block_until_verified').catch(() => null),
     Setting.get('verify_allow_guest_browsing').catch(() => null),
+    Setting.get('verify_otp_length').catch(() => null),
   ]);
   const csv = (v, fb) => String(v ?? fb).split(',').map(s => s.trim()).filter(Boolean);
   const bounded = (value, fallback, min, max) => Number.isInteger(Number(value)) && Number(value) >= min && Number(value) <= max ? Number(value) : fallback;
   return {
     enabled: csv(enabled, ENABLED_DEFAULT),
-    // Four digits by the owner's choice (AYK-519: fixed, whatever an old saved setting says); attempts, expiry and
-    // resend limits bound guessing.
-    otp_length: OTP_LENGTH,
+    // How many digits the code has is a setting (AYK-526, the owner: «عدد أرقام رمز التحقق»): 4 to 8, 4 when unset or out of range.
+    otp_length: bounded(otpLength, OTP_LENGTH, OTP_LENGTH, OTP_MAX_LENGTH),
     otp_ttl_minutes: bounded(otpTtl, 10, 1, 30),
     otp_resend_seconds: bounded(otpResend, 60, 30, 3600),
     otp_max_attempts: bounded(otpMax, 5, 1, 10),
@@ -46,7 +47,7 @@ async function getPolicy() {
 }
 
 function generateOtp(length = OTP_LENGTH) {
-  if (length !== OTP_LENGTH) throw new Error('Invalid OTP length');
+  if (!Number.isInteger(length) || length < OTP_LENGTH || length > OTP_MAX_LENGTH) throw new Error('Invalid OTP length');
   const max = 10 ** length;
   return String(crypto.randomInt(0, max)).padStart(length, '0');
 }
@@ -115,6 +116,8 @@ async function startOtp({ user, method, identifier, ip = null, locale = 'ar' }) 
         config:      integration?.config || {},
         to: identifier, message,
       });
+      require('./smsBalanceWatch').checkAfterSend().catch(() => {});
+      require('./smsHealth').recordSend(true, integration?.provider);
     }
     await ApiIntegration.logUsage({
       integration_id: integration?.id || null, type: method, provider: adapter.name || integration?.provider,
@@ -127,6 +130,7 @@ async function startOtp({ user, method, identifier, ip = null, locale = 'ar' }) 
     });
     return { ok: true, expires_in: policy.otp_ttl_minutes * 60 };
   } catch (err) {
+    if (method === 'sms') require('./smsHealth').recordSend(false, integration?.provider, err.providerMessage || err.message);
     await UserVerification.consumeOtp(otpId);
     await ApiIntegration.logUsage({
       integration_id: integration?.id || null, type: method, provider: adapter?.name || integration?.provider,

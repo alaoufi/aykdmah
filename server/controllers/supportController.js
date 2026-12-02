@@ -4,6 +4,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const notificationService = require('../services/notificationService');
 const { hasPermission } = require('../middleware/roleCheck');
 const contentTranslation = require('../services/contentTranslation');
+const broadcasts = require('../services/broadcastService');
 
 // Messages to the administration (AYK-046): support, suggestions, administration.
 // Each thread keeps both sides' replies; the unread counters are the reminders.
@@ -83,14 +84,25 @@ const getMine = asyncHandler(async (req, res) => {
   const ticket = await thread(req.params.id);
   if (!ticket || Number(ticket.user_id) !== Number(req.user.id)) return notFound(res);
   await query('UPDATE support_tickets SET user_unread = 0 WHERE id = ?', [ticket.id]);
-  await forReader(ticket, await userLang(req), false);
+  const lang = await userLang(req);
+  await forReader(ticket, lang, false);
+  // AYK-530: a message from the administration: its title in the reader's language, whether replies are allowed, the reader's rating.
+  if (ticket.broadcast_id) {
+    const info = await broadcasts.ticketInfo(ticket.id, req.user.id);
+    if (info) {
+      await broadcasts.markRead(ticket.id, req.user.id);
+      const title = await contentTranslation.forReader(info.title, lang);
+      ticket.broadcast = { title: title.text, title_original: info.title, replies_allowed: Number(info.replies_allowed) === 1, rating: info.rating };
+    }
+  }
   return success(res, { ...ticket, user_unread: 0 });
 });
 
 const replyMine = asyncHandler(async (req, res) => {
   if (!validId(req.params.id)) return notFound(res);
-  const ticket = await queryOne('SELECT id, user_id FROM support_tickets WHERE id = ?', [req.params.id]);
+  const ticket = await queryOne('SELECT id, user_id, broadcast_id FROM support_tickets WHERE id = ?', [req.params.id]);
   if (!ticket || Number(ticket.user_id) !== Number(req.user.id)) return notFound(res);
+  if (ticket.broadcast_id && !(await broadcasts.ticketInfo(ticket.id, req.user.id))?.replies_allowed) return error(res, req.t('broadcast_replies_closed'), 403);
   const body = text(req.body?.body);
   if (!body || body.length > 4000) return error(res, req.t('support_body_required'), 400);
   await query('INSERT INTO support_messages (ticket_id, sender_id, from_admin, body) VALUES (?, ?, 0, ?)', [ticket.id, req.user.id, body]);
@@ -98,6 +110,14 @@ const replyMine = asyncHandler(async (req, res) => {
   contentTranslation.prepare(body, 'ar');
   await tellAdmins(req, ticket.id, body);
   return created(res, await forReader(await thread(ticket.id), await userLang(req), false));
+});
+
+// POST /support/:id/rating { rating: 1..5 } — the recipient's rating of a message from the administration.
+const rateMine = asyncHandler(async (req, res) => {
+  if (!validId(req.params.id)) return notFound(res);
+  try { if (!(await broadcasts.rate(req.params.id, req.user.id, req.body?.rating))) return notFound(res); }
+  catch (err) { return error(res, req.t('invalid_data'), 400); }
+  return success(res, { rating: Number(req.body.rating) });
 });
 
 const unreadMine = asyncHandler(async (req, res) => {
@@ -191,4 +211,5 @@ const adminWhatsAppHandled = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  rateMine,
   logWhatsApp, adminWhatsAppList, adminWhatsAppHandled, listMine, create, getMine, replyMine, unreadMine, adminList, adminGet, adminReply, adminStatus, adminUnread, TOPICS };

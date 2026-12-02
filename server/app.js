@@ -107,7 +107,14 @@ if (env.NODE_ENV === 'production' && fs.existsSync(env.PATHS.CLIENT_DIST)) {
     if (req.path.startsWith('/api') || req.path.startsWith('/install') || req.path.startsWith('/uploads')) {
       return next();
     }
-    res.sendFile(path.join(env.PATHS.CLIENT_DIST, 'index.html'));
+    // AYK-532: the app shell goes out with the domain-ownership tag in its <head> (read afresh at most every 10 seconds).
+    const domainVerification = require('./services/domainVerification');
+    domainVerification.refresh().then(() => {
+      let html;
+      try { html = fs.readFileSync(path.join(env.PATHS.CLIENT_DIST, 'index.html'), 'utf8'); } catch (_) { return res.sendFile(path.join(env.PATHS.CLIENT_DIST, 'index.html')); }
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.type('html').send(domainVerification.inject(html));
+    }, next);
   });
 }
 

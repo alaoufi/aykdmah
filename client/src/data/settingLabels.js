@@ -51,6 +51,7 @@ export const SETTING_LABELS = Object.freeze({
   verify_required_for_client: L('طرق التحقق المطلوبة للعملاء (فارغ = اختياري)', 'Required customer verification methods (empty = optional)', 'گاہک کے لیے ضروری تصدیقی طریقے (خالی = اختیاری)', 'ग्राहक के लिए आवश्यक सत्यापन तरीके (खाली = वैकल्पिक)', 'গ্রাহকের প্রয়োজনীয় যাচাই পদ্ধতি (খালি = ঐচ্ছিক)'),
   verify_block_until_verified: L('منع استخدام المنصة قبل التحقق', 'Block platform use until verification', 'تصدیق سے پہلے پلیٹ فارم کا استعمال روکیں', 'सत्यापन से पहले प्लेटफ़ॉर्म का उपयोग रोकें', 'যাচাইয়ের আগে প্ল্যাটফর্ম ব্যবহার বন্ধ রাখুন'),
   verify_otp_length: L('طول رمز OTP', 'OTP code length', 'OTP کوڈ کی لمبائی', 'OTP कोड की लंबाई', 'OTP কোডের দৈর্ঘ্য'),
+  sms_low_balance_threshold: L('حد تنبيه رصيد الرسائل النصية (بالريال)', 'SMS balance alert limit (riyals)', 'SMS بیلنس الرٹ کی حد (ریال)', 'SMS बैलेंस अलर्ट की सीमा (रियाल)', 'SMS ব্যালেন্স সতর্কতার সীমা (রিয়াল)'),
   verify_otp_ttl_minutes: L('مدة صلاحية OTP بالدقائق', 'OTP expiry in minutes', 'OTP کی میعاد، منٹوں میں', 'OTP की वैधता, मिनटों में', 'OTP-এর মেয়াদ, মিনিটে'),
   verify_otp_resend_seconds: L('فترة الانتظار قبل إعادة الإرسال (ثوانٍ)', 'Wait before resending (seconds)', 'دوبارہ بھیجنے سے پہلے انتظار (سیکنڈ)', 'दोबारा भेजने से पहले प्रतीक्षा (सेकंड)', 'আবার পাঠানোর আগে অপেক্ষা (সেকেন্ড)'),
   verify_otp_max_attempts: L('أقصى عدد محاولات قبل قفل الرمز', 'Maximum attempts before locking the code', 'کوڈ بند ہونے سے پہلے زیادہ سے زیادہ کوششیں', 'कोड बंद होने से पहले अधिकतम प्रयास', 'কোড বন্ধ করার আগে সর্বোচ্চ চেষ্টা'),

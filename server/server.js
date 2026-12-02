@@ -25,6 +25,8 @@ app.set('io', io);
 notificationService.setIo(io);
 require('./services/callService').attach(io, { background: BACKGROUND });
 if (BACKGROUND) require('./services/requestReminderService').start();
+if (BACKGROUND) require('./services/completionFlow').start();
+if (BACKGROUND) require('./services/smsHealth').start();
 // AYK-343: names whose translation failed are tried again every few hours.
 if (BACKGROUND) require('./services/contentTranslation').start();
 

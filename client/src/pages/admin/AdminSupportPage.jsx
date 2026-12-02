@@ -14,7 +14,7 @@ import SupportWhatsAppList from '../../components/admin/SupportWhatsAppList';
 
 const TOPICS = ['support', 'complaint', 'suggestion', 'admin'];
 const STATUSES = ['open', 'answered', 'closed'];
-const ICONS = { support: '🛠️', complaint: '⚠️', suggestion: '💡', admin: '🏛️' };
+const ICONS = { support: '🛠️', complaint: '⚠️', suggestion: '💡', admin: '🏛️', broadcast: '📣' };
 
 // The administration's inbox (AYK-046): unread threads first, reply, close or reopen.
 export default function AdminSupportPage() {

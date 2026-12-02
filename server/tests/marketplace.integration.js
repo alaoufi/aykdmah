@@ -199,6 +199,59 @@ if (!databaseName) {
     assert.equal((await api('/providers/matching', { token: client.token })).data.area, null);
     await db.query('DELETE FROM users WHERE id IN (?, ?, ?, ?, ?)', [good, average, featured, elsewhere, otherTrade]);
   });
+  test('AYK-532: the domain-ownership token is set from the admin panel (own permission), saved plain and logged, and sent in the HTML the crawler fetches', async () => {
+    const jwt = require('../utils/jwt');
+    const dv = require('../services/domainVerification');
+    const mk = async (role, grants) => {
+      const username = `dv_${crypto.randomBytes(5).toString('hex')}`;
+      const id = await db.query ? (await require('../models/User').create({ full_name: 'Domain Fixture', username, email: `${username}@example.invalid`, phone: `05${String(crypto.randomInt(100000000)).padStart(8, '0')}`, password_hash: 'x', role })) : 0;
+      if (grants) await db.query('UPDATE users SET permissions = ?, is_admin = 1 WHERE id = ?', [JSON.stringify(grants), id]);
+      return { id, token: jwt.sign({ id, role, auth_version: 0 }) };
+    };
+    const owner = await mk('admin'); await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [owner.id]);
+    const granted = await mk('admin', ['domain.verify']);
+    const other = await mk('admin', ['users.manage']);
+    const plain = await mk('client');
+    const TOKEN = `sbc-${crypto.randomBytes(16).toString('hex')}`;
+    const put = (user, value, expected = 200) => api('/admin/domain-verification', { token: user.token, method: 'PUT', body: { value }, expected });
+    // the permission: super administrator and the one holding domain.verify; nobody else
+    await api('/admin/domain-verification', { token: other.token, expected: 403 });
+    await api('/admin/domain-verification', { token: plain.token, expected: 403 });
+    await put(other, TOKEN, 403);
+    assert.equal((await api('/admin/domain-verification', { token: granted.token })).data.token, '');
+    // refused: invalid shapes and injection; nothing is saved
+    for (const bad of ['short', `${TOKEN}"><script>alert(1)</script>`, `<meta name="domain-verification" content="${TOKEN}"><script>x</script>`]) await put(owner, bad, 400);
+    assert.equal((await api('/admin/domain-verification', { token: owner.token })).data.token, '');
+    // the three forms, saved plain in the settings table
+    for (const form of [`<meta name="domain-verification" content="${TOKEN}">`, `domain-verification=${TOKEN}`, TOKEN]) {
+      const saved = (await put(granted, form)).data;
+      assert.equal(saved.token, TOKEN);
+      assert.equal(saved.tag, `<meta name="domain-verification" content="${TOKEN}">`);
+    }
+    assert.equal((await db.queryOne("SELECT setting_value FROM settings WHERE setting_key = 'verify:domain'")).setting_value, TOKEN);
+    assert.equal((await db.queryOne("SELECT is_public FROM settings WHERE setting_key = 'verify:domain'")).is_public, 0);
+    // the crawler's request, straight to the server with no browser: the tag is in the HTML it receives
+    const shell = require('path').join(require('os').tmpdir(), `ayk-dv-${crypto.randomBytes(4).toString('hex')}.html`);
+    require('fs').writeFileSync(shell, '<!doctype html><html><head><title>x</title></head><body><div id="root"></div></body></html>');
+    process.env.SEO_INDEX_HTML = shell;
+    const home = await (await fetch(`${base}/seo/page/`)).text();
+    assert.equal((home.match(new RegExp(`<meta name="domain-verification" content="${TOKEN}">`, 'g')) || []).length, 1, 'once, in the head');
+    assert.ok(home.indexOf(`content="${TOKEN}"`) < home.indexOf('</head>'));
+    // a change shows at once: no stale copy
+    const NEXT = `sbc-${crypto.randomBytes(16).toString('hex')}`;
+    await put(owner, NEXT);
+    const changed = await (await fetch(`${base}/seo/page/`)).text();
+    assert.ok(changed.includes(`content="${NEXT}"`) && !changed.includes(`content="${TOKEN}"`));
+    // saved and removed are in the activity log, without anything secret
+    await put(owner, '   ');
+    const removed = await (await fetch(`${base}/seo/page/`)).text();
+    assert.ok(!removed.includes(NEXT));
+    const logs = await db.query("SELECT action, description FROM activity_logs WHERE action LIKE 'admin.domain_verification.%' ORDER BY id");
+    assert.ok(logs.some(l => l.action === 'admin.domain_verification.save') && logs.some(l => l.action === 'admin.domain_verification.remove'));
+    assert.match(logs.map(l => l.description).join(' '), /رمز إثبات ملكية النطاق/);
+    assert.equal((await api('/admin/domain-verification', { token: owner.token })).data.token, '');
+    assert.ok(dv.FIXED_TOKENS.every(t => removed.includes(`content="${t}"`)), 'the fixed token of the code stays');
+  });
   test('search-engine pages carry their own title, canonical, structured data and text; the sitemap lists them', async () => {
     const shell = require('path').join(require('os').tmpdir(), `ayk-seo-${crypto.randomBytes(4).toString('hex')}.html`);
     require('fs').writeFileSync(shell, '<!doctype html><html><head><meta name="description" content="x" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><title>x</title></head><body><div id="root"></div></body></html>');
@@ -382,6 +435,69 @@ if (!databaseName) {
     assert.equal(await Conversation.canSend(newScoped,provider.user.id),true);
     await api('/requests/'+ownRequest+'/status',{method:'PUT',token:provider.token,body:{status:'in_progress'}});
     await api('/requests/'+ownRequest+'/status',{method:'PUT',token:customer.token,body:{status:'completed'}});
+    // AYK-525: agreement steps — provider accepts, the requester is asked daily, then the provider, then two days to confirm.
+    {
+      const flow = require('../services/completionFlow');
+      const stepOf = async id => db.queryOne('SELECT status, flow_step, flow_asks FROM requests WHERE id = ?', [id]);
+      const past = async id => db.query("UPDATE requests SET flow_next_at = CURRENT_TIMESTAMP - INTERVAL '1 minute' WHERE id = ?", [id]);
+      const countNotes = async (userId, type) => Number((await db.queryOne('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND type = ?', [userId, type])).n);
+      const make = async title => {
+        const id = await Request.create({client_id:customer.user.id,title,description:'flow test'});
+        await Offer.acceptOffer(await Offer.create({request_id:id,provider_id:provider.user.id,price:1}),customer.user.id);
+        return id;
+      };
+      // 1) accepted by the provider -> in progress, first question due in a day
+      const a = await make('Flow A');
+      assert.equal((await stepOf(a)).status, 'assigned');
+      await api('/requests/'+a+'/status',{method:'PUT',token:provider.token,body:{status:'in_progress'}});
+      assert.equal((await stepOf(a)).flow_step, 'ask_client');
+      assert.equal(await flow.tick(), 0, 'nothing is asked before a day passes');
+      // 2) two unanswered days of questions to the requester, then the provider is asked
+      const asked = await countNotes(customer.user.id, 'request_flow_ask');
+      await past(a); await flow.tick(); await past(a); await flow.tick();
+      assert.equal(await countNotes(customer.user.id, 'request_flow_ask'), asked + 2);
+      assert.equal((await stepOf(a)).flow_step, 'ask_client');
+      const providerAsked = await countNotes(provider.user.id, 'request_flow_ask');
+      await past(a); await flow.tick();
+      assert.equal((await stepOf(a)).flow_step, 'ask_provider');
+      assert.equal(await countNotes(provider.user.id, 'request_flow_ask'), providerAsked + 1);
+      // 3) the requester may not answer for the provider; the provider says yes -> two days for the requester
+      await api('/requests/'+a+'/flow',{method:'POST',token:provider.token,body:{answer:'yes'}});
+      assert.equal((await stepOf(a)).flow_step, 'await_client_confirm');
+      assert.equal(await countNotes(customer.user.id, 'request_flow_confirm'), 1);
+      // 4) silence for two days -> finished by itself, both thanked, ratings open, chat untouched
+      const thanked = [await countNotes(customer.user.id, 'request_completed'), await countNotes(provider.user.id, 'request_completed')];
+      await past(a); await flow.tick();
+      assert.equal((await stepOf(a)).status, 'completed');
+      assert.equal(await countNotes(customer.user.id, 'request_completed'), thanked[0] + 1);
+      assert.equal(await countNotes(provider.user.id, 'request_completed'), thanked[1] + 1);
+      // 5) the requester says «yes» straight away, and «not yet» pushes the question a day on
+      const b = await make('Flow B');
+      await api('/requests/'+b+'/status',{method:'PUT',token:provider.token,body:{status:'in_progress'}});
+      await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'no'},expected:400}); // «not yet» needs the reason
+      await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'no',reason:'المقدم لم يصل بعد'}});
+      assert.equal((await stepOf(b)).flow_step, 'ask_client');
+      // AYK-531: the confirmations come from the administration, and the answer to «what blocks it?» reaches the administration's inbox
+      const thread = await db.queryOne("SELECT id FROM support_tickets WHERE user_id = ? AND request_id = ? AND topic = 'admin'",[customer.user.id,b]);
+      const said = await db.query('SELECT from_admin, body FROM support_messages WHERE ticket_id = ? ORDER BY id',[thread.id]);
+      assert.ok(said.some(m=>Number(m.from_admin)===1&&/Flow B|«Flow B»/.test(m.body)), 'the administration asked about this request');
+      assert.ok(said.some(m=>Number(m.from_admin)===0&&m.body==='المقدم لم يصل بعد'), 'the answer is in the thread');
+      assert.equal(Number((await db.queryOne('SELECT admin_unread FROM support_tickets WHERE id = ?',[thread.id])).admin_unread)>0,true);
+      await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'yes'}});
+      assert.equal((await stepOf(b)).status, 'completed');
+      await api('/requests/'+b+'/flow',{method:'POST',token:customer.token,body:{answer:'maybe'}, expected: 400});
+    }
+    // AYK-531: under five stars the reviewer must say why; it is kept privately and reaches the administration
+    const lowRequest = await Request.create({client_id:customer.user.id,title:'Low rating request',description:'test'});
+    await Offer.acceptOffer(await Offer.create({request_id:lowRequest,provider_id:provider.user.id,price:1}),customer.user.id);
+    await Conversation.findOrCreateBetween(customer.user.id,provider.user.id,lowRequest);
+    await api('/requests/'+lowRequest+'/status',{method:'PUT',token:provider.token,body:{status:'in_progress'}});
+    await api('/requests/'+lowRequest+'/status',{method:'PUT',token:customer.token,body:{status:'completed'}});
+    await api('/reviews',{method:'POST',token:customer.token,body:{request_id:lowRequest,rating:3,comment:'عادي'},expected:400});
+    await api('/reviews',{method:'POST',token:customer.token,body:{request_id:lowRequest,rating:3,comment:'عادي',reason:'تأخر كثيرًا'},expected:201});
+    assert.equal((await db.queryOne('SELECT low_rating_reason FROM reviews WHERE request_id = ? AND reviewer_id = ?',[lowRequest,customer.user.id])).low_rating_reason,'تأخر كثيرًا');
+    const lowThread = await db.queryOne("SELECT id FROM support_tickets WHERE user_id = ? AND request_id = ? AND topic = 'admin'",[customer.user.id,lowRequest]);
+    assert.match(JSON.stringify(await db.query('SELECT body FROM support_messages WHERE ticket_id = ?',[lowThread.id])),/تأخر كثيرًا/);
     const Review = require('../models/Review');
     await Review.create({request_id:ownRequest,reviewer_id:customer.user.id,rating:4,comment:'Good provider'});
     const reviewId = await Review.create({request_id:ownRequest,reviewer_id:provider.user.id,rating:3,comment:'Good requester'});
