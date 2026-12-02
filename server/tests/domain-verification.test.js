@@ -28,8 +28,9 @@ test('the tag goes into the head once: the administrator\'s token and the fixed 
   assert.equal((out.match(/name="domain-verification"/g) || []).length, 1 + dv.FIXED_TOKENS.length);
   assert.ok(out.includes(`<meta name="domain-verification" content="${TOKEN}">`));
   assert.equal(dv.inject(out, TOKEN), out, 'injecting again changes nothing');
-  const withFixed = `<html><head><meta name="domain-verification" content="${dv.FIXED_TOKENS[0]}"></head></html>`;
-  assert.equal((dv.inject(withFixed, dv.FIXED_TOKENS[0]).match(/domain-verification/g) || []).length, 1, 'a token the page already has is not repeated');
-  assert.equal(dv.inject(html, '').includes(dv.FIXED_TOKENS[0]), true, 'without an administrator token the fixed one still shows');
+  const withFixed = `<html><head>${dv.FIXED_TOKENS.map(t => `<meta name="domain-verification" content="${t}">`).join('')}</head></html>`;
+  assert.equal((dv.inject(withFixed, dv.FIXED_TOKENS[0]).match(/name="domain-verification"/g) || []).length, dv.FIXED_TOKENS.length, 'tokens the page already has are not repeated');
+  assert.ok(dv.FIXED_TOKENS.every(t => dv.inject(html, '').includes(t)), 'without an administrator token the fixed ones still show');
+  assert.ok(dv.FIXED_TOKENS.includes('029acd849e9b54ac1f5ce41f4ea625bd0708b9d855aec78b1776831e24609efc'), 'the second code the owner sent');
   assert.equal(dv.inject('<html>no head</html>', TOKEN), '<html>no head</html>');
 });
