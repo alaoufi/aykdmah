@@ -60,7 +60,7 @@ final class AppTexts {
             HttpURLConnection connection = null;
             try {
                 String lang = Locale.getDefault().getLanguage();
-                connection = (HttpURLConnection) new URL("https://aykdmh.com/api/app-texts?lang=" + lang).openConnection();
+                connection = (HttpURLConnection) new URL("https://aykdmh.sa/api/app-texts?lang=" + lang).openConnection();
                 connection.setConnectTimeout(5000);
                 connection.setReadTimeout(5000);
                 if (connection.getResponseCode() != 200) return;

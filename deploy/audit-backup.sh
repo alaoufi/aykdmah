@@ -34,8 +34,8 @@ echo; echo "== 1. Code on the server and the published version =="
 git -C /opt/aykdmh rev-parse --abbrev-ref HEAD
 git -C /opt/aykdmh log -1 --format='%H %cs %s'
 echo "local changes: $(git -C /opt/aykdmh status --porcelain | wc -l)"
-echo "published: $(curl -fsS --max-time 10 https://aykdmh.com/version.json || echo unavailable)"
-echo "api health: $(curl -fsS -o /dev/null -w '%{http_code}' --max-time 10 https://aykdmh.com/api/health || echo unavailable)"
+echo "published: $(curl -fsS --max-time 10 https://aykdmh.sa/version.json || echo unavailable)"
+echo "api health: $(curl -fsS -o /dev/null -w '%{http_code}' --max-time 10 https://aykdmh.sa/api/health || echo unavailable)"
 
 echo; echo "== 2. Containers =="
 docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'

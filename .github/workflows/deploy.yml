@@ -1,9 +1,9 @@
-# Deploys aykdmh.com from GitHub (AYK-305): a push to claude/deploy-setup whose commit message
+# Deploys aykdmh.sa from GitHub (AYK-305): a push to claude/deploy-setup whose commit message
 # contains [deploy] (a manual run needs this file on the default branch). The same checks as every push run first; only then the
 # server is asked to deploy exactly this commit, and the live site is checked to show it.
 # The SSH key can do nothing else on the server (deploy/ci-command.sh, set up by deploy/ci-setup.sh).
 # Secrets: AYKDMH_DEPLOY_KEY (the private key) and AYKDMH_HOST_KEY (the server's public key line).
-name: Deploy aykdmh.com
+name: Deploy aykdmh.sa
 
 on:
   workflow_dispatch:
@@ -49,8 +49,8 @@ jobs:
         run: |
           short="${GITHUB_SHA:0:7}"
           for i in $(seq 1 20); do
-            version="$(curl -fsS --max-time 10 https://aykdmh.com/version.json || true)"
-            api="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://aykdmh.com/api/health || true)"
+            version="$(curl -fsS --max-time 10 https://aykdmh.sa/version.json || true)"
+            api="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://aykdmh.sa/api/health || true)"
             echo "version: $version  api: $api"
             if grep -q "$short" <<< "$version" && [ "$api" = 200 ]; then echo "Live: $version"; exit 0; fi
             sleep 6

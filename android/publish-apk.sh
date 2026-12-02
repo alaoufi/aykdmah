@@ -14,4 +14,4 @@ cp /root/aykdmh-android/project/aykdmh.aab "$DL/aykdmh-$VERSION.aab"
 # AYK-292: no latest.json any more. Updates come from the stores only; older copies of the site
 # still on phones showed a "download the file" screen whenever this file named a newer version.
 rm -f "$DL/latest.json.tmp"
-echo "published https://aykdmh.com/dl/aykdmh-$VERSION.apk (for testing only; no update screen points to it)"
+echo "published https://aykdmh.sa/dl/aykdmh-$VERSION.apk (for testing only; no update screen points to it)"

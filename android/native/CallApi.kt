@@ -23,7 +23,7 @@ data class NativeCall(
 data class JoinInfo(val url: String, val token: String)
 
 object CallApi {
-    private const val BASE = "https://aykdmh.com/api/calls"
+    private const val BASE = "https://aykdmh.sa/api/calls"
 
     private suspend fun post(call: NativeCall, action: String, extra: Map<String, String> = emptyMap()): JSONObject =
         withContext(Dispatchers.IO) {
