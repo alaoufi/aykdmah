@@ -2,10 +2,10 @@
 // Tells the search engines that take IndexNow (Bing, and through it DuckDuckGo and Yahoo; Yandex,
 // Naver, Seznam) about every page in the sitemap (AYK-337). Google does not take IndexNow: it reads
 // the sitemap named in robots.txt, and the owner adds the site in Search Console.
-// The key is public by design: the engines read it back from https://aykdmh.com/<key>.txt.
+// The key is public by design: the engines read it back from https://aykdmh.sa/<key>.txt.
 // Usage: node scripts/indexnow.js            (sends)
 //        node scripts/indexnow.js --dry-run  (only counts)
-const SITE = process.env.SITE_URL || 'https://aykdmh.com'; // AYK-428: SITE_URL=https://aykdmh.sa after the move
+const SITE = process.env.SITE_URL || 'https://aykdmh.sa'; // AYK-428/534: the main address
 const KEY = '489189f4fbf06f9402b187af2f9820de';
 
 (async () => {
@@ -17,7 +17,7 @@ const KEY = '489189f4fbf06f9402b187af2f9820de';
   if (process.argv.includes('--dry-run')) { console.log(`${urlList.length} pages would be sent`); return; }
   const res = await fetch('https://api.indexnow.org/indexnow', {
     method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({ host: 'aykdmh.com', key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList }),
+    body: JSON.stringify({ host: new URL(SITE).host, key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList }),
   });
   console.log(`${urlList.length} pages sent: ${res.status} ${res.statusText}`);
   if (!res.ok && res.status !== 202) process.exit(1);

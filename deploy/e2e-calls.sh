@@ -19,7 +19,7 @@ for _ in $(seq 1 30); do docker exec "$DB" pg_isready -U postgres >/dev/null 2>&
 docker run -d --name "$APP" --network "$NET" \
   -e NODE_ENV=production -e APP_PORT=5000 -e APP_URL="http://$APP:5000" -e CLIENT_URL="http://$APP:5000" \
   -e DB_HOST="$DB" -e DB_NAME=postgres -e DB_USER=postgres -e DB_PASSWORD= -e DB_SSL=false \
-  -e JWT_SECRET="$STG_SECRET" -e LIVEKIT_URL=wss://aykdmh.com/livekit -e LIVEKIT_API_URL=http://livekit:7880 \
+  -e JWT_SECRET="$STG_SECRET" -e LIVEKIT_URL=wss://aykdmh.sa/livekit -e LIVEKIT_API_URL=http://livekit:7880 \
   -e LIVEKIT_API_KEY=aykdmh -e LIVEKIT_API_SECRET="$LIVEKIT_API_SECRET" \
   -v /var/www/aykdmh/current/:/app/client/dist:ro aykdmh-app:latest >/dev/null
 

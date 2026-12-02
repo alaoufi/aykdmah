@@ -391,7 +391,7 @@
     "provider_venue_point_required": "Mark your service location on the map",
     "location_later": "No problem: we take your location automatically at your first request, and you can change it.",
     "terms_by_signup": "By creating an account you agree to the",
-    "admin_use_panel": "This is an admin account: sign in at aykdmh.com/admin. To use the site, sign in with a regular user account.",
+    "admin_use_panel": "This is an admin account: sign in at aykdmh.sa/admin. To use the site, sign in with a regular user account.",
     "forgot_login_info": "Forgot your sign-in details?",
     "registration_success": "Account created successfully",
     "registration_login": "Click here to sign in",
@@ -1832,7 +1832,7 @@
     "terms_unavailable": "The terms could not be loaded. Reload the page to try again.",
     "default_terms_html": "<h3>Terms and conditions — Ay Khidma</h3>\n<p><b>1. Acceptance of use</b><br>By registering with Ay Khidma, you agree to these terms and confirm that you have reached the age of majority under the laws applicable in your country.</p>\n<p><b>2. Accurate information</b><br>You undertake that all information you provide (name, phone number, email, location and documents) is correct. Misleading information may lead to immediate suspension of your account.</p>\n<p><b>3. Service and payment</b><br>The platform is an intermediary between clients and service providers. You agree on the work and price directly. The platform acts as an arbitrator in disputes according to conversation records and the agreement.</p>\n<p><b>4. Conversation review for quality and reliability</b><br><u>You acknowledge and consent</u> that platform administrators may review text and voice conversations and location-sharing records between you and the other party, exclusively in the following cases:</p>\n<ul><li>When either party opens a dispute or complaint</li><li>To verify the agreement was carried out and protect rights</li><li>To check for content that violates the law or public decency</li><li>To verify the reliability of new service providers before approving them</li></ul>\n<p>Every review is recorded in an internal audit log with its time and the staff member’s identity. It is not used for marketing or for purposes outside these cases.</p>\n<p><b>5. Personal data protection</b><br>Your information will not be shared with a third party without your permission except by court order. You may request deletion of your account and all your data at any time.</p>\n<p><b>6. Acceptable conduct</b><br>The following are strictly prohibited: fraud, insults, offensive content, requesting or paying amounts outside the platform, and impersonation. A violation leads to permanent suspension.</p>\n<p><b>7. Changes to the terms</b><br>The platform may update this document. After any material change, you will be asked to accept the terms again when you next sign in.</p>\n<p><b>8. Applicable law</b><br>These terms are subject to the laws of the Kingdom of Saudi Arabia and the member countries according to your location.</p>",
     "deletion_title": "Deleting your account",
-    "deletion_body": "You can delete your account at any time from “My Profile” → “Delete my account”, or at aykdmh.com/delete-account. Your identity data is erased at once; your past messages stay in other people’s chats as “Deleted user”, and payment records are kept as the law requires."
+    "deletion_body": "You can delete your account at any time from “My Profile” → “Delete my account”, or at aykdmh.sa/delete-account. Your identity data is erased at once; your past messages stay in other people’s chats as “Deleted user”, and payment records are kept as the law requires."
   },
   "geo": {
     "country_names": {
@@ -1951,7 +1951,7 @@
       },
       "app_update": {
         "question": "A “Something went wrong” message from Google Play appears when I open the app. What should I do?",
-        "answer": "Don't worry: this message comes from Google Play, not from Ay Khidma, and your account and data are safe. Tap Close and open the app again. If it keeps appearing, update Google Play and the app from the store, make sure your phone has free storage, and restart it. If it still persists, uninstall and reinstall the app, or simply use the site in your browser at aykdmh.com."
+        "answer": "Don't worry: this message comes from Google Play, not from Ay Khidma, and your account and data are safe. Tap Close and open the app again. If it keeps appearing, update Google Play and the app from the store, make sure your phone has free storage, and restart it. If it still persists, uninstall and reinstall the app, or simply use the site in your browser at aykdmh.sa."
       }
     },
     "start_title": "Ready to begin?",
@@ -2837,7 +2837,7 @@
     "location": "Location",
     "camera": "Camera",
     "bar": "Allow location, microphone, camera and notifications so messages and calls work.",
-    "blocked": "The browser blocked this earlier and will not ask again. Tap 🔒 next to aykdmh.com at the top → \"Permissions\" → set to \"Allow\", then tap \"Allow all\".",
+    "blocked": "The browser blocked this earlier and will not ask again. Tap 🔒 next to aykdmh.sa at the top → \"Permissions\" → set to \"Allow\", then tap \"Allow all\".",
     "busy": "The microphone or camera is busy in another app. Close it, then tap \"Allow all\".",
     "enabled": "Enabled",
     "tap_to_enable": "Tap to enable",
@@ -2883,10 +2883,10 @@
     "test_sent": "A test notification was sent to your phone. Close the site and see if it pops up over other apps.",
     "test_none": "This device is not subscribed yet. Tap \"🔔 Notifications\" at the top of \"My Profile\", then test.",
     "android_title": "Make alerts pop up over apps with a distinct tone (Android)",
-    "android_steps": "Open phone Settings → Apps → Chrome → Notifications.|Scroll to \"Sites\" and tap aykdmh.com.|Turn on \"Pop on screen\".|Tap \"Sound\" and pick a distinct tone for Ay Khidma.|Turn on \"Override Do Not Disturb\" if you never want to miss calls.|Come back and tap \"🔔 Test notification\" to check.",
+    "android_steps": "Open phone Settings → Apps → Chrome → Notifications.|Scroll to \"Sites\" and tap aykdmh.sa.|Turn on \"Pop on screen\".|Tap \"Sound\" and pick a distinct tone for Ay Khidma.|Turn on \"Override Do Not Disturb\" if you never want to miss calls.|Come back and tap \"🔔 Test notification\" to check.",
     "ios_must_install": "On iPhone, alerts arrive with the site closed only after adding it to the Home Screen and opening it from its icon.",
     "ios_title": "iPhone notifications (iOS 16.4 or later)",
-    "ios_steps": "Open aykdmh.com in Safari.|Tap the Share button (square with arrow) at the bottom.|Choose \"Add to Home Screen\", then \"Add\".|Open Ay Khidma from its new icon and sign in.|In \"My Profile\" tap \"🔔 Notifications\" and allow them.|In Settings → Notifications → Ay Khidma: turn on Banners and Sounds, and Time Sensitive Notifications.|Tap \"🔔 Test notification\" to check.",
+    "ios_steps": "Open aykdmh.sa in Safari.|Tap the Share button (square with arrow) at the bottom.|Choose \"Add to Home Screen\", then \"Add\".|Open Ay Khidma from its new icon and sign in.|In \"My Profile\" tap \"🔔 Notifications\" and allow them.|In Settings → Notifications → Ay Khidma: turn on Banners and Sounds, and Time Sensitive Notifications.|Tap \"🔔 Test notification\" to check.",
     "app_ring": "Call ringing in the app",
     "app_ring_on": "on",
     "app_ring_reopen": "close the app fully and open it again"

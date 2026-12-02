@@ -40,11 +40,11 @@ reload
 ok=0
 for _ in $(seq 1 30); do
   sleep 2
-  root=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://aykdmh.com/ || true)
-  api=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://aykdmh.com/api/health || true)
+  root=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://aykdmh.sa/ || true)
+  api=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://aykdmh.sa/api/health || true)
   [[ "$root" == 200 && "$api" == 200 ]] && { ok=1; break; }
 done
-csp="$(curl -s -o /dev/null -D - --max-time 10 https://aykdmh.com/ | grep -i '^content-security-policy' || true)"
+csp="$(curl -s -o /dev/null -D - --max-time 10 https://aykdmh.sa/ | grep -i '^content-security-policy' || true)"
 if [[ "$ok" == 1 ]] && grep -q "script-src 'self';" <<< "$csp" && ! grep -qE 'unsafe-eval|huggingface' <<< "$csp"; then
   echo "OK: site $root, api $api, new CSP live. Backup of the previous rules: $BACKUP"
 else

@@ -49,7 +49,7 @@ final class MessageAlert {
         if (chat == null || alreadyShown(chat, body)) return;
         ensureChannel(context);
         String path = url != null && url.startsWith("/") ? url : "/" + chat.replace('-', '/');
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("https://aykdmh.com" + path))
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("https://aykdmh.sa" + path))
                 .setClass(context, LauncherActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);

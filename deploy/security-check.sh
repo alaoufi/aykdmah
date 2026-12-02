@@ -45,6 +45,6 @@ echo "  app runs as user: $(docker exec aykdmh-app id -un 2>/dev/null || echo un
 df -h / | tail -1
 
 echo; echo "== 6. Live site =="
-curl -sI https://aykdmh.com/ | grep -iE '^(strict-transport|content-security|x-frame)' | cut -c1-120
-code=$(curl -s -o /dev/null -w '%{http_code}' http://aykdmh.com/); [[ $code == 308 || $code == 301 ]] && ok "http redirects to https ($code)" || warn "http answers $code"
+curl -sI https://aykdmh.sa/ | grep -iE '^(strict-transport|content-security|x-frame)' | cut -c1-120
+code=$(curl -s -o /dev/null -w '%{http_code}' http://aykdmh.sa/); [[ $code == 308 || $code == 301 ]] && ok "http redirects to https ($code)" || warn "http answers $code"
 echo; echo "== done (nothing was changed) =="

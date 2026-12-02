@@ -1,6 +1,6 @@
 {
   "packageId": "sa.aykdmh.app",
-  "host": "aykdmh.com",
+  "host": "aykdmh.sa",
   "name": "أي خدمة",
   "launcherName": "أي خدمة",
   "display": "standalone",
@@ -14,7 +14,7 @@
   "backgroundColor": "#FAF7F2",
   "enableNotifications": true,
   "startUrl": "/",
-  "iconUrl": "https://aykdmh.com/icons/app-icon-512.png",
+  "iconUrl": "https://aykdmh.sa/icons/app-icon-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "/keys/aykdmh-upload.keystore",
@@ -24,7 +24,7 @@
   "appVersionCode": 21,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://aykdmh.com/manifest.webmanifest",
+  "webManifestUrl": "https://aykdmh.sa/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -33,7 +33,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://aykdmh.com/",
+  "fullScopeUrl": "https://aykdmh.sa/",
   "minSdkVersion": 24,
   "fingerprints": [],
   "additionalTrustedOrigins": [],
@@ -43,5 +43,5 @@
   "launchHandlerClientMode": "",
   "displayOverride": [],
   "appVersion": "1.3.11",
-  "maskableIconUrl": "https://aykdmh.com/icons/app-icon-maskable-512.png"
+  "maskableIconUrl": "https://aykdmh.sa/icons/app-icon-maskable-512.png"
 }

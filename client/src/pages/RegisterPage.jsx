@@ -41,7 +41,7 @@ export default function RegisterPage() {
     phone: typeof location.state?.identifier === 'string' && /^[\d+\s()-]{8,}$/.test(location.state.identifier.trim()) ? cleanTyped(location.state.identifier.trim()) : '',
     password: '',
   });
-  // A shared invitation link (?ref=CODE, or aykdmh.com/i/CODE kept on this device) still counts, silently.
+  // A shared invitation link (?ref=CODE, or aykdmh.sa/i/CODE kept on this device) still counts, silently.
   const [referralCode] = useState(() => (params.get('ref') || keptInvite() || '').trim().toUpperCase().slice(0, 12));
   const [termsOpen, setTermsOpen] = useState(false);
   const [error, setError] = useState('');

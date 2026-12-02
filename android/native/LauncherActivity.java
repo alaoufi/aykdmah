@@ -25,7 +25,7 @@ import com.google.firebase.messaging.FirebaseMessaging;
  * always knows which version this phone runs, also when opened from a notification (AYK-123).
  * Required updates (AYK-148): installed from Google Play, a newer version on Play must be installed
  * before the app opens (Play's own full-screen update; cancelling it closes the app). The site
- * is told where the app came from (?src=play or apk): an app from aykdmh.com/dl is stopped by the
+ * is told where the app came from (?src=play or apk): an app from aykdmh.sa/dl is stopped by the
  * site itself until the newer download is installed.
  * AYK-338 (the owner: «أول فتح يأخذ وقت طويل» in the app): an app from Google Play asked Play
  * about an update on EVERY launch and showed an empty screen until Play answered, up to 2 s,

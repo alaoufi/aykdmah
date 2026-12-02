@@ -56,7 +56,7 @@ services:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set in /opt/aykdmh/.env}
       # AYK-013: payments run in test mode (no money moves) until a real gateway is approved.
       PAYMENT_PROVIDER: test
-      LIVEKIT_URL: wss://aykdmh.com/livekit
+      LIVEKIT_URL: wss://aykdmh.sa/livekit
       LIVEKIT_API_URL: http://livekit:7880
       LIVEKIT_API_KEY: aykdmh
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?set in /opt/aykdmh/.env}
@@ -78,7 +78,7 @@ services:
       APP_WORKERS: ${APP_WORKERS:-}
       PUSH_PUBLIC_KEY: ${PUSH_PUBLIC_KEY:-}
       PUSH_PRIVATE_KEY: ${PUSH_PRIVATE_KEY:-}
-      PUSH_SUBJECT: https://aykdmh.com
+      PUSH_SUBJECT: https://aykdmh.sa
       # AYK-094: the Android app's ringing calls (Firebase service-account key, base64; .env only).
       FCM_SERVICE_ACCOUNT_B64: ${FCM_SERVICE_ACCOUNT_B64:-}
       APNS_KEY_ID: ${APNS_KEY_ID:-}

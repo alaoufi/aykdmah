@@ -11,4 +11,4 @@ docker exec aykdmh-db psql -U aykdmh -d aykdmh -q -c "UPDATE users SET failed_lo
   WHERE username IN ('apple_review_client', 'apple_review_provider')"
 docker exec aykdmh-db psql -U aykdmh -d aykdmh -P pager=off -c "SELECT username, role, is_active, is_blocked,
   failed_logins, login_locked_at FROM users WHERE username IN ('apple_review_client', 'apple_review_provider') ORDER BY username"
-echo "DONE. Sign in once at https://aykdmh.com/login with apple_review_client and the new password to prove it."
+echo "DONE. Sign in once at https://aykdmh.sa/login with apple_review_client and the new password to prove it."
