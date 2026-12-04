@@ -14,6 +14,12 @@ const { accessToken, withEdit } = require('./play-api.cjs');
       const releases = (track.releases || []).map(r => `${r.name || '?'} [${(r.versionCodes || []).join(',')}] ${r.status}${r.userFraction ? ` ${Math.round(r.userFraction * 100)}%` : ''}`);
       console.log(`- ${track.track}: ${releases.join(' | ') || 'empty'}`);
     }
+    // Countries where the production track is offered (read only).
+    try {
+      const a = await edit.call('GET', '/countryAvailability/production');
+      const list = (a.countries || []).map(c => c.countryCode).sort();
+      console.log(`Production countries: ${list.length}${a.restOfWorld ? ' + rest of world' : ''}: ${list.join(' ')}`);
+    } catch (err) { console.log(`Production countries: could not be read (${err.status || ''} ${err.message})`); }
     return false; // read only: the edit is deleted, nothing is published
   });
   console.log('OK: the key can manage releases of this app (nothing was changed)');
