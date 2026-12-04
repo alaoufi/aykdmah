@@ -72,7 +72,10 @@ const announceRefused = err => {
   const body = err.response?.data || {};
   const list = (Array.isArray(body.errors) ? body.errors : body.errors?.message ? [body.errors] : [])
     .map(item => (typeof item === 'string' ? item : item?.message)).filter(Boolean);
-  const reasons = [...new Set(list.length ? list : [apiError(err)])].filter(Boolean);
+  // The administration is Arabic only and its servers messages are already the reason in Arabic (AYK-540: «مفتاح الواجهة (API) مطلوب»):
+  // show it, not the generic line of the status code.
+  const own = isAdminScope() && typeof body.message === 'string' && /[\u0600-\u06ff]/.test(body.message) ? body.message : null;
+  const reasons = own ? [own] : [...new Set(list.length ? list : [apiError(err)])].filter(Boolean);
   import('../components/common/AppDialog').then(({ showAlert }) => showAlert({
     title: i18n.t('profile.not_saved'), tone: 'danger', confirmText: i18n.t('dialog.done'),
     message: reasons.length > 1 ? reasons.map((r, i) => `${i + 1}. ${r}`).join('\n') : reasons[0] || '',

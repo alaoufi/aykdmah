@@ -19,12 +19,23 @@ for (const viewport of wanted) {
   check(`${label}: the link indicator and the outage table are shown`, await page.getByTestId('sms-health-status').isVisible() && await page.getByTestId('sms-outages').isVisible(), '');
   await page.getByTestId('sms-health-check').click(); await settle(page, 800);
   check(`${label}: «اختبار الربط الآن» answers`, await page.getByTestId('sms-health').getByRole('status').isVisible(), '');
+  // AYK-540: the test-send card: sender, phone, text; the button waits for a phone; with nothing sending yet the reason is shown in Arabic
+  check(`${label}: the test-send card has the sender, phone and text fields`, await page.getByTestId('sms-test-sender').isVisible() && await page.getByTestId('sms-test-phone').isVisible() && await page.getByTestId('sms-test-text').isVisible(), '');
+  check(`${label}: the test button waits for a phone`, await page.getByTestId('sms-test-go').isDisabled(), '');
+  await page.getByTestId('sms-test-sender').fill('aykdmh.sa');
+  await page.getByTestId('sms-test-phone').fill('0512345678');
+  await page.getByTestId('sms-test-go').click(); await settle(page, 900);
+  check(`${label}: the test answers with its reason in Arabic`, /لا يوجد مزوّد رسائل مفعّل/.test(await page.getByTestId('sms-test-note').innerText()), await page.getByTestId('sms-test-note').innerText());
   await page.getByTestId('sms-provider').selectOption('unifonic');
   check(`${label}: choosing Unifonic fills its address`, (await page.getByTestId('sms-url').inputValue()).includes('el.cloud.unifonic.com'), await page.getByTestId('sms-url').inputValue());
   await page.getByTestId('sms-provider').selectOption('custom');
   check(`${label}: «custom» opens the advanced part`, await page.getByTestId('sms-advanced').evaluate(el => el.open), '');
   await page.getByTestId('sms-provider').selectOption('taqnyat');
   await page.getByTestId('sms-sender').fill('AnyService');
+  // AYK-540: a save without the key says why, in Arabic (not the generic line)
+  await page.getByTestId('sms-save').click(); await settle(page, 700);
+  check(`${label}: a save without the key gives its real reason`, (await page.getByText('مفتاح الواجهة (API) مطلوب').count()) > 0, '');
+  await page.getByRole('button', { name: 'تم', exact: true }).last().click().catch(() => {}); await settle(page, 300);
   await page.getByTestId('sms-key').fill(KEY);
   await page.getByTestId('sms-save').click(); await settle(page, 800);
   check(`${label}: the save carried the provider and the key`, Boolean(sent) && sent.includes('"provider":"taqnyat"') && sent.includes(KEY), String(sent).slice(0, 80));

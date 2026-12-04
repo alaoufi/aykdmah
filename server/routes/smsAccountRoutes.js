@@ -12,5 +12,7 @@ router.get('/', c.get);
 router.put('/', c.save);
 router.delete('/', c.remove);
 router.post('/test', c.test);
+router.put('/sender', c.sender);
+router.post('/test-send', c.testSend);
 
 module.exports = router;
