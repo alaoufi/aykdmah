@@ -448,4 +448,55 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     assert.ok(contentTranslation.LANGS.includes('ur'));
   });
 
+  test('AYK-540: the sender name can be changed alone, and a test message (phone, text, sender) goes through whatever sends now', async () => {
+    const smsAccount = require('../services/smsAccount');
+    const ApiIntegration = require('../models/ApiIntegration');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [admin.id]);
+    await db.query('DELETE FROM sms_account'); smsAccount.forget();
+    await db.query("DELETE FROM api_integrations WHERE type = 'sms'");
+    await db.query("DELETE FROM activity_logs WHERE action = 'admin.sms.test'"); // the earlier tests used this administrator's five an hour
+    const plain = await account('admin');
+    await api('/admin/sms-account/sender', { user: plain, method: 'PUT', body: { sender: 'aykdmh.sa' }, expected: 403 });
+    await api('/admin/sms-account/test-send', { user: plain, method: 'POST', body: { to: '0512345678', message: 'x' }, expected: 403 });
+    // nothing sends yet
+    await api('/admin/sms-account/test-send', { user: admin, method: 'POST', body: { to: '0512345678', message: 'x' }, expected: 409 });
+    // an active integration: only the sender changes, the rest (the key) stays
+    const unifonic = require('../services/integrations').getAdapter('sms', 'unifonic');
+    const realSend = unifonic.send; const calls = [];
+    unifonic.send = async input => { calls.push(input); return {}; }; // no real provider is called
+    test.after?.(() => { unifonic.send = realSend; });
+    const created = await ApiIntegration.create({ type: 'sms', provider: 'unifonic', label: 'sender test', is_enabled: 1, is_primary: 1, credentials: { app_sid: 'APPSID-1111', sender_name: 'old-name' } });
+    await api('/admin/sms-account/sender', { user: admin, method: 'PUT', body: { sender: '' }, expected: 400 });
+    const changed = (await api('/admin/sms-account/sender', { user: admin, method: 'PUT', body: { sender: 'aykdmh.sa' } })).data;
+    assert.equal(changed.where, 'integration'); assert.equal(changed.sender, 'aykdmh.sa');
+    assert.equal((await ApiIntegration.findById(created.id, { includeSecrets: true })).credentials.sender_name, 'aykdmh.sa');
+    // the test message: phone, text, optional other sender; bad phone and empty text are refused
+    await api('/admin/sms-account/test-send', { user: admin, method: 'POST', body: { to: 'abc', message: 'x' }, expected: 400 });
+    await api('/admin/sms-account/test-send', { user: admin, method: 'POST', body: { to: '0512345678', message: '  ' }, expected: 400 });
+    const sent = (await api('/admin/sms-account/test-send', { user: admin, method: 'POST', body: { to: '0512345678', message: 'رسالة تجربة', sender: 'other-name' } })).data;
+    assert.equal(sent.provider, 'unifonic'); assert.equal(sent.sender, 'other-name');
+    assert.equal(calls.length, 1); assert.equal(calls[0].credentials.sender_name, 'other-name'); assert.equal(calls[0].credentials.app_sid, 'APPSID-1111'); assert.equal(calls[0].message, 'رسالة تجربة');
+    assert.equal((await ApiIntegration.findById(created.id, { includeSecrets: true })).credentials.sender_name, 'aykdmh.sa', 'a test sender is never saved');
+    assert.equal((await ApiIntegration.findById(created.id, { includeSecrets: true })).credentials.app_sid, 'APPSID-1111', 'the key stays');
+    unifonic.send = realSend;
+    // a panel account: the sender goes into its set-up, and the test uses the override, through a fake transport
+    await db.query("DELETE FROM api_integrations WHERE type = 'sms'");
+    await api('/admin/sms-account', { user: admin, method: 'PUT', body: { provider: 'taqnyat', sender: 'first', api_key: 'PANELKEY-1111' } });
+    const seen = [];
+    smsAccount._setTransport(async request => { seen.push(JSON.parse(request.body)); return { status: 201, text: '{"statusCode":201}' }; });
+    try {
+      await api('/admin/sms-account/test-send', { user: admin, method: 'POST', body: { to: '+966512345678', message: 'نص التجربة', sender: 'aykdmh.sa' } });
+      assert.deepEqual(seen[0], { recipients: ['966512345678'], body: 'نص التجربة', sender: 'aykdmh.sa' });
+      assert.equal((await api('/admin/sms-account/sender', { user: admin, method: 'PUT', body: { sender: 'aykdmh.sa' } })).data.where, 'panel');
+      assert.equal((await api('/admin/sms-account', { user: admin })).data.config.sender, 'aykdmh.sa');
+      assert.equal(require('../utils/encryption').decrypt((await db.queryOne('SELECT api_key_encrypted FROM sms_account WHERE id = 1')).api_key_encrypted), 'PANELKEY-1111', 'the key is untouched');
+      // a provider that refuses: its reason is shown, nothing hidden
+      smsAccount._setTransport(async () => ({ status: 200, text: '{"statusCode":400,"message":"sender not approved"}' }));
+      const refused = await fetch(`${base}/admin/sms-account/test-send`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${admin.token}` }, body: JSON.stringify({ to: '0512345678', message: 'x' }) });
+      assert.equal(refused.status, 502);
+    } finally { smsAccount._setTransport(null); await db.query('DELETE FROM sms_account'); smsAccount.forget(); }
+    const logs = JSON.stringify(await db.query("SELECT description FROM activity_logs WHERE action IN ('admin.sms.sender','admin.sms.test')"));
+    assert.doesNotMatch(logs, /PANELKEY|رسالة تجربة|نص التجربة/);
+  });
+
 }

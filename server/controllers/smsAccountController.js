@@ -31,4 +31,19 @@ const test = asyncHandler(async (req, res) => {
   catch (err) { return error(res, err.status ? err.message : `فشلت التجربة: ${err.message}`, err.status || 502); }
 });
 
-module.exports = { get, save, remove, test };
+// PUT /admin/sms-account/sender { sender } — only the sender name of what sends now; the key is not touched.
+const sender = asyncHandler(async (req, res) => {
+  try {
+    const out = await smsAccount.setSender(req.body?.sender, req.user.id);
+    await log(req.user.id, 'admin.sms.sender', `اسم المرسل: ${out.sender} (${out.provider}، ${out.where === 'panel' ? 'حساب اللوحة' : 'التكاملات'})`);
+    return success(res, out, 'حُفظ اسم المرسل');
+  } catch (err) { return fail(res, err); }
+});
+
+// POST /admin/sms-account/test-send { to, message, sender? } — a test message through what sends now.
+const testSend = asyncHandler(async (req, res) => {
+  try { return success(res, await smsAccount.sendTestMessage({ ...(req.body || {}), adminId: req.user.id }), 'أُرسلت رسالة التجربة'); }
+  catch (err) { return error(res, err.status ? err.message : `فشلت التجربة: ${err.message}`, err.status || 502); }
+});
+
+module.exports = { get, save, remove, test, sender, testSend };

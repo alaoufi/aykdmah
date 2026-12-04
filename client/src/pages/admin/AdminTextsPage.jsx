@@ -244,6 +244,13 @@ function TextRow({ lang, textKey, original, edited, onSave, onReset }) {
         <code dir="ltr" className="text-fg-subtle break-all">{textKey}</code>
         {edited !== undefined && <span className="shrink-0 px-1.5 rounded-pill bg-amber-100 text-amber-800 font-bold">{t('admin.texts.edited')}</span>}
         {edited !== undefined && <span dir={dir} className="text-fg-muted truncate" title={original}>· {t('admin.texts.original')}: {original}</span>}
+        {/* AYK-541 (the owner: «حقل الحفظ والتعديل ما هو ظاهر»): the same actions as the ⋮ menu, always in sight on the row's own line (the rows stay tight). */}
+        <span className="ms-auto flex shrink-0 items-center gap-1" data-testid="text-actions">
+          {!editing && <button type="button" className="px-2 py-0.5 rounded-pill border text-[11.5px] font-bold leading-none cursor-pointer disabled:opacity-40 bg-white border-slate-300 text-slate-700" onClick={startEdit} disabled={busy} data-testid="text-edit">✏️ تعديل</button>}
+          {editing && <button type="button" className="px-2 py-0.5 rounded-pill border text-[11.5px] font-bold leading-none cursor-pointer disabled:opacity-40 bg-primary text-primary-fg border-primary" onClick={save} disabled={!canSave} data-testid="text-save">💾 حفظ</button>}
+          {(changed || editing) && <button type="button" className="px-2 py-0.5 rounded-pill border text-[11.5px] font-bold leading-none cursor-pointer disabled:opacity-40 bg-white border-slate-300 text-slate-700" onClick={undo} disabled={busy} data-testid="text-undo">↩️ تراجع</button>}
+          {edited !== undefined && !changed && !editing && <button type="button" className="px-2 py-0.5 rounded-pill border text-[11.5px] font-bold leading-none cursor-pointer disabled:opacity-40 bg-white border-amber-300 text-amber-800" onClick={resetToOriginal} disabled={busy} data-testid="text-reset">♻️ الأصل</button>}
+        </span>
       </div>
       <div className="flex items-start gap-1">
         <div className="relative shrink-0" ref={menuRef}>
@@ -260,7 +267,7 @@ function TextRow({ lang, textKey, original, edited, onSave, onReset }) {
           )}
         </div>
         <textarea ref={fieldRef} dir={dir} value={value} onChange={e => setValue(e.target.value)} maxLength={5000} readOnly={!editing}
-          rows={Math.min(4, Math.max(1, Math.ceil(value.length / 45)))}
+          rows={Math.min(6, Math.max(1, String(value).split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / 45)), 0)))}
           className={`input flex-1 min-w-0 text-[13.5px] leading-snug ${editing ? '' : 'bg-slate-50 text-slate-700 cursor-default'}`}
           style={{ minHeight: 0, height: 'auto', padding: '4px 8px', resize: editing ? 'vertical' : 'none' }} data-testid="text-field" />
       </div>

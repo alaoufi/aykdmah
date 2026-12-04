@@ -47,8 +47,24 @@ const MIN_CITY_DISTRICTS = 3;
 const citySlug = city => `${city.id}-${String(city.name_en || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'city'}`;
 
 let catalog = { data: null, at: 0 };
+// AYK-537 (the owner: «صفحة الإقلاع تتأخر»): the home page is built from this catalog. It used to be read again, and waited for,
+// every five minutes by whichever visitor came first (and by each server copy after a start). Now an old copy is answered at once
+// and renewed in the background, and every copy loads it at start, so nobody waits for the database on the way in.
+let renewing = null;
+function renewCatalog() {
+  if (!renewing) renewing = loadCatalogNow().finally(() => { renewing = null; });
+  return renewing;
+}
 async function loadCatalog() {
-  if (catalog.data && Date.now() - catalog.at < CACHE_MS) return catalog.data;
+  if (catalog.data) {
+    if (Date.now() - catalog.at >= CACHE_MS) renewCatalog().catch(() => {});
+    return catalog.data;
+  }
+  return renewCatalog();
+}
+const warm = () => renewCatalog().catch(() => null);
+
+async function loadCatalogNow() {
   const [categories, services, regions, cities, districts, settings] = await Promise.all([
     Category.findAll(true), Service.findAll({ activeOnly: true }),
     query('SELECT id, name_ar FROM regions ORDER BY id').catch(() => []),
@@ -295,4 +311,4 @@ async function sitemap() {
     `  <url><loc>${esc(SITE + p)}</loc><lastmod>${today}</lastmod><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`).join('\n')}\n</urlset>\n`;
 }
 
-module.exports = { pageFor, render, sitemap };
+module.exports = { pageFor, render, sitemap, warm };

@@ -1,8 +1,10 @@
 // AYK-527 (the owner): the SMS provider account and its set-up from the admin panel, no code. The admin area is Arabic only,
 // so these words live here and not in the locale files. Super administrator only (the server refuses everyone else with 403).
 import { useEffect, useState } from 'react';
-import { getSmsAccount, saveSmsAccount, removeSmsAccount, testSmsAccount } from '../../services/integrationService';
+import { getSmsAccount, saveSmsAccount, removeSmsAccount, testSmsAccount, setSmsSender, sendSmsTest } from '../../services/integrationService';
 import { apiError } from '../../services/api';
+// The administration is Arabic only: show the server's own Arabic reason (e.g. «مفتاح الواجهة (API) مطلوب»), not a generic line.
+const reasonOf = (e) => { const m = e?.response?.data?.message; return typeof m === 'string' && /[\u0600-\u06ff]/.test(m) ? m : apiError(e); };
 import { askConfirm } from '../common/AppDialog';
 import SmsHealthPanel from './SmsHealthPanel';
 
@@ -12,6 +14,43 @@ const ADVANCED = ['api_url', 'auth_mode', 'auth_name', 'format', 'phone_field', 
 
 function Field({ label, children, hint }) {
   return <label className="block text-[13px] font-semibold text-fg">{label}{children}{hint && <span className="block text-[12px] font-normal text-fg-muted mt-0.5">{hint}</span>}</label>;
+}
+
+// AYK-540 (the owner): the sender name alone («aykdmh.sa»), and a test message with a phone, a text and a sender. It works with whatever
+// sends the site's SMS now (this tab's account, or the integrations page's), saves nothing, and needs no key.
+function SendTestCard({ current }) {
+  const [sender, setSender] = useState(current || '');
+  const [to, setTo] = useState('');
+  const [text, setText] = useState('رسالة تجربة من «أي خدمة»');
+  const [note, setNote] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (current) setSender(s => s || current); }, [current]);
+  const run = async (job, ok) => {
+    setBusy(true); setNote(null);
+    try { await job(); setNote({ text: ok }); } catch (e) { setNote({ bad: true, text: reasonOf(e) }); } finally { setBusy(false); }
+  };
+  return (
+    <div className="card p-4 space-y-3" data-testid="sms-send-test">
+      <h3 className="m-0 text-[15px]">تجربة الإرسال</h3>
+      <p className="text-[12.5px] text-fg-muted m-0">تُرسل رسالة حقيقية عبر ما يرسل رسائل الموقع الآن، دون حفظ شيء ودون الحاجة لمفتاح. حدّها 5 رسائل في الساعة.</p>
+      <label className="block text-[13px] font-semibold">عنوان الرسالة (اسم المرسل كما اعتمده المزوّد)
+        <input className="input mt-1" dir="ltr" value={sender} onChange={e => setSender(e.target.value)} placeholder="aykdmh.sa" data-testid="sms-test-sender" />
+      </label>
+      <label className="block text-[13px] font-semibold">رقم الجوال
+        <input className="input mt-1" dir="ltr" inputMode="tel" value={to} onChange={e => setTo(e.target.value)} placeholder="05xxxxxxxx" data-testid="sms-test-phone" />
+      </label>
+      <label className="block text-[13px] font-semibold">نص الرسالة
+        <textarea className="textarea mt-1" rows={3} maxLength={300} value={text} onChange={e => setText(e.target.value)} data-testid="sms-test-text" />
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn btn-primary" disabled={busy || !to.trim() || !text.trim()} data-testid="sms-test-go"
+          onClick={() => run(() => sendSmsTest({ to, message: text, sender }), 'أُرسلت الرسالة. تأكد من وصولها على الجوال وباسم المرسل المكتوب.')}>أرسل رسالة تجربة</button>
+        <button type="button" className="btn btn-outline" disabled={busy || !sender.trim()} data-testid="sms-save-sender"
+          onClick={() => run(() => setSmsSender(sender), 'حُفظ اسم المرسل. تُرسل به كل الرسائل من الآن، ولم يتغير المفتاح.')}>احفظ اسم المرسل فقط</button>
+      </div>
+      {note && <div role="status" className={`text-[13.5px] ${note.bad ? 'text-danger' : 'text-success'}`} data-testid="sms-test-note">{note.text}</div>}
+    </div>
+  );
 }
 
 export default function SmsAccountTab() {
@@ -33,7 +72,7 @@ export default function SmsAccountTab() {
       const data = await getSmsAccount();
       setState(data);
       fill(data.config?.provider || 'taqnyat', data.templates, data.config || {});
-    } catch (e) { setNote({ bad: true, text: apiError(e) }); }
+    } catch (e) { setNote({ bad: true, text: reasonOf(e) }); }
   };
   useEffect(() => { load(); }, []);
 
@@ -46,7 +85,7 @@ export default function SmsAccountTab() {
   };
   const run = async (job, ok) => {
     setBusy(true); setNote(null);
-    try { const out = await job(); setNote({ text: ok }); return out; } catch (e) { setNote({ bad: true, text: apiError(e) }); return null; } finally { setBusy(false); }
+    try { const out = await job(); setNote({ text: ok }); return out; } catch (e) { setNote({ bad: true, text: reasonOf(e) }); return null; } finally { setBusy(false); }
   };
   const onSave = async () => {
     const out = await run(() => saveSmsAccount(form), 'تم حفظ الحساب. يُستعمل في كل رسالة جديدة خلال دقيقة على الأكثر.');
@@ -65,6 +104,7 @@ export default function SmsAccountTab() {
   return (
     <div className="space-y-4">
     <SmsHealthPanel />
+    <SendTestCard current={state.config?.sender} />
     <div className="card p-4 space-y-4" data-testid="sms-tab">
       <div className={`rounded-card px-3 py-2 text-[13.5px] font-semibold ${state.configured ? 'bg-success-soft text-success' : 'bg-info-soft text-info'}`} data-testid="sms-status">
         {state.configured

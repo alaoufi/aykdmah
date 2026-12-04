@@ -27,6 +27,7 @@ require('./services/callService').attach(io, { background: BACKGROUND });
 if (BACKGROUND) require('./services/requestReminderService').start();
 if (BACKGROUND) require('./services/completionFlow').start();
 if (BACKGROUND) require('./services/smsHealth').start();
+if (process.env.NODE_ENV !== 'test') require('./services/seoService').warm(); // every server copy has the home page's catalog ready at start (AYK-537)
 // AYK-343: names whose translation failed are tried again every few hours.
 if (BACKGROUND) require('./services/contentTranslation').start();
 

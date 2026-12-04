@@ -129,4 +129,61 @@ async function sendTest({ to, adminId }) {
   return sendWith(account, { to: clean(to, 20), message: 'رسالة تجربة من «أي خدمة»' });
 }
 
-module.exports = { normalizeConfig, load, forget, status, save, remove, sendTest, panelAdapter, sendWith, _setTransport: fn => { transport = fn; } };
+
+// ---- AYK-540 (the owner: the sender name was approved: «aykdmh.sa»; test the sending with a phone, a text and a sender) ----
+const SENDER_KEYS = ['sender', 'sender_name', 'from'];
+const cleanSender = value => {
+  const sender = clean(value, 40);
+  if (!sender || /[\r\n\0]/.test(sender)) throw Object.assign(new Error('اكتب اسم المرسل كما اعتمده المزوّد (حتى 40 حرفًا)'), { status: 400 });
+  return sender;
+};
+
+// Changes only the sender name of whatever sends the site's SMS now (the panel account, else the active integration); the key stays.
+async function setSender(value, adminId) {
+  const sender = cleanSender(value);
+  const saved = await row();
+  if (saved) {
+    const config = JSON.parse(saved.config);
+    await query('UPDATE sms_account SET config = ?, updated_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1', [JSON.stringify({ ...config, sender }), adminId]);
+    forget();
+    return { where: 'panel', provider: config.provider, sender };
+  }
+  const ApiIntegration = require('../models/ApiIntegration');
+  const active = await ApiIntegration.findActive('sms');
+  if (!active) throw Object.assign(new Error('لا يوجد مزوّد رسائل مفعّل لتغيير اسم مرسله'), { status: 409 });
+  const adapter = require('./integrations').getAdapter('sms', active.provider);
+  const key = SENDER_KEYS.find(k => (adapter?.fields || []).some(f => f.key === k));
+  if (!key) throw Object.assign(new Error('هذا المزوّد لا يستعمل اسم مرسل'), { status: 409 });
+  const full = await ApiIntegration.findById(active.id, { includeSecrets: true });
+  await ApiIntegration.update(active.id, { credentials: { ...(full.credentials || {}), [key]: sender } });
+  return { where: 'integration', provider: active.provider, sender };
+}
+
+// A free test message through whatever sends the site's SMS now, to a phone, with a text and (optionally) another sender name; nothing is saved.
+async function sendTestMessage({ to, message, sender, adminId }) {
+  const used = Number((await queryOne("SELECT COUNT(*) AS n FROM activity_logs WHERE user_id = ? AND action = 'admin.sms.test' AND created_at > CURRENT_TIMESTAMP - INTERVAL '1 hour'", [adminId]))?.n || 0);
+  if (used >= TEST_PER_HOUR) throw Object.assign(new Error('بلغت حد رسائل التجربة (5 في الساعة)'), { status: 429 });
+  const phone = clean(to, 20), text = clean(message, 300);
+  if (!/^\+?\d{8,15}$/.test(phone)) throw Object.assign(new Error('رقم الجوال غير صالح'), { status: 400 });
+  if (!text) throw Object.assign(new Error('اكتب نص الرسالة'), { status: 400 });
+  const { adapter, integration } = await require('./integrations').resolveActive('sms');
+  if (!adapter || !integration) throw Object.assign(new Error('لا يوجد مزوّد رسائل مفعّل'), { status: 409 });
+  const override = clean(sender, 40) ? cleanSender(sender) : '';
+  await query("INSERT INTO activity_logs (user_id, action, entity_type, entity_id, description) VALUES (?, 'admin.sms.test', 'sms_account', 1, ?)",
+    [adminId, `تجربة إرسال عبر ${integration.provider}${override ? `، المرسل ${override}` : ''}`]);
+  try {
+    if (adapter === panelAdapter) {
+      const account = await load({ fresh: true });
+      await sendWith({ ...account, config: { ...account.config, ...(override ? { sender: override } : {}) } }, { to: phone, message: text });
+    } else {
+      const key = SENDER_KEYS.find(k => (adapter.fields || []).some(f => f.key === k)) || 'sender';
+      const credentials = { ...(integration.credentials || {}), ...(override ? { [key]: override } : {}) };
+      await adapter.send({ credentials, config: integration.config || {}, to: phone, message: text });
+    }
+  } catch (err) {
+    throw Object.assign(new Error(`رفض المزوّد الإرسال: ${err.providerMessage || err.message}`), { status: 502 });
+  }
+  return { provider: integration.provider, sender: override || null };
+}
+
+module.exports = { setSender, sendTestMessage, normalizeConfig, load, forget, status, save, remove, sendTest, panelAdapter, sendWith, _setTransport: fn => { transport = fn; } };
