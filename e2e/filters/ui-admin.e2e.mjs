@@ -95,8 +95,16 @@ for (const viewport of wanted) {
   check(`UI admin texts ${viewport}: after a change «حفظ» is on`, !(await row.getByTestId('text-menu-save').isDisabled()), '');
   await row.getByTestId('text-menu-undo').click();
   check(`UI admin texts ${viewport}: «تراجع» restores the text and locks the field`, !(await field.inputValue()).endsWith(' x') && await field.evaluate(el => el.readOnly), '');
+  // AYK-541: «تعديل» and «حفظ» are visible on the row itself, not only inside the ⋮ menu
+  check(`UI admin texts ${viewport}: «تعديل» is visible on the row`, await row.getByTestId('text-edit').isVisible(), '');
+  await row.getByTestId('text-edit').click();
+  check(`UI admin texts ${viewport}: «حفظ» and «تراجع» show on the row while editing`, await row.getByTestId('text-save').isVisible() && await row.getByTestId('text-undo').isVisible(), '');
+  check(`UI admin texts ${viewport}: «حفظ» is off until a change`, await row.getByTestId('text-save').isDisabled(), '');
+  await field.fill((await field.inputValue()) + ' y');
+  check(`UI admin texts ${viewport}: after a change the visible «حفظ» is on`, !(await row.getByTestId('text-save').isDisabled()), '');
+  await row.getByTestId('text-undo').click();
   const heights = await page.getByTestId('text-row').evaluateAll(list => list.slice(0, 10).map(el => el.getBoundingClientRect().height));
-  check(`UI admin texts ${viewport}: the rows are tight (under 90 px each)`, heights.length > 0 && heights.every(h => h < 90), heights.map(Math.round).join(','));
+  check(`UI admin texts ${viewport}: the rows are tight (under 105 px each; the visible «تعديل» / «حفظ» buttons share the row's first line, AYK-541)`, heights.length > 0 && heights.every(h => h < 105), heights.map(Math.round).join(','));
   check(`UI admin texts ${viewport}: no page errors`, page.errors.length === 0, page.errors.slice(0, 2).join(' | '));
   if (process.env.KEEP_PDF) await page.screenshot({ path: path.join(process.env.KEEP_PDF, `texts-${viewport}.png`), clip: { x: 0, y: 0, width: page.viewportSize().width, height: Math.min(900, page.viewportSize().height) } });
   await page.context().close();

@@ -454,6 +454,7 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [admin.id]);
     await db.query('DELETE FROM sms_account'); smsAccount.forget();
     await db.query("DELETE FROM api_integrations WHERE type = 'sms'");
+    await db.query("DELETE FROM activity_logs WHERE action = 'admin.sms.test'"); // the earlier tests used this administrator's five an hour
     const plain = await account('admin');
     await api('/admin/sms-account/sender', { user: plain, method: 'PUT', body: { sender: 'aykdmh.sa' }, expected: 403 });
     await api('/admin/sms-account/test-send', { user: plain, method: 'POST', body: { to: '0512345678', message: 'x' }, expected: 403 });
