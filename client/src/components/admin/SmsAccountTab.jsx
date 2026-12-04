@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { getSmsAccount, saveSmsAccount, removeSmsAccount, testSmsAccount } from '../../services/integrationService';
 import { apiError } from '../../services/api';
+// The administration is Arabic only: show the server's own Arabic reason (e.g. «مفتاح الواجهة (API) مطلوب»), not a generic line.
+const reasonOf = (e) => { const m = e?.response?.data?.message; return typeof m === 'string' && /[\u0600-\u06ff]/.test(m) ? m : apiError(e); };
 import { askConfirm } from '../common/AppDialog';
 import SmsHealthPanel from './SmsHealthPanel';
 
@@ -33,7 +35,7 @@ export default function SmsAccountTab() {
       const data = await getSmsAccount();
       setState(data);
       fill(data.config?.provider || 'taqnyat', data.templates, data.config || {});
-    } catch (e) { setNote({ bad: true, text: apiError(e) }); }
+    } catch (e) { setNote({ bad: true, text: reasonOf(e) }); }
   };
   useEffect(() => { load(); }, []);
 
@@ -46,7 +48,7 @@ export default function SmsAccountTab() {
   };
   const run = async (job, ok) => {
     setBusy(true); setNote(null);
-    try { const out = await job(); setNote({ text: ok }); return out; } catch (e) { setNote({ bad: true, text: apiError(e) }); return null; } finally { setBusy(false); }
+    try { const out = await job(); setNote({ text: ok }); return out; } catch (e) { setNote({ bad: true, text: reasonOf(e) }); return null; } finally { setBusy(false); }
   };
   const onSave = async () => {
     const out = await run(() => saveSmsAccount(form), 'تم حفظ الحساب. يُستعمل في كل رسالة جديدة خلال دقيقة على الأكثر.');
