@@ -260,7 +260,7 @@ function TextRow({ lang, textKey, original, edited, onSave, onReset }) {
           )}
         </div>
         <textarea ref={fieldRef} dir={dir} value={value} onChange={e => setValue(e.target.value)} maxLength={5000} readOnly={!editing}
-          rows={Math.min(4, Math.max(1, Math.ceil(value.length / 45)))}
+          rows={Math.min(6, Math.max(1, String(value).split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / 45)), 0)))}
           className={`input flex-1 min-w-0 text-[13.5px] leading-snug ${editing ? '' : 'bg-slate-50 text-slate-700 cursor-default'}`}
           style={{ minHeight: 0, height: 'auto', padding: '4px 8px', resize: editing ? 'vertical' : 'none' }} data-testid="text-field" />
       </div>
