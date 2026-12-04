@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { MapContainer, Marker, useMapEvents } from 'react-leaflet';
 import BaseTileLayer from '../map/BaseTileLayer';
+import SatelliteToggle from '../map/SatelliteToggle';
 import { listCities, reverseGeocode, searchAddress } from '../../services/serviceService';
 import { getCurrentPosition, isValidCoordinates } from '../../utils/geolocation.mjs';
 import { icon } from 'leaflet';
@@ -40,6 +41,7 @@ export default function LocationPickerMap({ open, onClose, onConfirm, initialLat
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
   const [chosen, setChosen] = useState(false);
+  const [satellite, setSatellite] = useState(false);
   const [gpsError, setGpsError] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [searchResults, setSearchResults] = useState(null);
@@ -240,11 +242,12 @@ export default function LocationPickerMap({ open, onClose, onConfirm, initialLat
             style={{ height: '100%', width: '100%' }}
             ref={mapRef}
           >
-            <BaseTileLayer />
+            <BaseTileLayer satellite={satellite} />
             {chosen && <Marker position={[pin.lat, pin.lon]} icon={pinIcon} draggable
               eventHandlers={{ dragend: event => { const point = event.target.getLatLng(); pick(point.lat, point.lng); } }} />}
             <Picker onPick={pick} />
           </MapContainer>
+          <SatelliteToggle satellite={satellite} onChange={setSatellite} />
         </div>
 
         <div className="px-4 py-3 border-t border-border bg-surface-alt">

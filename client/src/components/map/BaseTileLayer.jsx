@@ -36,7 +36,7 @@ function supportsWebGL() {
   } catch { return false; }
 }
 
-export default function BaseTileLayer() {
+export default function BaseTileLayer({ satellite = false }) {
   const { t } = useTranslation();
   const map = useMap();
   // Raster OSM tiles remain only as a fallback for devices without WebGL.
@@ -44,7 +44,7 @@ export default function BaseTileLayer() {
   const [online, setOnline] = useState(() => navigator.onLine !== false);
 
   useEffect(() => {
-    if (fallback) return undefined;
+    if (fallback || satellite) return undefined;
     let layer = null;
     let cancelled = false;
     loadRenderer().then(() => {
@@ -56,7 +56,7 @@ export default function BaseTileLayer() {
       cancelled = true;
       if (layer) map.removeLayer(layer);
     };
-  }, [map, fallback]);
+  }, [map, fallback, satellite]);
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine !== false);
@@ -70,7 +70,14 @@ export default function BaseTileLayer() {
 
   return (
     <>
-      {fallback && (
+      {satellite && (
+        <>
+          <TileLayer maxZoom={19} attribution="Imagery &copy; Esri, Maxar, Earthstar Geographics"
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" />
+          <TileLayer maxZoom={19} url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" />
+        </>
+      )}
+      {fallback && !satellite && (
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
       )}

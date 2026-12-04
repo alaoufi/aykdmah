@@ -2125,6 +2125,8 @@
   },
   "map": {
     "offline": "Walang koneksyon sa internet. Maaaring hindi lumabas nang buo ang mapa.",
+    "satellite": "Satellite",
+    "standard_map": "Mapa",
     "show_on_map": "Ipakita ang eksaktong lokasyon ng trabaho ko sa mapa ng mga provider",
     "show_on_map_hint": "Kapag naka-off, ang pangalan lang ng lungsod mo ang makikita at hindi ipapakita ang eksaktong punto mo.",
     "search_placeholder": "Maghanap ng lungsod, distrito o kalye",

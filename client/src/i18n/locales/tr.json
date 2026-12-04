@@ -2125,6 +2125,8 @@
   },
   "map": {
     "offline": "İnternet bağlantısı yok. Harita tam görünmeyebilir.",
+    "satellite": "Uydu",
+    "standard_map": "Harita",
     "show_on_map": "Tam iş yeri konumumu hizmet verenler haritasında göster",
     "show_on_map_hint": "Kapatırsanız yalnızca şehrinizin adı görünür, tam noktanız gösterilmez.",
     "search_placeholder": "Şehir, mahalle veya sokak arayın",

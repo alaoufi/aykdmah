@@ -2125,6 +2125,8 @@
   },
   "map": {
     "offline": "You are offline. The map may not load completely.",
+    "satellite": "Satellite",
+    "standard_map": "Map",
     "show_on_map": "Show my exact work location on the providers map",
     "show_on_map_hint": "When off, only your city is shown and your exact point stays private.",
     "search_placeholder": "Search for a city, district or street",
