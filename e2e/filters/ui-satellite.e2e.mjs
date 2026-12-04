@@ -10,8 +10,8 @@ for (const viewport of wanted) {
   const page = await openAs({ token: client.token, viewport });
   const tiles = [];
   page.on('request', r => { if (r.url().includes('server.arcgisonline.com')) tiles.push(r.url()); });
-  await goto(page, '/requests/new'); await settle(page, 1500);
-  const open = page.getByTestId('request-location-map');
+  await goto(page, '/profile'); await settle(page, 1500);
+  const open = page.getByTestId('profile-pick-location');
   await open.waitFor({ timeout: 30000 }).catch(() => {});
   if (!(await open.count())) { check(`${label}: the map button exists`, false, ''); await page.context().close(); continue; }
   await open.click(); await settle(page, 1500);

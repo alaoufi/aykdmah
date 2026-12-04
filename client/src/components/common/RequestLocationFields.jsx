@@ -153,7 +153,7 @@ function FullRequestLocation({ control, prefix = 'request', disabled = false }) 
           <Button type="button" size="sm" variant="outline" onClick={control.useDeviceLocation} loading={control.locating} disabled={disabled || !control.ready}>
             📍 {t('request.use_my_location')}
           </Button>
-          <Button type="button" data-testid="request-location-map" size="sm" variant="outline" onClick={openMap} disabled={disabled || !control.ready}>
+          <Button type="button" size="sm" variant="outline" onClick={openMap} disabled={disabled || !control.ready}>
             {t('auth.pick_on_map')}
           </Button>
           {control.hasPoint && <Button type="button" size="sm" variant="ghost" onClick={control.clearPoint} disabled={disabled}>{t('request_location.clear_point')}</Button>}
