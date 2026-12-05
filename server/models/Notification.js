@@ -25,6 +25,21 @@ const GROUP_KEY = `CASE WHEN link ~ '^/chat/[0-9]{1,9}$' THEN COALESCE('p:' || C
 // where they open: the admin area's bell shows only those that open an /admin page; the site never shows them.
 const ADMIN_ONLY = "COALESCE(link, '') LIKE '/admin%'";
 async function listForUser(userId, { unreadOnly = false, page = 1, limit = 20, scope = '' } = {}) {
+  // AYK-546: the administration's notices are never chat messages, so nothing is grouped: each is one entry.
+  // The general query below grouped (and looked up the other person of) every one of the account's notices
+  // — about 600 ms for an account with 30,000 — each minute and on every page change. This one uses the indexes.
+  if (scope === 'admin') {
+    page = Math.max(1, Math.min(100000, Number.parseInt(page, 10) || 1));
+    limit = Math.max(1, Math.min(100, Number.parseInt(limit, 10) || 20));
+    const where = `user_id = ? AND ${ADMIN_ONLY}${unreadOnly ? ' AND is_read = 0' : ''}`;
+    const rows = await query(`SELECT * FROM notifications WHERE ${where} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, [userId, limit, (page - 1) * limit]);
+    const [{ total }] = await query(`SELECT COUNT(*) AS total FROM notifications WHERE ${where}`, [userId]);
+    const [{ unread }] = await query(`SELECT COUNT(*) AS unread FROM notifications WHERE user_id = ? AND is_read = 0 AND ${ADMIN_ONLY}`, [userId]);
+    return {
+      items: rows.map(row => ({ ...row, group_count: 1, group_unread: Number(row.is_read) ? 0 : 1 })),
+      total: Number(total), unread: Number(unread),
+    };
+  }
   const only = scope === 'admin' ? ` AND ${ADMIN_ONLY}` : ` AND NOT (${ADMIN_ONLY})`;
   page = Math.max(1, Math.min(100000, Number.parseInt(page, 10) || 1));
   limit = Math.max(1, Math.min(100, Number.parseInt(limit, 10) || 20));

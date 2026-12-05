@@ -9,6 +9,7 @@ import { createPollingLoop } from '../utils/polling';
 import { chime } from '../utils/ringtone';
 import { createBurst, burstSummary } from '../utils/notifyBurst';
 import { supportUnread } from '../services/supportService';
+import { isAdminScope } from '../services/api';
 
 const NotificationContext = createContext(null);
 
@@ -71,7 +72,10 @@ export function NotificationProvider({ children }) {
     setToasts([]);
     if (!user?.id) return;
     let seenIds = null;
-    const poll = createPollingLoop(() => (lastLoadRef.current = Date.now()) && Promise.all([listNotifications({ limit: 30 }), getChatUnread().catch(() => null), supportUnread().catch(() => null)])
+    const poll = createPollingLoop(() => (lastLoadRef.current = Date.now()) && Promise.all(isAdminScope()
+      // AYK-546: the administration asks only for its own notices; the site's chat and support counters are not its business.
+      ? [listNotifications({ limit: 30, scope: 'admin' }), null, null]
+      : [listNotifications({ limit: 30 }), getChatUnread().catch(() => null), supportUnread().catch(() => null)])
       .then(([res, chats, support]) => { if (chats !== null) setChatUnread(chats); if (support !== null) setSupportCount(support); return res; }), {
       // AYK-252: with the live connection up, new notifications and messages arrive through it at
       // once, so asking the server every 15 seconds only loads it (three requests each time, from
