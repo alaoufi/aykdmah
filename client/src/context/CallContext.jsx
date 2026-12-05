@@ -386,7 +386,8 @@ export function CallProvider({ children }) {
   // Realtime events, with a slow poll as a fallback when the socket is down.
   const lastCallPollRef = useRef(0);
   useEffect(() => {
-    if (!user) return undefined;
+    // AYK-546: never in the admin area (AYK-151: it takes no calls), so it does not ask the server about calls every few seconds.
+    if (!user || isAdminScope()) return undefined;
     const socket = socketRef?.current;
     const onIncoming = c => {
       if (callRef.current) return;

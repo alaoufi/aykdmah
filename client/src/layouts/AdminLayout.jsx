@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
@@ -7,7 +7,7 @@ import BrandLogo from '../components/common/BrandLogo';
 import useArabicOnly from '../hooks/useArabicOnly';
 import UpdateBar from '../components/common/UpdateBar';
 import { IconMenu, IconClose, IconBell } from '../components/common/Icons';
-import { listNotifications } from '../services/chatService';
+import { useNotifications } from '../context/NotificationContext';
 import { AdminBackProvider, AdminBackButton } from '../components/admin/AdminBackNavigation';
 
 import { NAV_GROUPS } from './adminNav';
@@ -36,14 +36,12 @@ function AdminLayoutFrame() {
   const navigate = useNavigate();
   const location = useLocation();
   // AYK-458: the administration's own notices only; the site's stay on the site.
-  const [unread, setUnread] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    const count = () => listNotifications({ scope: 'admin', limit: 1 }).then(res => { if (alive) setUnread(Number(res.meta?.unread) || 0); }).catch(() => {});
-    count();
-    const timer = setInterval(count, 60000);
-    return () => { alive = false; clearInterval(timer); };
-  }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  // AYK-546: the one notification count of the app (admin scope: only the administration's own notices),
+  // refreshed on each page change; it no longer asks the server by itself a second time.
+  const { unread, refresh } = useNotifications();
+  // The first load is the provider's own; only a later page change asks again.
+  const firstPage = useRef(true);
+  useEffect(() => { if (firstPage.current) { firstPage.current = false; return; } refresh(); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(false);
   const currentLabel = findCurrentLabel(location.pathname);
 

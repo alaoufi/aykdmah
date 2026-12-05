@@ -25,6 +25,21 @@ const GROUP_KEY = `CASE WHEN link ~ '^/chat/[0-9]{1,9}$' THEN COALESCE('p:' || C
 // where they open: the admin area's bell shows only those that open an /admin page; the site never shows them.
 const ADMIN_ONLY = "COALESCE(link, '') LIKE '/admin%'";
 async function listForUser(userId, { unreadOnly = false, page = 1, limit = 20, scope = '' } = {}) {
+  // AYK-546: the administration's notices are never chat messages, so nothing is grouped: each is one entry.
+  // The general query below grouped (and looked up the other person of) every one of the account's notices
+  // — about 600 ms for an account with 30,000 — each minute and on every page change. This one uses the indexes.
+  if (scope === 'admin') {
+    page = Math.max(1, Math.min(100000, Number.parseInt(page, 10) || 1));
+    limit = Math.max(1, Math.min(100, Number.parseInt(limit, 10) || 20));
+    const where = `user_id = ? AND ${ADMIN_ONLY}${unreadOnly ? ' AND is_read = 0' : ''}`;
+    const rows = await query(`SELECT * FROM notifications WHERE ${where} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, [userId, limit, (page - 1) * limit]);
+    const [{ total }] = await query(`SELECT COUNT(*) AS total FROM notifications WHERE ${where}`, [userId]);
+    const [{ unread }] = await query(`SELECT COUNT(*) AS unread FROM notifications WHERE user_id = ? AND is_read = 0 AND ${ADMIN_ONLY}`, [userId]);
+    return {
+      items: rows.map(row => ({ ...row, group_count: 1, group_unread: Number(row.is_read) ? 0 : 1 })),
+      total: Number(total), unread: Number(unread),
+    };
+  }
   const only = scope === 'admin' ? ` AND ${ADMIN_ONLY}` : ` AND NOT (${ADMIN_ONLY})`;
   page = Math.max(1, Math.min(100000, Number.parseInt(page, 10) || 1));
   limit = Math.max(1, Math.min(100, Number.parseInt(limit, 10) || 20));
@@ -79,4 +94,44 @@ async function markAllRead(userId, scope = '') {
   );
 }
 
-module.exports = { create, listForUser, markRead, markAllRead, markConversationRead };
+// AYK-545 (the owner: «صندوق للإشعارات في الإدارة… المصدر ومن رد عليه وتاريخه ومحتواه، وغير المقروء بالأعلى
+// حتى يتم الاطلاع أو الرد عليه»). The administration's inbox: each notice with where it came from, who wrote
+// it, what it says, when, and — for a user's message to support — which administrator answered it and when.
+// A notice needs attention while it is unread AND nobody has answered it; those come first, newest first,
+// then the rest. Nothing is changed by reading this list.
+const SUPPORT_ID = "CASE WHEN n.link ~ '^/admin/support/[0-9]{1,9}$' THEN CAST(SUBSTRING(n.link FROM 16) AS INTEGER) END";
+function sourceOf(row) {
+  const link = row.link || '';
+  if (link.startsWith('/admin/support')) return 'رسائل المستخدمين';
+  if (link.startsWith('/admin/integrations')) return 'الربط والتكاملات';
+  if (link.startsWith('/admin/security')) return 'الأمان';
+  if (link.startsWith('/admin/verifications')) return 'طلبات التوثيق';
+  if (link.startsWith('/admin/disputes')) return 'النزاعات';
+  return 'النظام';
+}
+async function adminInbox(userId, { filter = 'all', page = 1, limit = 20 } = {}) {
+  page = Math.max(1, Math.min(100000, Number.parseInt(page, 10) || 1));
+  limit = Math.max(1, Math.min(100, Number.parseInt(limit, 10) || 20));
+  const base = `SELECT n.id, n.type, n.title, n.body, n.link, n.is_read, n.read_at, n.created_at,
+      t.id AS ticket_id, t.status AS ticket_status, tu.full_name AS from_name,
+      r.id AS reply_id, r.body AS reply_body, r.created_at AS replied_at, ru.full_name AS replied_by,
+      CASE WHEN n.is_read = 0 AND r.id IS NULL THEN 1 ELSE 0 END AS needs_attention
+    FROM notifications n
+    LEFT JOIN support_tickets t ON t.id = ${SUPPORT_ID}
+    LEFT JOIN users tu ON tu.id = t.user_id
+    LEFT JOIN LATERAL (SELECT m.id, m.body, m.created_at, m.sender_id FROM support_messages m
+      WHERE m.ticket_id = t.id AND m.from_admin = 1 AND m.created_at >= n.created_at ORDER BY m.id LIMIT 1) r ON TRUE
+    LEFT JOIN users ru ON ru.id = r.sender_id
+    WHERE n.user_id = ? AND ${ADMIN_ONLY.replace('link', 'n.link')}`;
+  const where = filter === 'unread' ? 'WHERE needs_attention = 1' : filter === 'replied' ? 'WHERE reply_id IS NOT NULL' : '';
+  const rows = await query(`SELECT * FROM (${base}) x ${where} ORDER BY needs_attention DESC, created_at DESC, id DESC LIMIT ? OFFSET ?`,
+    [userId, limit, (page - 1) * limit]);
+  const [{ total }] = await query(`SELECT COUNT(*) AS total FROM (${base}) x ${where}`, [userId]);
+  const [{ unread }] = await query(`SELECT COUNT(*) AS unread FROM (${base}) x WHERE needs_attention = 1`, [userId]);
+  return {
+    items: rows.map(row => ({ ...row, is_read: Number(row.is_read), needs_attention: Number(row.needs_attention), source: sourceOf(row) })),
+    total: Number(total), unread: Number(unread),
+  };
+}
+
+module.exports = { create, adminInbox, listForUser, markRead, markAllRead, markConversationRead };

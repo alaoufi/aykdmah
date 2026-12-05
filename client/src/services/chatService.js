@@ -127,6 +127,12 @@ export async function listNotifications(params = {}) {
   return data;
 }
 
+// AYK-545: the administration's inbox (source, sender, who answered and when). Arabic only.
+export async function adminInbox(params = {}) {
+  const { data } = await api.get('/notifications/admin-inbox', { params });
+  return data;
+}
+
 export async function markNotificationRead(id) {
   await api.put(`/notifications/${id}/read`);
 }

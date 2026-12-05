@@ -2125,6 +2125,8 @@
   },
   "map": {
     "offline": "Tidak ada koneksi internet. Peta mungkin tidak tampil sepenuhnya.",
+    "satellite": "Satelit",
+    "standard_map": "Peta",
     "show_on_map": "Tampilkan lokasi kerja saya yang tepat di peta penyedia layanan",
     "show_on_map_hint": "Jika dimatikan, hanya nama kota Anda yang tampil, dan titik tepat Anda tidak ditampilkan.",
     "search_placeholder": "Cari kota, lingkungan, atau jalan",
