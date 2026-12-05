@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
@@ -39,7 +39,9 @@ function AdminLayoutFrame() {
   // AYK-546: the one notification count of the app (admin scope: only the administration's own notices),
   // refreshed on each page change; it no longer asks the server by itself a second time.
   const { unread, refresh } = useNotifications();
-  useEffect(() => { refresh(); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The first load is the provider's own; only a later page change asks again.
+  const firstPage = useRef(true);
+  useEffect(() => { if (firstPage.current) { firstPage.current = false; return; } refresh(); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(false);
   const currentLabel = findCurrentLabel(location.pathname);
 
