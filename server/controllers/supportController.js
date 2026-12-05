@@ -144,6 +144,8 @@ const adminGet = asyncHandler(async (req, res) => {
   const ticket = await thread(req.params.id);
   if (!ticket) return notFound(res);
   await query('UPDATE support_tickets SET admin_unread = 0 WHERE id = ?', [ticket.id]);
+  // AYK-545: opening the message is reading its notice (this administrator's).
+  await query("UPDATE notifications SET is_read = 1, read_at = CURRENT_TIMESTAMP WHERE user_id = ? AND link = ? AND is_read = 0", [req.user.id, `/admin/support/${ticket.id}`]);
   await forReader(ticket, 'ar', true);
   return success(res, { ...ticket, admin_unread: 0 });
 });
@@ -156,6 +158,8 @@ const adminReply = asyncHandler(async (req, res) => {
   if (!body || body.length > 4000) return error(res, req.t('support_body_required'), 400);
   await query('INSERT INTO support_messages (ticket_id, sender_id, from_admin, body) VALUES (?, ?, 1, ?)', [ticket.id, req.user.id, body]);
   await query("UPDATE support_tickets SET user_unread = user_unread + 1, admin_unread = 0, status = 'answered', updated_at = CURRENT_TIMESTAMP WHERE id = ?", [ticket.id]);
+  // AYK-545: once answered, the notice is handled for every administrator (the inbox shows who answered and when).
+  await query("UPDATE notifications SET is_read = 1, read_at = CURRENT_TIMESTAMP WHERE link = ? AND is_read = 0", [`/admin/support/${ticket.id}`]);
   contentTranslation.prepare(body, await contentTranslation.readerLang(ticket.user_id, 'ar'));
   await notificationService.notifyUser(ticket.user_id, {
     type: 'support_reply', title: req.t('support_reply_title'), body: body.slice(0, 120), link: `/support/${ticket.id}`,

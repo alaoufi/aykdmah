@@ -79,4 +79,44 @@ async function markAllRead(userId, scope = '') {
   );
 }
 
-module.exports = { create, listForUser, markRead, markAllRead, markConversationRead };
+// AYK-545 (the owner: «صندوق للإشعارات في الإدارة… المصدر ومن رد عليه وتاريخه ومحتواه، وغير المقروء بالأعلى
+// حتى يتم الاطلاع أو الرد عليه»). The administration's inbox: each notice with where it came from, who wrote
+// it, what it says, when, and — for a user's message to support — which administrator answered it and when.
+// A notice needs attention while it is unread AND nobody has answered it; those come first, newest first,
+// then the rest. Nothing is changed by reading this list.
+const SUPPORT_ID = "CASE WHEN n.link ~ '^/admin/support/[0-9]{1,9}$' THEN CAST(SUBSTRING(n.link FROM 16) AS INTEGER) END";
+function sourceOf(row) {
+  const link = row.link || '';
+  if (link.startsWith('/admin/support')) return 'رسائل المستخدمين';
+  if (link.startsWith('/admin/integrations')) return 'الربط والتكاملات';
+  if (link.startsWith('/admin/security')) return 'الأمان';
+  if (link.startsWith('/admin/verifications')) return 'طلبات التوثيق';
+  if (link.startsWith('/admin/disputes')) return 'النزاعات';
+  return 'النظام';
+}
+async function adminInbox(userId, { filter = 'all', page = 1, limit = 20 } = {}) {
+  page = Math.max(1, Math.min(100000, Number.parseInt(page, 10) || 1));
+  limit = Math.max(1, Math.min(100, Number.parseInt(limit, 10) || 20));
+  const base = `SELECT n.id, n.type, n.title, n.body, n.link, n.is_read, n.read_at, n.created_at,
+      t.id AS ticket_id, t.status AS ticket_status, tu.full_name AS from_name,
+      r.id AS reply_id, r.body AS reply_body, r.created_at AS replied_at, ru.full_name AS replied_by,
+      CASE WHEN n.is_read = 0 AND r.id IS NULL THEN 1 ELSE 0 END AS needs_attention
+    FROM notifications n
+    LEFT JOIN support_tickets t ON t.id = ${SUPPORT_ID}
+    LEFT JOIN users tu ON tu.id = t.user_id
+    LEFT JOIN LATERAL (SELECT m.id, m.body, m.created_at, m.sender_id FROM support_messages m
+      WHERE m.ticket_id = t.id AND m.from_admin = 1 AND m.created_at >= n.created_at ORDER BY m.id LIMIT 1) r ON TRUE
+    LEFT JOIN users ru ON ru.id = r.sender_id
+    WHERE n.user_id = ? AND ${ADMIN_ONLY.replace('link', 'n.link')}`;
+  const where = filter === 'unread' ? 'WHERE needs_attention = 1' : filter === 'replied' ? 'WHERE reply_id IS NOT NULL' : '';
+  const rows = await query(`SELECT * FROM (${base}) x ${where} ORDER BY needs_attention DESC, created_at DESC, id DESC LIMIT ? OFFSET ?`,
+    [userId, limit, (page - 1) * limit]);
+  const [{ total }] = await query(`SELECT COUNT(*) AS total FROM (${base}) x ${where}`, [userId]);
+  const [{ unread }] = await query(`SELECT COUNT(*) AS unread FROM (${base}) x WHERE needs_attention = 1`, [userId]);
+  return {
+    items: rows.map(row => ({ ...row, is_read: Number(row.is_read), needs_attention: Number(row.needs_attention), source: sourceOf(row) })),
+    total: Number(total), unread: Number(unread),
+  };
+}
+
+module.exports = { create, adminInbox, listForUser, markRead, markAllRead, markConversationRead };

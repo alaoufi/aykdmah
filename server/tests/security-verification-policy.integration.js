@@ -499,4 +499,62 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     assert.doesNotMatch(logs, /PANELKEY|رسالة تجربة|نص التجربة/);
   });
 
+
+  test('AYK-545: the administration\'s inbox: source, sender, content, date, who answered; what needs attention comes first', async () => {
+    const other = await account('admin');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id IN (?, ?)', [admin.id, other.id]);
+    await db.query("UPDATE users SET full_name = 'مدير الأول' WHERE id = ?", [admin.id]);
+    await db.query("UPDATE users SET full_name = 'مدير الثاني' WHERE id = ?", [other.id]);
+    const writer = await account('client');
+    await db.query("UPDATE users SET full_name = 'صاحب الرسالة' WHERE id = ?", [writer.id]);
+    await db.query("DELETE FROM notifications WHERE user_id IN (?, ?)", [admin.id, other.id]);
+    const first = (await api('/support', { user: writer, method: 'POST', body: { topic: 'support', body: 'الرسالة الأولى لا أستطيع الدخول' }, expected: 201 })).data;
+    const second = (await api('/support', { user: writer, method: 'POST', body: { topic: 'support', body: 'الرسالة الثانية سؤال عن الاشتراك' }, expected: 201 })).data;
+    // an older unread notice from the system, and a newer one already read
+    await db.query("INSERT INTO notifications (user_id, type, title, body, link, is_read, created_at) VALUES (?, 'system', 'قديم غير مقروء', 'تنبيه', '/admin/integrations', 0, CURRENT_TIMESTAMP - INTERVAL '3 days'), (?, 'system', 'جديد مقروء', 'تنبيه', '/admin/security', 1, CURRENT_TIMESTAMP + INTERVAL '1 hour')", [admin.id, admin.id]);
+    await db.query("INSERT INTO notifications (user_id, type, title, link) VALUES (?, 'request_new', 'site only', '/requests/1')", [admin.id]);
+
+    await api('/notifications/admin-inbox', { user: writer, expected: 403 });
+    const all = await api('/notifications/admin-inbox', { user: admin });
+    const titles = all.data.map(n => n.title);
+    assert.ok(!titles.includes('site only'), 'the site\'s notices are not in the administration inbox');
+    assert.equal(all.meta.unread, 3, 'two messages and the old system notice need attention');
+    // those that need attention come first, newest first, then the read one
+    assert.deepEqual(all.data.map(n => Number(n.needs_attention)), [1, 1, 1, 0]);
+    assert.equal(all.data[all.data.length - 1].title, 'جديد مقروء', 'a newer read notice stays below every unread one');
+    assert.equal(all.data[2].title, 'قديم غير مقروء');
+    const messageNotice = all.data.find(n => n.link === `/admin/support/${second.id}`);
+    assert.equal(messageNotice.source, 'رسائل المستخدمين');
+    assert.equal(messageNotice.from_name, 'صاحب الرسالة');
+    assert.match(messageNotice.body, /الاشتراك/);
+    assert.ok(messageNotice.created_at);
+    assert.equal(messageNotice.reply_id, null);
+    assert.equal(all.data.find(n => n.title === 'قديم غير مقروء').source, 'الربط والتكاملات');
+
+    // opening the first message reads it for this administrator only
+    await api(`/admin/support/${first.id}`, { user: admin });
+    const afterOpen = await api('/notifications/admin-inbox?filter=unread', { user: admin });
+    assert.ok(!afterOpen.data.some(n => n.link === `/admin/support/${first.id}`));
+    const others = await api('/notifications/admin-inbox?filter=unread', { user: other });
+    assert.ok(others.data.some(n => n.link === `/admin/support/${first.id}`), 'the other administrator still has it');
+
+    // the other administrator answers the second message: handled for everyone, with who and when
+    await api(`/admin/support/${second.id}/messages`, { user: other, method: 'POST', body: { body: 'تم تفعيل اشتراكك' }, expected: 201 });
+    const answered = await api('/notifications/admin-inbox', { user: admin });
+    const row = answered.data.find(n => n.link === `/admin/support/${second.id}`);
+    assert.ok(row.reply_id);
+    assert.equal(row.replied_by, 'مدير الثاني');
+    assert.ok(row.replied_at);
+    assert.match(row.reply_body, /تفعيل/);
+    assert.equal(Number(row.needs_attention), 0);
+    assert.ok(answered.data.indexOf(row) > answered.data.findIndex(n => n.title === 'قديم غير مقروء'), 'answered goes below what still needs attention');
+    assert.equal((await api('/notifications/admin-inbox?filter=replied', { user: admin })).data.length, 1);
+    assert.ok(!(await api('/notifications/admin-inbox?filter=unread', { user: other })).data.some(n => n.link === `/admin/support/${second.id}`));
+    // the bell counts only what still needs attention
+    assert.equal((await api('/notifications?scope=admin', { user: admin })).meta.unread, (await api('/notifications/admin-inbox', { user: admin })).meta.unread);
+    const page = await api('/notifications/admin-inbox?limit=1&page=2', { user: admin });
+    assert.equal(page.data.length, 1);
+    assert.equal(page.meta.pagination.page, 2);
+  });
+
 }

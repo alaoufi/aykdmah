@@ -10,9 +10,10 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const what = process.argv[2] || 'all';
 const API = ['api-requests.mjs', 'api-providers.mjs', 'api-lists.mjs', 'api-fuzz.mjs', 'api-property.mjs'];
-const UI = ['ui-guest.e2e.mjs', 'ui-provider.e2e.mjs', 'ui-requester.e2e.mjs', 'ui-notify-sound.e2e.mjs', 'ui-template-grid.e2e.mjs', 'ui-sms-account.e2e.mjs', 'ui-broadcast.e2e.mjs', 'ui-why.e2e.mjs', 'ui-satellite.e2e.mjs', 'ui-request-maps.e2e.mjs', 'ui-domain.e2e.mjs', 'ui-admin.e2e.mjs'];
+const UI = ['ui-guest.e2e.mjs', 'ui-provider.e2e.mjs', 'ui-requester.e2e.mjs', 'ui-notify-sound.e2e.mjs', 'ui-template-grid.e2e.mjs', 'ui-sms-account.e2e.mjs', 'ui-broadcast.e2e.mjs', 'ui-why.e2e.mjs', 'ui-admin-inbox.e2e.mjs', 'ui-satellite.e2e.mjs', 'ui-request-maps.e2e.mjs', 'ui-domain.e2e.mjs', 'ui-admin.e2e.mjs'];
 const only = (process.env.FILTERS_ONLY || '').split(',').filter(Boolean);
-const files = (what === 'api' ? API : what === 'ui' ? UI : [...API, ...UI]).filter(f => !only.length || only.some(o => f.includes(o)));
+const PERF = ['perf-admin.mjs'];
+const files = what === 'perf' ? PERF : (what === 'api' ? API : what === 'ui' ? UI : [...API, ...UI]).filter(f => !only.length || only.some(o => f.includes(o)));
 const out = path.join(here, '.out'); fs.mkdirSync(out, { recursive: true });
 try { fs.unlinkSync(path.join(out, 'fixtures.json')); } catch (_) { /* none yet */ }
 
