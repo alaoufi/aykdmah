@@ -18,6 +18,7 @@ export const NAV_GROUPS = [
     // AYK-271 (the owner's request): one "Reports" section near the top for every report.
     label: 'admin.reports_group',
     items: [
+      { to: '/admin/maintenance', icon: '🧹', label: 'الصيانة الدورية', perm: 'activity_logs.view' }, // AYK-550
       { to: '/admin/security', icon: '🛡️', labelKey: 'admin.security_report', perm: 'activity_logs.view' },
       { to: '/admin/reports/backups', icon: '🗄️', labelKey: 'admin.backups_report', perm: 'activity_logs.view' },
       { to: '/admin/activity-logs', icon: '📜', labelKey: 'admin.activity_logs',  perm: 'activity_logs.view' },
