@@ -79,7 +79,7 @@ async function start(req, body = {}) {
     return { counted: true };
   }
   const ip = req.ip || '';
-  const [countries, near] = await Promise.all([geoip.countries([ip]).catch(() => ({})), geoRanges.lookup(ip).catch(() => ({}))]);
+  const [countries, near] = await Promise.all([geoip.peek([ip]).catch(() => ({})), geoRanges.lookup(ip).catch(() => ({}))]);
   const origin = (() => { try { return new URL(process.env.APP_URL || '').hostname; } catch (_) { return ''; } })();
   const info = sourceOf({ ...body, own: origin }, ua);
   const { device, os } = deviceOf(ua);
@@ -165,6 +165,7 @@ function startJobs() {
   if (process.env.NODE_ENV === 'test') return;
   setInterval(purge, 24 * 3600 * 1000).unref();
   geoRanges.start();
+  geoip.warm(); // the country database is in memory before the first visitor needs it
 }
 
 module.exports = { start, beat, funnel, report, sourceOf, deviceOf, qualityOf, inAppOf, purge, startJobs, visitorKey };

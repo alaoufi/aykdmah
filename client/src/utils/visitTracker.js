@@ -22,7 +22,10 @@ function post(body, { beacon = false } = {}) {
   const payload = JSON.stringify({ sid: state?.sid, ...body });
   const token = (() => { try { return getToken(); } catch (_) { return null; } })();
   if (beacon && !token && navigator.sendBeacon) { try { if (navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: 'application/json' }))) return; } catch (_) { /* fall back */ } }
-  fetch(ENDPOINT, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: payload }).catch(() => {});
+  // keepalive only when the page is going away; a long-lived request on a normal one keeps the browser's «network busy» state up
+  fetch(ENDPOINT, { method: 'POST', keepalive: beacon, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: payload })
+    .then(response => response.text()) // read to the end, so the browser sees the request as finished
+    .catch(() => {});
 }
 
 const beat = options => { if (!state) return; write(); post({ type: 'beat', seconds: state.seconds, taps: state.taps, pages: state.pages }, options); };
