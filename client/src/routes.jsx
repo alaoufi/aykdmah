@@ -66,6 +66,7 @@ const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 const AdminBroadcastsPage = lazy(() => import('./pages/admin/AdminBroadcastsPage'));
 const AdminDomainVerificationPage = lazy(() => import('./pages/admin/AdminDomainVerificationPage'));
 const AdminTrafficPage = lazy(() => import('./pages/admin/AdminTrafficPage')); // AYK-548
+const AdminMaintenancePage = lazy(() => import('./pages/admin/AdminMaintenancePage')); // AYK-550
 const AdminMenuLayoutPage = lazy(() => import('./pages/admin/AdminMenuLayoutPage'));
 const AdminDialectPage = lazy(() => import('./pages/admin/AdminDialectPage'));
 const AdminTextsPage = lazy(() => import('./pages/admin/AdminTextsPage'));
@@ -286,6 +287,7 @@ export default function AppRoutes() {
           <Route path="/admin/broadcasts" element={<AdminBroadcastsPage />} />
           <Route path="/admin/domain-verification" element={<AdminDomainVerificationPage />} />
           <Route path="/admin/traffic" element={<AdminTrafficPage />} />
+          <Route path="/admin/maintenance" element={<AdminMaintenancePage />} />
           <Route path="/admin/support" element={<AdminSupportPage />} />
           <Route path="/admin/support/:id" element={<AdminSupportPage />} />
           <Route path="/admin/calls" element={<AdminCallsPage />} />

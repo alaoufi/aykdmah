@@ -27,6 +27,7 @@ require('./services/callService').attach(io, { background: BACKGROUND });
 if (BACKGROUND) require('./services/requestReminderService').start();
 if (BACKGROUND) require('./services/completionFlow').start();
 if (BACKGROUND) require('./services/smsHealth').start();
+if (BACKGROUND) require('./services/maintenance').start(); // the daily maintenance at 02:40 Riyadh time (AYK-550)
 if (BACKGROUND) require('./services/traffic').startJobs(); // visitor sources: the yearly clean-up and the monthly places database (AYK-548)
 if (process.env.NODE_ENV !== 'test') require('./services/seoService').warm(); // every server copy has the home page's catalog ready at start (AYK-537)
 // AYK-343: names whose translation failed are tried again every few hours.

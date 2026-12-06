@@ -741,4 +741,104 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     assert.equal((await api(`/users/${plain.id}/details`, { user: boss })).data.provider.professions.length, 0);
   });
 
+
+  test('AYK-550: the periodic maintenance: it finds broken links, wrong or missing data and cleans only what has expired', async () => {
+    const boss = await account('admin'); const plain = await account('client'); const stranger = await account('provider');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [boss.id]);
+    await db.query('DELETE FROM maintenance_runs');
+    // a provider with no profession, a phone used by two accounts, a conversation with one side, an empty profession
+    await db.query('DELETE FROM provider_profiles WHERE user_id = ?', [stranger.id]);
+    await db.query("INSERT INTO provider_profiles (user_id, category_id, service_ids) VALUES (?, NULL, '[]'::jsonb)", [stranger.id]);
+    await db.query("UPDATE users SET phone = '0511111111' WHERE id IN (?, ?)", [plain.id, stranger.id]);
+    const lonely = (await db.query("INSERT INTO conversations (title) VALUES ('وحيدة') RETURNING id"))[0].id || (await db.queryOne("SELECT id FROM conversations WHERE title = 'وحيدة'")).id;
+    await db.query('INSERT INTO conversation_participants (conversation_id, user_id) VALUES (?, ?)', [lonely, plain.id]);
+    const empty = (await db.query("INSERT INTO categories (name_ar, slug, is_active) VALUES ('مهنة بلا خدمات للصيانة', 'maintenance-empty', 1) RETURNING id"))[0];
+    // the verification SMS: codes asked and never used, the link down, the text naming another site
+    await db.query('DELETE FROM phone_codes');
+    for (let i = 0; i < 6; i += 1) await db.query("INSERT INTO phone_codes (phone, purpose, code_hash, expires_at) VALUES (?, 'signup', 'x', CURRENT_TIMESTAMP + INTERVAL '5 minutes')", [`05000000${i}0`]);
+    await db.query("UPDATE sms_health_state SET status = 'down', fail_streak = 3, last_check_at = CURRENT_TIMESTAMP, last_error = 'timeout' WHERE id = 1").catch(() => {});
+    await db.query("INSERT INTO sms_health_state (id, status, fail_streak, last_check_at, last_error) VALUES (1, 'down', 3, CURRENT_TIMESTAMP, 'timeout') ON CONFLICT (id) DO NOTHING");
+    await db.query("DELETE FROM ui_text_overrides WHERE text_key = 'auth.sms_otp'");
+    await db.query("INSERT INTO ui_text_overrides (lang, text_key, text_value) VALUES ('ar', 'auth.sms_otp', 'رمزك {{code}} - jdtna.sa')");
+    // what has expired, and what must stay
+    await db.query("INSERT INTO phone_codes (phone, purpose, code_hash, expires_at) VALUES ('0599999991', 'signup', 'old', CURRENT_TIMESTAMP - INTERVAL '3 days')");
+    await db.query("DELETE FROM auth_rate_limits WHERE key LIKE 'maint-%'");
+    await db.query("INSERT INTO auth_rate_limits (key, total_hits, reset_at) VALUES ('maint-old', 3, CURRENT_TIMESTAMP - INTERVAL '1 hour'), ('maint-live', 3, CURRENT_TIMESTAMP + INTERVAL '1 hour')");
+    await db.query('DELETE FROM notifications WHERE user_id = ?', [plain.id]);
+    await db.query(`INSERT INTO notifications (user_id, type, title, is_read, created_at) VALUES (?, 'x', 'old read', 1, CURRENT_TIMESTAMP - INTERVAL '200 days'),
+      (?, 'x', 'old unread', 0, CURRENT_TIMESTAMP - INTERVAL '200 days'), (?, 'x', 'new read', 1, CURRENT_TIMESTAMP - INTERVAL '2 days')`, [plain.id, plain.id, plain.id]);
+
+    await api('/admin/maintenance', { user: plain, expected: 403 });
+    await api('/admin/maintenance/run', { user: plain, method: 'POST', body: {}, expected: 403 });
+    assert.equal((await api('/admin/maintenance', { user: boss })).data.latest, null, 'nothing has run yet');
+    const ran = (await api('/admin/maintenance/run', { user: boss, method: 'POST', body: {} })).data.latest;
+    const by = Object.fromEntries(ran.checks.map(c => [c.key, c]));
+    assert.ok(ran.checks.length >= 20, 'every check ran');
+    assert.equal(by.sms_link.status, 'fail', 'the SMS link is down');
+    assert.match(by.sms_link.detail, /timeout/);
+    assert.equal(by.otp_delivery.status, 'fail', 'codes issued and none used');
+    assert.equal(by.otp_text.status, 'fail', 'the verification text names another site');
+    assert.equal(by.sms_provider.status, 'warn', 'no SMS provider is active (a warning outside production)');
+    assert.equal(by.providers_without_profession.status, 'warn');
+    assert.equal(by.duplicate_phones.status, 'warn');
+    assert.equal(by.conversations_incomplete.status, 'warn');
+    assert.equal(by.categories_without_services.status, 'warn');
+    assert.equal(by.requests_by_status.status, 'ok');
+    assert.equal(by.providers_vs_profiles.status, 'ok');
+    assert.ok(ran.checks.every(c => ['ok', 'warn', 'fail'].includes(c.status) && c.detail && c.group), 'each check says what it found');
+    // the cleanup deleted what expired and nothing else
+    const gone = Object.fromEntries(ran.cleaned.map(c => [c.label, c.deleted]));
+    assert.ok(gone['رموز التحقق بالجوال المنتهية (أقدم من يوم)'] >= 1);
+    assert.equal(Number((await db.queryOne("SELECT COUNT(*) AS n FROM phone_codes WHERE code_hash = 'old'")).n), 0, 'the expired code is gone');
+    assert.equal(Number((await db.queryOne("SELECT COUNT(*) AS n FROM phone_codes WHERE code_hash = 'x'")).n), 6, 'the codes still valid stay');
+    assert.deepEqual((await db.query("SELECT key FROM auth_rate_limits WHERE key LIKE 'maint-%'")).map(r => r.key), ['maint-live']);
+    assert.deepEqual((await db.query('SELECT title FROM notifications WHERE user_id = ? ORDER BY title', [plain.id])).map(r => r.title), ['new read', 'old unread'], 'only the old READ notice goes');
+    assert.equal(ran.cleaned.filter(c => c.error).length, 0, 'every cleanup step ran');
+    // the report is kept, the administration is told, and the history lists it
+    const again = (await api('/admin/maintenance', { user: boss })).data;
+    assert.equal(again.latest.id, ran.id);
+    assert.equal(again.history.length, 1);
+    assert.ok(again.latest.fail >= 3 && again.latest.warn >= 4);
+    const told = (await api('/notifications?scope=admin', { user: boss })).data.find(n => n.type === 'maintenance');
+    assert.match(told.title, /الصيانة الدورية: \d+ خلل يحتاج إصلاحًا/);
+    assert.equal(told.link, '/admin/maintenance');
+    // a clean second run after the faults are fixed
+    await db.query("UPDATE sms_health_state SET status = 'up', fail_streak = 0 WHERE id = 1");
+    await db.query("UPDATE phone_codes SET consumed_at = CURRENT_TIMESTAMP WHERE code_hash = 'x'");
+    await db.query("DELETE FROM ui_text_overrides WHERE text_key = 'auth.sms_otp'");
+    const second = (await api('/admin/maintenance/run', { user: boss, method: 'POST', body: {} })).data.latest;
+    const by2 = Object.fromEntries(second.checks.map(c => [c.key, c]));
+    assert.deepEqual([by2.sms_link.status, by2.otp_delivery.status, by2.otp_text.status], ['ok', 'ok', 'ok']);
+    assert.equal((await api('/admin/maintenance', { user: boss })).data.history.length, 2);
+  });
+
+
+  test('AYK-550: every endpoint the client calls exists on the server (no link to nothing)', async () => {
+    const fs = require('node:fs'); const path = require('node:path');
+    const dir = path.join(__dirname, '../../client/src');
+    const files = []; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.(jsx?|mjs)$/.test(e.name)) files.push(f); } })(dir);
+    const calls = new Map();
+    for (const file of files) {
+      const text = fs.readFileSync(file, 'utf8');
+      for (const m of text.matchAll(/\b(?:api|axios)\.(get|post|put|patch|delete)\(\s*(['"`])(\/[^'"`]*)\2/g)) {
+        // a parameter in the path is any id; a last segment that is an action name (`/${action}`) is tried with the names the page uses
+        const raw = m[3].split(/[?#]/)[0].replace(/\$\{encodeURIComponent\(([^)]*)\)\}/g, '${$1}');
+        if (/\/\$\{action\}$/.test(raw)) { for (const action of ['complete', 'cancel']) calls.set(`${m[1].toUpperCase()} ${raw.replace(/\$\{action\}$/, action).replace(/\$\{[^}]*\}/g, '1')}`, path.relative(dir, file)); continue; }
+        let route = raw.replace(/\$\{[^}]*\}/g, '1');
+        if (route.includes('${') || route.includes('`')) continue;
+        calls.set(`${m[1].toUpperCase()} ${route}`, path.relative(dir, file));
+      }
+    }
+    assert.ok(calls.size > 150, `found ${calls.size} calls`);
+    const missing = [];
+    const gone = require('../utils/i18n').translate('en', 'route_not_found');
+    for (const [call, file] of calls) {
+      const [method, route] = call.split(' ');
+      const response = await fetch(`${base}${route}`, { method, headers: { 'Accept-Language': 'en', 'Content-Type': 'application/json' }, body: method === 'GET' || method === 'DELETE' ? undefined : '{}' });
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 404 && body.message === gone) missing.push(`${call}  (${file})`);
+    }
+    assert.deepEqual(missing, [], `the client calls routes the server does not have:\n${missing.join('\n')}`);
+  });
+
 }
