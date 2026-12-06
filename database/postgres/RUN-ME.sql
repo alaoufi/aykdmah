@@ -8,7 +8,7 @@ DO $ayk_fresh$ BEGIN
   IF EXISTS (
     SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = current_schema() AND c.relkind IN ('r','p','v','m','f')
-      AND c.relname IN ('account_number_aliases','activity_logs','ad_admin_messages','ad_campaigns','ad_media','ad_placement_pricing','ad_stats_daily','admin_broadcast_recipients','admin_broadcasts','ads','api_integrations','api_usage_logs','auth_rate_limits','call_diagnostics','call_reports','calls','categories','chat_forward_receipts','cities','conversation_archives','conversation_participants','conversations','countries','device_reports','dialect_term_flags','dialect_terms','directory_contacts','dispute_access_logs','dispute_evidence','dispute_messages','dispute_status_logs','disputes','district_name_cleanup_','districts','entity_views','governorates','install_lock','ip_geo_cache','location_shares','message_files','message_hidden','message_translations','messages','native_push_tokens','notifications','offers','payments','phone_codes','provider_badges','provider_coverage_districts','provider_profiles','push_subscriptions','referral_count_rewards','referral_rewards','regions','request_files','request_translations','requests','review_reports','review_translations','review_votes','reviews','roles','saved_providers','schema_migrations','security_events','services','settings','sms_account','sms_health_state','sms_outages','subscription_plans','subscription_rules','subscriptions','support_messages','support_tickets','support_whatsapp_contacts','translation_memory','translation_usage','ui_text_overrides','uploaded_media','user_blocks','user_profiles','user_verifications','users','verification_audit','verification_otps','verification_requests','visit_days','wallet_transactions','withdrawal_requests')
+      AND c.relname IN ('account_number_aliases','activity_logs','ad_admin_messages','ad_campaigns','ad_media','ad_placement_pricing','ad_stats_daily','admin_broadcast_recipients','admin_broadcasts','ads','api_integrations','api_usage_logs','auth_rate_limits','call_diagnostics','call_reports','calls','categories','chat_forward_receipts','cities','conversation_archives','conversation_participants','conversations','countries','device_reports','dialect_term_flags','dialect_terms','directory_contacts','dispute_access_logs','dispute_evidence','dispute_messages','dispute_status_logs','disputes','district_name_cleanup_','districts','entity_views','geo_asn_flag','geo_city_sa','governorates','install_lock','ip_geo_cache','location_shares','message_files','message_hidden','message_translations','messages','native_push_tokens','notifications','offers','payments','phone_codes','profession_suggestions','provider_badges','provider_coverage_districts','provider_profiles','push_subscriptions','referral_count_rewards','referral_rewards','regions','request_files','request_translations','requests','review_reports','review_translations','review_votes','reviews','roles','saved_providers','schema_migrations','security_events','services','settings','sms_account','sms_health_state','sms_outages','subscription_plans','subscription_rules','subscriptions','support_messages','support_tickets','support_whatsapp_contacts','translation_memory','translation_usage','ui_text_overrides','uploaded_media','user_blocks','user_profiles','user_verifications','users','verification_audit','verification_otps','verification_requests','visit_days','visit_sessions','wallet_transactions','withdrawal_requests')
   ) THEN
     RAISE EXCEPTION 'AY KHIDMA bootstrap requires a fresh database schema; use journaled migrations for an existing installation';
   END IF;
@@ -6997,6 +6997,74 @@ ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS request_id INT NULL;
 ALTER TABLE reviews ADD COLUMN IF NOT EXISTS low_rating_reason TEXT NULL;
 CREATE INDEX IF NOT EXISTS idx_support_tickets_request ON support_tickets (user_id, request_id);
 INSERT INTO schema_migrations(name) VALUES ('127_admin_voice.sql');
+
+-- migrations/128_profession_suggestions.sql
+CREATE TABLE IF NOT EXISTS profession_suggestions (
+  id SERIAL PRIMARY KEY,
+  user_id INT NULL,
+  name VARCHAR(100) NOT NULL,
+  name_key VARCHAR(120) NOT NULL,
+  lang VARCHAR(8) NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'pending',
+  category_id INT NULL,
+  decided_by INT NULL,
+  decided_at TIMESTAMP NULL,
+  reject_reason VARCHAR(300) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_profession_suggestions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_profession_suggestions_status ON profession_suggestions (status, created_at);
+CREATE INDEX IF NOT EXISTS idx_profession_suggestions_user ON profession_suggestions (user_id, status);
+CREATE INDEX IF NOT EXISTS idx_profession_suggestions_key ON profession_suggestions (name_key, status);
+INSERT INTO schema_migrations(name) VALUES ('128_profession_suggestions.sql');
+
+-- migrations/129_visit_sessions.sql
+CREATE TABLE IF NOT EXISTS visit_sessions (
+  sid VARCHAR(40) PRIMARY KEY,
+  visitor_key VARCHAR(40) NOT NULL,
+  started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  last_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  source VARCHAR(60) NOT NULL DEFAULT 'direct',
+  is_paid SMALLINT NOT NULL DEFAULT 0,
+  campaign VARCHAR(80) NULL,
+  referrer_host VARCHAR(80) NULL,
+  in_app VARCHAR(20) NULL,
+  device VARCHAR(10) NOT NULL DEFAULT 'desktop',
+  os VARCHAR(12) NULL,
+  country VARCHAR(2) NULL,
+  region VARCHAR(60) NULL,
+  city VARCHAR(60) NULL,
+  network VARCHAR(12) NULL,
+  landing VARCHAR(120) NULL,
+  pages INT NOT NULL DEFAULT 1,
+  seconds INT NOT NULL DEFAULT 0,
+  taps INT NOT NULL DEFAULT 0,
+  webdriver SMALLINT NOT NULL DEFAULT 0,
+  crawler SMALLINT NOT NULL DEFAULT 0,
+  quality VARCHAR(8) NOT NULL DEFAULT 'quick',
+  signup_stage SMALLINT NOT NULL DEFAULT 0,
+  signup_error VARCHAR(160) NULL
+);
+CREATE INDEX IF NOT EXISTS idx_visit_sessions_started ON visit_sessions (started_at);
+CREATE INDEX IF NOT EXISTS idx_visit_sessions_visitor ON visit_sessions (visitor_key, started_at);
+CREATE TABLE IF NOT EXISTS geo_city_sa (
+  ip_from NUMERIC(40,0) NOT NULL,
+  ip_to NUMERIC(40,0) NOT NULL,
+  region VARCHAR(60) NULL,
+  city VARCHAR(60) NULL,
+  loaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_geo_city_sa_from ON geo_city_sa (ip_from);
+CREATE TABLE IF NOT EXISTS geo_asn_flag (
+  ip_from NUMERIC(40,0) NOT NULL,
+  ip_to NUMERIC(40,0) NOT NULL,
+  asn INT NULL,
+  org VARCHAR(100) NULL,
+  kind VARCHAR(12) NOT NULL,
+  loaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_geo_asn_flag_from ON geo_asn_flag (ip_from);
+INSERT INTO schema_migrations(name) VALUES ('129_visit_sessions.sql');
 
 -- updated_at triggers and monotonic sequence synchronization.
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$

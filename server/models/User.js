@@ -540,6 +540,9 @@ async function listPaginated({ role, search, visibility, page = 1, limit = 20 })
     else row.is_admin = 0;
     delete row.permissions; delete row.is_super_admin;
   }
+  // AYK-549: what each provider does (the professions), and what they asked for that waits for approval.
+  const summary = await require('../services/providerProfessions').summaries(items.filter(row => row.role === 'provider' || Number(row.also_client) === 1).map(row => row.id)).catch(() => ({}));
+  for (const row of items) row.professions = summary[row.id] || (row.role === 'provider' ? { professions: [], pending: [] } : null);
   return { items, total };
 }
 

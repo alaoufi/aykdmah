@@ -18,6 +18,12 @@ export async function getDashboard() {
 }
 
 // --- Users ---
+// AYK-549: one account in full (the ⋮ «تفاصيل»).
+export async function getUserDetails(id) {
+  const { data } = await api.get(`/users/${id}/details`);
+  return data;
+}
+
 export async function listUsers(params = {}) {
   const { data } = await api.get('/users', { params });
   return data;
@@ -89,6 +95,20 @@ export async function getSettings() {
 export async function updateSettings(items) {
   const { data } = await api.put('/admin/settings', { items });
   return data.data;
+}
+
+// --- Professions suggested by members (AYK-547) ---
+export async function listProfessionSuggestions(status = 'pending') {
+  const { data } = await api.get('/categories/suggestions', { params: { status } });
+  return data;
+}
+export async function approveProfessionSuggestion(id, nameAr) {
+  const { data } = await api.post(`/categories/suggestions/${id}/approve`, { name_ar: nameAr });
+  return data;
+}
+export async function rejectProfessionSuggestion(id, reason) {
+  const { data } = await api.post(`/categories/suggestions/${id}/reject`, { reason });
+  return data;
 }
 
 // --- Categories (admin uses real backend) ---

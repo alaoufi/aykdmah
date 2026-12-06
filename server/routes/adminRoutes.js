@@ -26,6 +26,8 @@ router.param('id', (req, res, next, value) => {
 // is true). See server/config/permissions.js for the full list.
 router.get('/dashboard', requirePermission('dashboard.view'), c.dashboard);
 router.get('/marketing', requirePermission('dashboard.view'), c.marketing);
+// AYK-548: where visitors come from and where.
+router.get('/traffic', requirePermission('dashboard.view'), require('../controllers/trafficController').report);
 
 // Requests
 router.get('/requests',                 requirePermission('requests.manage'), c.listAllRequests);

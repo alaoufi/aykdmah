@@ -74,4 +74,13 @@ async function countries(ips) {
   return result;
 }
 
-module.exports = { countries };
+// AYK-548: for a request a visitor is waiting on. Never waits for the database to download: when it is not in memory yet it is
+// started in the background and this answers nothing for now (the place of the visit is then told by its own tables).
+function peek(ips) {
+  if (process.env.GEOIP_DISABLE === '1') return Promise.resolve({});
+  if (!reader || loadedMonth !== month()) { load().catch(() => {}); return Promise.resolve({}); }
+  return countries(ips);
+}
+const warm = () => { if (process.env.NODE_ENV !== 'test') load().catch(() => {}); };
+
+module.exports = { countries, peek, warm };

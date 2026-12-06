@@ -3214,5 +3214,13 @@
     "visitor": "Kumusta, nakita ko ang iyong pahina sa Ay Khidma at nais kitang makausap.",
     "support": "Kumusta, ako si {{name}} ({{who}}), kinokontak ang technical support ng Ay Khidma.",
     "support_visitor": "Kumusta, kinokontak ko ang technical support ng Ay Khidma."
+  },
+  "profession_suggest": {
+    "not_found": "Hindi ko makita ang trabaho ko",
+    "title": "Magmungkahi ng bagong trabaho",
+    "placeholder": "Isulat ang trabaho mo",
+    "send": "Ipadala para sa pag-apruba",
+    "hint": "Lalabas ang trabaho sa listahan kapag naaprubahan, at aabisuhan ka namin sa resulta.",
+    "cancel": "Kanselahin"
   }
 }

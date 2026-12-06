@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { listCategories, listServices } from '../../services/serviceService';
 import { localizedName } from '../../utils/localize';
+import SuggestProfession from './SuggestProfession';
 
 // Several professions (a plumber who is also an electrician). Choosing a
 // profession selects all of its services; "Services" lets the provider untick
@@ -91,6 +92,7 @@ export default function ProfessionsPicker({ serviceIds = [], onChange, disabled 
               </span>
             );
           })}
+          <SuggestProfession disabled={disabled} />
         </div>}
       {open && <div className="mt-2 rounded-card border border-border p-2 grid grid-cols-2 gap-1.5">
         {(servicesByCategory[open] || []).map(service => (

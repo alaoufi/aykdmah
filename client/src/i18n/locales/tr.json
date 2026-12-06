@@ -3214,5 +3214,13 @@
     "visitor": "Merhaba, sayfanızı Ay Khidma'da buldum ve sizinle iletişime geçmek istiyorum.",
     "support": "Merhaba, ben {{name}} ({{who}}), Ay Khidma teknik desteğine ulaşıyorum.",
     "support_visitor": "Merhaba, Ay Khidma teknik desteğine ulaşıyorum."
+  },
+  "profession_suggest": {
+    "not_found": "Mesleğimi bulamadım",
+    "title": "Yeni meslek öner",
+    "placeholder": "Mesleğinizin adını yazın",
+    "send": "Onay için gönder",
+    "hint": "Meslek onaylandıktan sonra listede görünür, sonucu size bildiririz.",
+    "cancel": "İptal"
   }
 }

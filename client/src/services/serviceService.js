@@ -15,6 +15,13 @@ export function listCategories() {
   return promise;
 }
 
+// AYK-547: «لم أجد المهنة المناسبة لي»: the profession waits for the administration. A 409 means it is already in the list
+// (the error carries the profession to choose).
+export async function suggestProfession(name) {
+  const { data } = await api.post('/categories/suggestions', { name });
+  return data;
+}
+
 export async function listServices(categoryId) {
   const params = {};
   if (categoryId) params.category_id = categoryId;

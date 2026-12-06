@@ -19,7 +19,7 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     PAYMENT_PROVIDER: '', PAYMENT_SECRET_KEY: '', PAYMENT_PUBLIC_KEY: '', PAYMENT_WEBHOOK_SECRET: '',
     PUSH_PUBLIC_KEY: '', PUSH_PRIVATE_KEY: '', GOOGLE_MAPS_API_KEY: '',
     JWT_SECRET: crypto.randomBytes(48).toString('hex'), JWT_EXPIRES_IN: '1h',
-    APP_URL: 'http://127.0.0.1', CLIENT_URL: 'http://127.0.0.1',
+    APP_URL: 'http://127.0.0.1', CLIENT_URL: 'http://127.0.0.1', TRUST_PROXY: '1', GEOIP_DISABLE: '1',
   });
   const { Client } = require('pg');
   const db = require('../config/database');
@@ -555,6 +555,190 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     const page = await api('/notifications/admin-inbox?limit=1&page=2', { user: admin });
     assert.equal(page.data.length, 1);
     assert.equal(page.meta.pagination.page, 2);
+  });
+
+
+  test('AYK-547: «لم أجد المهنة المناسبة لي»: a profession is suggested, waits for the administration, and is approved or refused with the person told in their language', async () => {
+    const boss = await account('admin'); const writer = await account('provider'); const second = await account('client');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [boss.id]);
+    await db.query("UPDATE users SET full_name = 'صاحب الاقتراح', ui_lang = 'en' WHERE id = ?", [writer.id]);
+    await db.query('DELETE FROM notifications WHERE user_id IN (?, ?, ?)', [boss.id, writer.id, second.id]);
+    await db.query("DELETE FROM profession_suggestions");
+    // too short / too long / markup is cleaned
+    await api('/categories/suggestions', { method: 'POST', body: { name: 'x' }, expected: 400 });
+    await api('/categories/suggestions', { method: 'POST', body: { name: 'y'.repeat(61) }, expected: 400 });
+    // already in the list: told so, with the profession to choose
+    const known = await db.queryOne('SELECT id, name_ar FROM categories WHERE deleted_at IS NULL AND is_active = 1 ORDER BY id LIMIT 1');
+    const exists = await fetch(`${base}/categories/suggestions`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${writer.token}`, 'Accept-Language': 'en' }, body: JSON.stringify({ name: `  ${known.name_ar}  ` }) });
+    assert.equal(exists.status, 409);
+    assert.equal((await exists.json()).data.category_id, known.id);
+    // a signed-in provider suggests; the administration is told
+    const sent = await api('/categories/suggestions', { user: writer, method: 'POST', body: { name: '  مُصلّح   ساعات <b>قديمة</b> ' }, expected: 201 });
+    assert.match(sent.message, /suggestion reached us/);
+    const row = await db.queryOne("SELECT * FROM profession_suggestions WHERE status = 'pending'");
+    assert.equal(row.name, 'مُصلّح ساعات قديمة'); // markup removed, spaces collapsed
+    assert.ok(!/[<>]/.test(row.name));
+    assert.equal(Number(row.user_id), writer.id);
+    const told = await api('/notifications/admin-inbox', { user: boss });
+    const notice = told.data.find(n => n.type === 'category_suggestion');
+    assert.equal(notice.title, 'إضافة مهنة تنتظر الموافقة');
+    assert.equal(notice.source, 'المهن المقترحة');
+    assert.match(notice.body, /صاحب الاقتراح/);
+    assert.equal(Number(notice.needs_attention), 1);
+    // the same name again (from someone else): thanked, but the administration is not told twice
+    await api('/categories/suggestions', { user: second, method: 'POST', body: { name: row.name }, expected: 201 });
+    assert.equal(Number((await db.queryOne("SELECT COUNT(*) AS n FROM profession_suggestions WHERE status = 'pending'")).n), 2, 'both people are kept, to be told the result');
+    assert.equal((await api('/notifications/admin-inbox', { user: boss })).data.filter(n => n.type === 'category_suggestion').length, 1);
+    // a visitor may suggest too (registering as a provider)
+    await api('/categories/suggestions', { method: 'POST', body: { name: 'مدرب سباحة للأطفال' }, expected: 201 });
+    // a person has at most five waiting
+    for (let i = 0; i < 4; i += 1) await api('/categories/suggestions', { user: writer, method: 'POST', body: { name: `مهنة اختبار ${i}` }, expected: 201 });
+    await api('/categories/suggestions', { user: writer, method: 'POST', body: { name: 'مهنة اختبار زائدة' }, expected: 429 });
+    // only the administration reads and decides
+    await api('/categories/suggestions', { user: writer, expected: 403 });
+    await api(`/categories/suggestions/${row.id}/approve`, { user: writer, method: 'POST', body: {}, expected: 403 });
+    const list = await api('/categories/suggestions', { user: boss });
+    assert.equal(list.meta.pending, 6);
+    assert.ok(list.data.some(s => s.name === row.name && Number(s.people) === 2), 'one line for the name, with how many wrote it');
+    assert.equal(list.data.filter(s => s.name === row.name).length, 1);
+    // approve with the Arabic name the administration writes: the profession exists with its translations, the people are told in their language
+    const before = Number((await db.queryOne('SELECT COUNT(*) AS n FROM categories')).n);
+    const approved = await api(`/categories/suggestions/${row.id}/approve`, { user: boss, method: 'POST', body: { name_ar: 'إصلاح الساعات' } });
+    const category = approved.data.category;
+    assert.equal(category.name_ar, 'إصلاح الساعات');
+    assert.equal(Number((await db.queryOne('SELECT COUNT(*) AS n FROM categories')).n), before + 1);
+    assert.ok((await api('/categories')).data.some(c => c.id === category.id), 'it shows in the public list');
+    const mine = await api('/notifications', { user: writer });
+    const answer = mine.data.find(n => n.type === 'profession_approved');
+    assert.equal(answer.title, 'Your profession was added', 'in the language of the person (English)');
+    assert.equal(answer.body, '“مُصلّح ساعات قديمة” was added to the professions list');
+    assert.ok((await api('/notifications', { user: second })).data.some(n => n.type === 'profession_approved'), 'the other person who wrote the same name is told too');
+    assert.equal((await db.queryOne("SELECT status FROM profession_suggestions WHERE id = ?", [row.id])).status, 'approved');
+    // approving again / a profession that now exists
+    await api(`/categories/suggestions/${row.id}/approve`, { user: boss, method: 'POST', body: {}, expected: 404 });
+    const other = await db.queryOne("SELECT id FROM profession_suggestions WHERE status = 'pending' ORDER BY id LIMIT 1");
+    await api(`/categories/suggestions/${other.id}/approve`, { user: boss, method: 'POST', body: { name_ar: 'إصلاح الساعات' }, expected: 409 });
+    // refuse: the reason stays with the administration, the person is told
+    await api(`/categories/suggestions/${other.id}/reject`, { user: boss, method: 'POST', body: { reason: 'مهنة غير مناسبة' } });
+    const refused = await db.queryOne('SELECT status, reject_reason FROM profession_suggestions WHERE id = ?', [other.id]);
+    assert.equal(refused.status, 'rejected');
+    assert.equal(refused.reject_reason, 'مهنة غير مناسبة');
+    assert.equal((await api('/categories/suggestions?status=rejected', { user: boss })).data.length, 1);
+  });
+
+
+  test('AYK-548: visitor sources: a visit is recorded with its source, place, network and behaviour, never the address; the report ranks them; administrators are not counted', async () => {
+    const boss = await account('admin'); const plain = await account('client');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [boss.id]);
+    await db.query('DELETE FROM visit_sessions'); await db.query('DELETE FROM geo_city_sa'); await db.query('DELETE FROM geo_asn_flag');
+    require('../services/geoRanges').forget();
+    const number = ip => require('../services/geoRanges').ipToNumber(ip).toString();
+    await db.query('INSERT INTO geo_city_sa (ip_from, ip_to, region, city) VALUES (?, ?, ?, ?)', [number('5.1.2.0'), number('5.1.2.255'), 'منطقة الرياض', 'الرياض']);
+    await db.query('INSERT INTO geo_city_sa (ip_from, ip_to, region, city) VALUES (?, ?, ?, ?)', [number('5.1.3.0'), number('5.1.3.255'), 'منطقة مكة المكرمة', 'جدة']);
+    await db.query("INSERT INTO geo_asn_flag (ip_from, ip_to, asn, org, kind) VALUES (?, ?, 39386, 'Saudi Telecom Company JSC', 'operator'), (?, ?, 16509, 'Amazon.com, Inc.', 'datacenter')",
+      [number('5.1.2.0'), number('5.1.2.255'), number('9.9.9.0'), number('9.9.9.255')]);
+    const ANDROID = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 musical_ly_2023 BytedanceWebview/d8a';
+    const track = async (body, { ip, ua = ANDROID, user } = {}) => (await fetch(`${base}/visits/track`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': ua, 'X-Forwarded-For': ip, ...(user ? { Authorization: `Bearer ${user.token}` } : {}) }, body: JSON.stringify(body) })).status;
+    const sid = tag => `sid_${tag}_${'x'.repeat(14)}`;
+    // a real visitor from Riyadh on an operator network, from a paid TikTok ad
+    assert.equal(await track({ type: 'start', sid: sid('a'), utm_source: 'tiktok', utm_medium: 'cpc', utm_campaign: 'launch', landing: '/' }, { ip: '5.1.2.7' }), 200);
+    assert.equal(await track({ type: 'beat', sid: sid('a'), seconds: 25, taps: 4, pages: 2 }, { ip: '5.1.2.7' }), 200);
+    assert.equal(await track({ type: 'funnel', sid: sid('a'), stage: 'opened' }, { ip: '5.1.2.7' }), 200);
+    assert.equal(await track({ type: 'funnel', sid: sid('a'), stage: 'requested' }, { ip: '5.1.2.7' }), 200);
+    assert.equal(await track({ type: 'funnel', sid: sid('a'), stage: 'failed', message: 'تعذر إرسال الرمز إلى 0551234567' }, { ip: '5.1.2.7' }), 200);
+    // a quick exit from Jeddah, with no source (opened inside the TikTok browser)
+    await track({ type: 'start', sid: sid('b') }, { ip: '5.1.3.9' });
+    // a data-centre network: suspicious whatever it does
+    await track({ type: 'start', sid: sid('c'), landing: '/' }, { ip: '9.9.9.9', ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/120' });
+    await track({ type: 'beat', sid: sid('c'), seconds: 60, taps: 9, pages: 3 }, { ip: '9.9.9.9', ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/120' });
+    // someone else cannot move another visit's numbers
+    await track({ type: 'beat', sid: sid('b'), seconds: 500, taps: 50, pages: 9 }, { ip: '5.1.9.9' });
+    // an administrator is never counted; a bad id is ignored
+    await track({ type: 'start', sid: sid('d') }, { ip: '5.1.2.50', user: boss });
+    assert.equal(await track({ type: 'start', sid: 'short' }, { ip: '5.1.2.51' }), 200);
+    assert.equal(await track({ type: 'unknown', sid: sid('e') }, { ip: '5.1.2.52' }), 200);
+    const rows = await db.query('SELECT * FROM visit_sessions ORDER BY started_at');
+    assert.equal(rows.length, 3, 'a, b, c only');
+    const a = rows.find(r => r.sid === sid('a')); const b = rows.find(r => r.sid === sid('b')); const c = rows.find(r => r.sid === sid('c'));
+    assert.deepEqual([a.source, Number(a.is_paid), a.campaign, a.device, a.os, a.region, a.city, a.network, a.quality], ['tiktok', 1, 'launch', 'mobile', 'Android', 'منطقة الرياض', 'الرياض', 'operator', 'real']);
+    assert.equal(Number(a.signup_stage), 2);
+    assert.equal(a.signup_error, 'تعذر إرسال الرمز إلى #', 'the number is never kept');
+    assert.deepEqual([b.source, b.in_app, b.city, b.quality, Number(b.seconds)], ['tiktok', 'tiktok', 'جدة', 'quick', 0]);
+    assert.deepEqual([c.network, c.quality, c.device], ['datacenter', 'suspect', 'desktop']);
+    assert.ok(!JSON.stringify(rows).includes('5.1.2.7') && !JSON.stringify(rows).includes('9.9.9.9'), 'no address anywhere in the rows');
+    // the report
+    await api('/admin/traffic', { user: plain, expected: 403 });
+    const report = (await api('/admin/traffic?days=7', { user: boss })).data;
+    assert.deepEqual([report.totals.sessions, report.totals.real, report.totals.quick, report.totals.suspect], [3, 1, 1, 1]);
+    assert.deepEqual([report.funnel.opened, report.funnel.requested, report.funnel.completed, report.funnel.failed], [1, 1, 0, 1]);
+    assert.equal(report.funnel.errors[0].message, 'تعذر إرسال الرمز إلى #');
+    assert.equal(report.groups.source[0].key, 'tiktok', 'the source with the most real visitors first');
+    assert.deepEqual(report.groups.source[0], { key: 'tiktok', total: 2, real: 1, quick: 1, suspect: 0, signups: 0 });
+    assert.equal(report.groups.region[0].key, 'منطقة الرياض');
+    assert.ok(report.groups.region.some(r => r.key === 'غير معروف' && r.suspect === 1));
+    assert.ok(report.groups.network.some(r => r.key === 'datacenter' && r.suspect === 1));
+    assert.ok(report.groups.hour.length >= 1 && report.groups.day.length === 1);
+    assert.deepEqual(report.sources.sort(), ['direct', 'tiktok']);
+    // the time and the date: every day of the period (the quiet ones as zeros), and the latest visits line by line
+    assert.equal(report.timeline.length, 7);
+    assert.deepEqual(report.timeline.map(d => d.total).slice(0, 6), [0, 0, 0, 0, 0, 0]);
+    assert.deepEqual(report.timeline[6], { key: report.timeline[6].key, total: 3, real: 1, quick: 1, suspect: 1, signups: 0 });
+    assert.equal((await api('/admin/traffic?days=30', { user: boss })).data.timeline.length, 30);
+    assert.equal((await api('/admin/traffic?days=1', { user: boss })).data.timeline.length, 1);
+    assert.equal(report.daily_counter.length, 7);
+    assert.equal(report.problems.count, 0, 'nothing failed while recording');
+    assert.equal(report.recent.length, 3);
+    assert.ok(report.recent.every(r => r.started_at && r.source && r.quality && !('sid' in r) && !('visitor_key' in r)), 'with its time, and nothing that identifies the visitor');
+    assert.deepEqual(report.recent.map(r => r.started_at).slice().sort().reverse(), report.recent.map(r => r.started_at), 'newest first');
+    const only = (await api('/admin/traffic?days=7&source=direct', { user: boss })).data;
+    assert.equal(only.totals.sessions, 1);
+    assert.equal((await api('/admin/traffic?days=5', { user: boss })).data.days, 7, 'an unknown period is a week');
+  });
+
+
+  test('AYK-549: the administration sees what a provider does: professions in the list and the details; a provider with none shows what they wrote', async () => {
+    const boss = await account('admin'); const withJob = await account('provider'); const writer = await account('client'); const plain = await account('client');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [boss.id]);
+    await db.query("UPDATE users SET full_name = 'مقدم بمهنة' WHERE id = ?", [withJob.id]);
+    await db.query("UPDATE users SET full_name = 'يكتب مهنته' WHERE id = ?", [writer.id]);
+    await db.query('DELETE FROM profession_suggestions');
+    const category = await db.queryOne('SELECT id, name_ar FROM categories WHERE deleted_at IS NULL AND is_active = 1 ORDER BY id LIMIT 1');
+    const services = await db.query('SELECT id, name_ar FROM services WHERE category_id = ? AND deleted_at IS NULL ORDER BY id LIMIT 2', [category.id]);
+    const ids = services.map(s => Number(s.id));
+    await db.query('DELETE FROM provider_profiles WHERE user_id IN (?, ?)', [withJob.id, writer.id]);
+    await db.query('INSERT INTO provider_profiles (user_id, category_id, service_ids, business_name, experience_years) VALUES (?, ?, ?, ?, 7)', [withJob.id, category.id, JSON.stringify(ids), 'نشاط الاختبار']);
+    // a client turns into a provider at sign-up writing their own profession: no service chosen, what they wrote is kept as their request
+    const area = await db.queryOne('SELECT c.id AS city_id, d.id AS district_id FROM cities c JOIN districts d ON d.city_id = c.id ORDER BY c.id LIMIT 1');
+    await db.query('UPDATE users SET city_id = ?, district_id = ? WHERE id = ?', [area.city_id, area.district_id, writer.id]);
+    await api('/users/me/role', { user: writer, method: 'PUT', body: { role: 'provider', quick: true, service_ids: [], suggested_profession: 'مصلح ساعات' } });
+    const kept = await db.queryOne("SELECT name, status FROM profession_suggestions WHERE user_id = ?", [writer.id]);
+    assert.deepEqual([kept.name, kept.status], ['مصلح ساعات', 'pending'], 'what the provider wrote is kept for the administration');
+
+    // the list says what each provider does, or that they have none and what they wrote
+    const list = (await api('/users?role=provider&limit=100', { user: boss })).data;
+    const a = list.find(u => u.id === withJob.id); const b = list.find(u => u.id === writer.id);
+    assert.deepEqual(a.professions.professions.map(p => p.name), [category.name_ar]);
+    assert.deepEqual(b.professions, { professions: [], pending: ['مصلح ساعات'] });
+    const clientRow = (await api('/users?role=client&limit=100', { user: boss })).data.find(u => u.id === plain.id);
+    assert.equal(clientRow.professions, null, 'a plain requester has no professions line');
+
+    // the details: the account, each profession with the services under it, the profile, the activity, what they asked for
+    await api(`/users/${withJob.id}/details`, { user: plain, expected: 403 });
+    await api('/users/99999999/details', { user: boss, expected: 404 });
+    const one = (await api(`/users/${withJob.id}/details`, { user: boss })).data;
+    assert.equal(one.user.full_name, 'مقدم بمهنة');
+    assert.equal(one.provider.professions.length, 1);
+    assert.equal(one.provider.professions[0].name, category.name_ar);
+    assert.deepEqual(one.provider.professions[0].services.map(s => Number(s.id)).sort((x, y) => x - y), ids);
+    assert.equal(one.provider.profile.business_name, 'نشاط الاختبار');
+    assert.equal(Number(one.provider.profile.experience_years), 7);
+    assert.equal(typeof one.activity.requests, 'number');
+    assert.ok(!JSON.stringify(one).includes('password'), 'never a password or its hash');
+    const none = (await api(`/users/${writer.id}/details`, { user: boss })).data;
+    assert.deepEqual(none.provider.professions, []);
+    assert.deepEqual(none.provider.suggestions.map(s => [s.name, s.status]), [['مصلح ساعات', 'pending']]);
+    // approving what they wrote does not add it to their account by itself: the list still tells the truth
+    assert.equal((await api(`/users/${plain.id}/details`, { user: boss })).data.provider.professions.length, 0);
   });
 
 }
