@@ -695,4 +695,50 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     assert.equal((await api('/admin/traffic?days=5', { user: boss })).data.days, 7, 'an unknown period is a week');
   });
 
+
+  test('AYK-549: the administration sees what a provider does: professions in the list and the details; a provider with none shows what they wrote', async () => {
+    const boss = await account('admin'); const withJob = await account('provider'); const writer = await account('client'); const plain = await account('client');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [boss.id]);
+    await db.query("UPDATE users SET full_name = 'مقدم بمهنة' WHERE id = ?", [withJob.id]);
+    await db.query("UPDATE users SET full_name = 'يكتب مهنته' WHERE id = ?", [writer.id]);
+    await db.query('DELETE FROM profession_suggestions');
+    const category = await db.queryOne('SELECT id, name_ar FROM categories WHERE deleted_at IS NULL AND is_active = 1 ORDER BY id LIMIT 1');
+    const services = await db.query('SELECT id, name_ar FROM services WHERE category_id = ? AND deleted_at IS NULL ORDER BY id LIMIT 2', [category.id]);
+    const ids = services.map(s => Number(s.id));
+    await db.query('DELETE FROM provider_profiles WHERE user_id IN (?, ?)', [withJob.id, writer.id]);
+    await db.query('INSERT INTO provider_profiles (user_id, category_id, service_ids, business_name, experience_years) VALUES (?, ?, ?, ?, 7)', [withJob.id, category.id, JSON.stringify(ids), 'نشاط الاختبار']);
+    // a client turns into a provider at sign-up writing their own profession: no service chosen, what they wrote is kept as their request
+    const area = await db.queryOne('SELECT c.id AS city_id, d.id AS district_id FROM cities c JOIN districts d ON d.city_id = c.id ORDER BY c.id LIMIT 1');
+    await db.query('UPDATE users SET city_id = ?, district_id = ? WHERE id = ?', [area.city_id, area.district_id, writer.id]);
+    await api('/users/me/role', { user: writer, method: 'PUT', body: { role: 'provider', quick: true, service_ids: [], suggested_profession: 'مصلح ساعات' } });
+    const kept = await db.queryOne("SELECT name, status FROM profession_suggestions WHERE user_id = ?", [writer.id]);
+    assert.deepEqual([kept.name, kept.status], ['مصلح ساعات', 'pending'], 'what the provider wrote is kept for the administration');
+
+    // the list says what each provider does, or that they have none and what they wrote
+    const list = (await api('/users?role=provider&limit=100', { user: boss })).data;
+    const a = list.find(u => u.id === withJob.id); const b = list.find(u => u.id === writer.id);
+    assert.deepEqual(a.professions.professions.map(p => p.name), [category.name_ar]);
+    assert.deepEqual(b.professions, { professions: [], pending: ['مصلح ساعات'] });
+    const clientRow = (await api('/users?role=client&limit=100', { user: boss })).data.find(u => u.id === plain.id);
+    assert.equal(clientRow.professions, null, 'a plain requester has no professions line');
+
+    // the details: the account, each profession with the services under it, the profile, the activity, what they asked for
+    await api(`/users/${withJob.id}/details`, { user: plain, expected: 403 });
+    await api('/users/99999999/details', { user: boss, expected: 404 });
+    const one = (await api(`/users/${withJob.id}/details`, { user: boss })).data;
+    assert.equal(one.user.full_name, 'مقدم بمهنة');
+    assert.equal(one.provider.professions.length, 1);
+    assert.equal(one.provider.professions[0].name, category.name_ar);
+    assert.deepEqual(one.provider.professions[0].services.map(s => Number(s.id)).sort((x, y) => x - y), ids);
+    assert.equal(one.provider.profile.business_name, 'نشاط الاختبار');
+    assert.equal(Number(one.provider.profile.experience_years), 7);
+    assert.equal(typeof one.activity.requests, 'number');
+    assert.ok(!JSON.stringify(one).includes('password'), 'never a password or its hash');
+    const none = (await api(`/users/${writer.id}/details`, { user: boss })).data;
+    assert.deepEqual(none.provider.professions, []);
+    assert.deepEqual(none.provider.suggestions.map(s => [s.name, s.status]), [['مصلح ساعات', 'pending']]);
+    // approving what they wrote does not add it to their account by itself: the list still tells the truth
+    assert.equal((await api(`/users/${plain.id}/details`, { user: boss })).data.provider.professions.length, 0);
+  });
+
 }

@@ -18,6 +18,12 @@ export async function getDashboard() {
 }
 
 // --- Users ---
+// AYK-549: one account in full (the ⋮ «تفاصيل»).
+export async function getUserDetails(id) {
+  const { data } = await api.get(`/users/${id}/details`);
+  return data;
+}
+
 export async function listUsers(params = {}) {
   const { data } = await api.get('/users', { params });
   return data;

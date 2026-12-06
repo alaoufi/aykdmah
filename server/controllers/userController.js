@@ -3,6 +3,7 @@ const { requiredFields } = require('../utils/formFields');
 const { reviewsForViewer, hideRequesterNames } = require('../utils/requesterPrivacy');
 const Review = require('../models/Review');
 const { success, created, error, notFound, paginate, forbidden } = require('../utils/apiResponse');
+const providerProfessions = require('../services/providerProfessions');
 const asyncHandler = require('../utils/asyncHandler');
 const { hashPassword } = require('../utils/hash');
 const { validateUserLocation, booleanIntent, locationChanged, isCompleteAccountProfile, requireCompleteAccountProfile } = require('../utils/userLocation');
@@ -31,6 +32,23 @@ const list = asyncHandler(async (req, res) => {
   const visibility = ['hidden', 'shown'].includes(req.query.visibility) ? req.query.visibility : undefined;
   const { items, total } = await User.listPaginated({ role, search, visibility, page, limit });
   return paginate(res, items, total, page, limit);
+});
+
+// AYK-549: one account in full for the administration (the ⋮ «تفاصيل»): who, where, what a provider offers, what they asked for, and their activity.
+const adminDetails = asyncHandler(async (req, res) => {
+  const user = await queryOne(`SELECT u.id, u.full_name, u.username, u.email, u.phone, u.facebook_id, u.role, u.is_admin, u.is_active, u.is_blocked, u.is_verified,
+      u.hidden_at, u.referral_code, u.created_at, u.last_seen_at, u.ui_lang, u.also_client, c.name_ar AS city_name, d.name_ar AS district_name
+    FROM users u LEFT JOIN cities c ON c.id = u.city_id LEFT JOIN districts d ON d.id = u.district_id WHERE u.id = ? AND u.deleted_at IS NULL`, [req.params.id]);
+  if (!user) return notFound(res);
+  const count = async (sql, params) => { try { return Number((await queryOne(sql, params))?.n) || 0; } catch (_) { return null; } };
+  const isProvider = user.role === 'provider';
+  const provider = isProvider || Number(user.also_client) === 1 ? await providerProfessions.details(user.id) : { profile: null, professions: [], suggestions: [] };
+  const activity = {
+    requests: await count('SELECT COUNT(*) AS n FROM requests WHERE client_id = ? AND deleted_at IS NULL', [user.id]),
+    offers: isProvider ? await count('SELECT COUNT(*) AS n FROM offers WHERE provider_id = ?', [user.id]) : null,
+  };
+  const profile = provider.profile ? pick(provider.profile, ['business_name', 'bio', 'experience_years', 'service_radius_km', 'verification_status', 'rating_avg', 'rating_count', 'completed_orders', 'hourly_rate']) : null;
+  return success(res, { user, provider: { profile, professions: provider.professions, suggestions: provider.suggestions }, activity });
 });
 
 const getOne = asyncHandler(async (req, res) => {
@@ -396,6 +414,10 @@ const changeRole = asyncHandler(async (req, res) => {
   });
   // AYK-412: an invited account counts for whoever invited it once it is a provider with professions.
   if (target !== 'client') require('../services/walletService').settleCountRewardsForInvited(user.id).catch(() => {});
+  // AYK-549: a provider who wrote their own profession at sign-up has none in the list yet; what they wrote is kept as their request
+  // for the administration (shown on the account, and in «مهن تنتظر الموافقة»), not only as a message.
+  const written = req.body.quick === true && typeof req.body.suggested_profession === 'string' ? req.body.suggested_profession.trim() : '';
+  if (target !== 'client' && written.length >= 2 && written.length <= 80) await require('./professionSuggestionController').record({ userId: user.id, name: written, lang: req.lang }).catch(() => {});
   return success(res, await User.findById(user.id), req.t('account_type_changed'));
 });
 
@@ -410,6 +432,7 @@ const uploadAvatar = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  adminDetails,
   uploadAvatar,
   changeRole,
   list, getOne, updateMe, setLanguage, updateProvider, getProviderReviews,

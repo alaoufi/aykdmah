@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import usePublicSettings from '../hooks/usePublicSettings';
 import { sendPhoneCode, checkPhone, changeAccountType } from '../services/authService';
-import { createSupport } from '../services/supportService';
 import { applyCoupon, walletError } from '../services/walletService';
 import { cleanPhone, cleanTyped, isSaudiMobile } from '../utils/saudiPhone';
 import Input from '../components/common/Input';
@@ -183,7 +182,7 @@ export default function RegisterPage() {
       }
       try {
         await changeAccountType({ role: 'provider', quick: true, service_ids: serviceIds, ...(own.length >= 2 ? { suggested_profession: own } : {}) });
-        if (own.length >= 2) await createSupport('suggestion', t('auth.own_profession_message', { name: own })).catch(() => {});
+        // (the server keeps what was written as the account's request for a new profession, AYK-549)
         await refresh();
         navigate(authReturnTarget('provider', from), { replace: true });
       } catch (err) {

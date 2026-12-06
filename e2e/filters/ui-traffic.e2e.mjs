@@ -12,6 +12,7 @@ const UA = {
 const WANT = { mobile: 'mobile', tablet: 'tablet', desktop: 'desktop' };
 // before any visit: the page says so, and what to do (the administration's own visits are not counted)
 {
+  await sql('DELETE FROM visit_sessions'); // the earlier test files visited the site too: this one starts with none (the disposable test database)
   const first = wanted[0]; const lonely = await openAs({ adminToken: fixtures.adminToken, viewport: first });
   await goto(lonely, '/admin/traffic'); await settle(lonely, 2000);
   check(`UI traffic ${first}: with no visits yet the page explains it`, await lonely.getByTestId('traffic-empty').isVisible().catch(() => false), '');

@@ -27,24 +27,25 @@ async function readers() {
 }
 
 // ---- The writer (a signed-in person or a visitor) ---------------------------
-const suggest = asyncHandler(async (req, res) => {
-  const name = clean(req.body?.name);
-  if (name.length < 2 || name.length > 60) return error(res, req.t('profession_invalid'), 400);
+// One place that keeps a suggestion and tells the administration: used by the form of «لم أجد المهنة المناسبة لي» and by a provider who
+// wrote their own profession while signing up (AYK-549). Returns { status: 'invalid' | 'exists' | 'too_many' | 'sent', ... }.
+async function record({ userId = null, name, lang = null }) {
+  name = clean(name);
+  if (name.length < 2 || name.length > 60) return { status: 'invalid' };
   const nameKey = key(name);
   // already in the list (any name the list shows): the person is sent there instead of making a copy
   const known = await queryOne(`SELECT id FROM categories WHERE deleted_at IS NULL AND is_active = 1
     AND (LOWER(TRIM(name_ar)) = ? OR LOWER(TRIM(COALESCE(name_en, ''))) = ?) LIMIT 1`, [nameKey, nameKey]);
-  if (known) return res.status(409).json({ success: false, message: req.t('profession_exists'), data: { category_id: known.id } });
-  const userId = req.user?.id || null;
+  if (known) return { status: 'exists', category_id: known.id };
   if (userId) {
     const mine = await queryOne("SELECT COUNT(*) AS n FROM profession_suggestions WHERE user_id = ? AND status = 'pending'", [userId]);
-    if (Number(mine?.n) >= MAX_PENDING_PER_PERSON) return error(res, req.t('profession_too_many'), 429);
+    if (Number(mine?.n) >= MAX_PENDING_PER_PERSON) return { status: 'too_many' };
+    // the same person writing the same name again: kept once
+    if (await queryOne("SELECT id FROM profession_suggestions WHERE user_id = ? AND name_key = ? AND status = 'pending'", [userId, nameKey])) return { status: 'sent', name };
   }
-  // The same name already waiting (from someone else): this person is still kept, to be told the result, but the
-  // administration is not told twice.
+  // The same name already waiting (from someone else): this person is still kept, to be told the result, but the administration is not told twice.
   const waiting = await queryOne("SELECT id FROM profession_suggestions WHERE name_key = ? AND status = 'pending' LIMIT 1", [nameKey]);
-  const lang = (req.lang || '').slice(0, 8) || null;
-  const rows = await query('INSERT INTO profession_suggestions (user_id, name, name_key, lang) VALUES (?, ?, ?, ?)', [userId, name, nameKey, lang]);
+  const rows = await query('INSERT INTO profession_suggestions (user_id, name, name_key, lang) VALUES (?, ?, ?, ?)', [userId, name, nameKey, (lang || '').slice(0, 8) || null]);
   if (!waiting) {
     const who = userId ? (await queryOne('SELECT full_name FROM users WHERE id = ?', [userId]))?.full_name || 'عضو' : 'زائر';
     await notificationService.broadcast((await readers()).map(row => row.id), {
@@ -52,7 +53,15 @@ const suggest = asyncHandler(async (req, res) => {
       link: '/admin/categories?suggestions=1', data: { suggestion_id: rows.insertId || rows[0]?.id },
     });
   }
-  return created(res, { name }, req.t('profession_sent'));
+  return { status: 'sent', name };
+}
+
+const suggest = asyncHandler(async (req, res) => {
+  const result = await record({ userId: req.user?.id || null, name: req.body?.name, lang: req.lang });
+  if (result.status === 'invalid') return error(res, req.t('profession_invalid'), 400);
+  if (result.status === 'exists') return res.status(409).json({ success: false, message: req.t('profession_exists'), data: { category_id: result.category_id } });
+  if (result.status === 'too_many') return error(res, req.t('profession_too_many'), 429);
+  return created(res, { name: result.name }, req.t('profession_sent'));
 });
 
 // ---- The administration -----------------------------------------------------
@@ -111,4 +120,4 @@ const reject = asyncHandler(async (req, res) => {
   return success(res, null, 'تم الرفض');
 });
 
-module.exports = { suggest, adminList, approve, reject };
+module.exports = { suggest, record, adminList, approve, reject };

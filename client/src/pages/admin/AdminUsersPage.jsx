@@ -13,6 +13,8 @@ import ConfirmDialog from '../../components/admin/AdminConfirmDialog';
 import AdminPageHeader from '../../components/admin/AdminPageHeader';
 import AdminButton from '../../components/admin/AdminButton';
 import RowMenu from '../../components/admin/RowMenu';
+import UserDetailsModal, { ProvidersProfessions } from '../../components/admin/UserDetailsModal';
+import { getUserDetails } from '../../services/adminService';
 import EmptyState from '../../components/admin/EmptyState';
 import AdminFab from '../../components/admin/AdminFab';
 import AdminPermissionsEditor from '../../components/admin/AdminPermissionsEditor';
@@ -87,6 +89,8 @@ export default function AdminUsersPage() {
   const [page, setPage] = useState(1);
 
   const [editOpen, setEditOpen] = useState(false);
+  const [detailsId, setDetailsId] = useState(null); // AYK-549: the ⋮ «تفاصيل»
+  const [editDetails, setEditDetails] = useState(null);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -137,6 +141,15 @@ export default function AdminUsersPage() {
     setFormError('');
     setEditOpen(true);
   };
+
+  // AYK-549: the professions of the account being edited.
+  useEffect(() => {
+    setEditDetails(null);
+    if (!editOpen || !editing?.id || (editing.role !== 'provider' && !editing.professions)) return undefined;
+    let alive = true;
+    getUserDetails(editing.id).then(res => { if (alive) setEditDetails(res.data || res); }).catch(() => {});
+    return () => { alive = false; };
+  }, [editOpen, editing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openEdit = (u) => {
     if (u.is_admin && !canEditPerms) { setError(t('errors.forbidden')); return; }
@@ -258,6 +271,7 @@ export default function AdminUsersPage() {
   };
 
   const menuItems = (u) => [
+    { key: 'details', label: 'تفاصيل', icon: '🔎', onClick: () => setDetailsId(u.id) }, // AYK-549
     { key: 'edit', label: t('admin.edit'), icon: '✏️', onClick: () => openEdit(u) },
     { key: 'block', label: u.is_blocked ? t('admin.unblock') : t('admin.block'), icon: u.is_blocked ? '✅' : '⛔', tone: u.is_blocked ? 'success' : 'warning', onClick: () => askBlock(u) },
     { key: 'hide', label: u.hidden_at ? 'إظهار' : 'إخفاء', icon: u.hidden_at ? '👁️' : '🙈', tone: u.hidden_at ? 'success' : 'warning', onClick: () => askHide(u) },
@@ -343,6 +357,9 @@ export default function AdminUsersPage() {
                     <div className="cat-name-inner font-bold text-ink text-[14px]">{u.referral_code && <><b dir="ltr" className="inline-block font-extrabold text-[14.5px] text-fg bg-slate-100 border border-slate-300 rounded-md px-1.5 me-1.5 align-middle leading-tight">{u.referral_code}</b></>}{AUTO_NAME.test(String(u.full_name || '').trim()) ? 'بلا اسم' : u.full_name}</div>
                   </div>
                   <div className="text-[11.5px] text-slate-500 truncate" dir="auto">{[u.phone, u.email].filter(Boolean).join(' · ')}</div>
+                  {u.professions && (u.professions.professions.length > 0
+                    ? <div className="text-[11.5px] text-slate-600 truncate" data-testid="user-professions-line">🧰 {u.professions.professions.map(p => p.name).join('، ')}</div>
+                    : <div className="text-[11.5px] text-amber-700 font-semibold truncate" data-testid="user-no-profession-line">⚠️ بلا مهنة{u.professions.pending.length > 0 ? ` — كتب: ${u.professions.pending.map(n => `«${n}»`).join('، ')}` : ''}</div>)}
                   <div className="flex items-center gap-1 mt-1 flex-wrap">
                     <span className={`px-1.5 py-px rounded-pill text-[10.5px] font-bold ${ROLE_BADGE[u.role] || 'bg-slate-100 text-slate-600'}`}>{ROLE_LABEL[u.role] || u.role}</span>
                     {!!u.is_admin && <span className="px-1.5 py-px rounded-pill bg-indigo-50 text-indigo-700 text-[10.5px] font-bold" data-testid="admin-mark">🛡️ إداري</span>}
@@ -398,6 +415,9 @@ export default function AdminUsersPage() {
                         <div className="min-w-0">
                           <div className="text-[13.5px] font-bold text-ink truncate">{u.referral_code && <><b dir="ltr" className="inline-block font-extrabold text-[15px] text-fg bg-slate-100 border border-slate-300 rounded-md px-1.5 leading-6 me-2 align-middle" data-testid="user-number">{u.referral_code}</b>{'\u00a0\u00a0'}</>}<UserName u={u} /></div>
                           <div className="text-[11.5px] text-slate-500 truncate" dir="auto">{[u.phone, u.email].filter(Boolean).join(' · ')}</div>
+                          {u.professions && (u.professions.professions.length > 0
+                    ? <div className="text-[11.5px] text-slate-600 truncate" data-testid="user-professions-line">🧰 {u.professions.professions.map(p => p.name).join('، ')}</div>
+                    : <div className="text-[11.5px] text-amber-700 font-semibold truncate" data-testid="user-no-profession-line">⚠️ بلا مهنة{u.professions.pending.length > 0 ? ` — كتب: ${u.professions.pending.map(n => `«${n}»`).join('، ')}` : ''}</div>)}
                         </div>
                       </div>
                     </td>
@@ -472,6 +492,13 @@ export default function AdminUsersPage() {
         }
       >
         <form id="AdminUsersPage-form" onSubmit={onSave} className="space-y-2" autoComplete="off">
+          {/* AYK-549: what the account does (professions and services), or that it has none and what it wrote */}
+          {editing && editDetails && (editing.role === 'provider' || editing.professions) && (
+            <div className="space-y-1" data-testid="edit-user-professions">
+              <div className="text-[12px] font-bold text-slate-600">المهنة والخدمات</div>
+              <ProvidersProfessions data={editDetails} />
+            </div>
+          )}
           {/* AYK-462: the account number first, large, with the name and phone; the special number beside it. */}
           {editing && (
             <div className="rounded-card border-2 border-slate-300 bg-slate-50 p-2.5 space-y-2" data-testid="edit-user-number">
@@ -622,6 +649,7 @@ export default function AdminUsersPage() {
       />
 
       <ConfirmDialog {...confirm} onCancel={() => setConfirm({ open: false })} />
+      <UserDetailsModal userId={detailsId} onClose={() => setDetailsId(null)} />
       <AdminFab onClick={openCreate} ariaLabel={t('admin.new')} />
     </div>
   );
