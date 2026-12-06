@@ -1,0 +1,103 @@
+روابط الإعلانات — «أي خدمة»  (aykdmh.sa)
+============================================================
+
+طريقة الاستعمال: انسخ الرابط الذي يناسب منصة الإعلان وضعه في خانة «رابط الصفحة المقصودة» (Landing page / Website URL) عند إنشاء الإعلان.
+كل رابط يحمل: المنصة (utm_source) ونوع الإعلان (utm_medium) واسم الحملة (utm_campaign)، فتظهر في الإدارة ← «مصادر الزوار والمناطق» بدقة.
+
+--------------------------------------------------------------
+أولًا: إعلان لطالب الخدمة  (يفتح الصفحة الرئيسية)  حملة: requesters
+--------------------------------------------------------------
+تيك توك:
+https://aykdmh.sa/?utm_source=tiktok&utm_medium=cpc&utm_campaign=requesters
+
+سناب شات:
+https://aykdmh.sa/?utm_source=snapchat&utm_medium=cpc&utm_campaign=requesters
+
+إنستغرام:
+https://aykdmh.sa/?utm_source=instagram&utm_medium=cpc&utm_campaign=requesters
+
+فيسبوك:
+https://aykdmh.sa/?utm_source=facebook&utm_medium=cpc&utm_campaign=requesters
+
+إكس (تويتر):
+https://aykdmh.sa/?utm_source=x&utm_medium=cpc&utm_campaign=requesters
+
+يوتيوب:
+https://aykdmh.sa/?utm_source=youtube&utm_medium=cpc&utm_campaign=requesters
+
+قوقل:
+https://aykdmh.sa/?utm_source=google&utm_medium=cpc&utm_campaign=requesters
+
+واتساب:
+https://aykdmh.sa/?utm_source=whatsapp&utm_medium=cpc&utm_campaign=requesters
+
+تيليجرام:
+https://aykdmh.sa/?utm_source=telegram&utm_medium=cpc&utm_campaign=requesters
+
+--------------------------------------------------------------
+ثانيًا: إعلان لمقدم الخدمة  (يفتح التسجيل كمقدم خدمة)  حملة: providers
+--------------------------------------------------------------
+تيك توك:
+https://aykdmh.sa/register?role=provider&utm_source=tiktok&utm_medium=cpc&utm_campaign=providers
+
+سناب شات:
+https://aykdmh.sa/register?role=provider&utm_source=snapchat&utm_medium=cpc&utm_campaign=providers
+
+إنستغرام:
+https://aykdmh.sa/register?role=provider&utm_source=instagram&utm_medium=cpc&utm_campaign=providers
+
+فيسبوك:
+https://aykdmh.sa/register?role=provider&utm_source=facebook&utm_medium=cpc&utm_campaign=providers
+
+إكس (تويتر):
+https://aykdmh.sa/register?role=provider&utm_source=x&utm_medium=cpc&utm_campaign=providers
+
+يوتيوب:
+https://aykdmh.sa/register?role=provider&utm_source=youtube&utm_medium=cpc&utm_campaign=providers
+
+قوقل:
+https://aykdmh.sa/register?role=provider&utm_source=google&utm_medium=cpc&utm_campaign=providers
+
+واتساب:
+https://aykdmh.sa/register?role=provider&utm_source=whatsapp&utm_medium=cpc&utm_campaign=providers
+
+تيليجرام:
+https://aykdmh.sa/register?role=provider&utm_source=telegram&utm_medium=cpc&utm_campaign=providers
+
+--------------------------------------------------------------
+ثالثًا: إعلان لصفحة الخدمات  حملة: services
+--------------------------------------------------------------
+تيك توك:
+https://aykdmh.sa/services?utm_source=tiktok&utm_medium=cpc&utm_campaign=services
+
+سناب شات:
+https://aykdmh.sa/services?utm_source=snapchat&utm_medium=cpc&utm_campaign=services
+
+إنستغرام:
+https://aykdmh.sa/services?utm_source=instagram&utm_medium=cpc&utm_campaign=services
+
+--------------------------------------------------------------
+تيك توك: رابط ديناميكي اختياري (يضع اسم الحملة تلقائيًا من لوحة تيك توك)
+--------------------------------------------------------------
+طالب خدمة:  https://aykdmh.sa/?utm_source=tiktok&utm_medium=cpc&utm_campaign=__CAMPAIGN_NAME__
+مقدم خدمة:  https://aykdmh.sa/register?role=provider&utm_source=tiktok&utm_medium=cpc&utm_campaign=__CAMPAIGN_NAME__
+(تيك توك يستبدل __CAMPAIGN_NAME__ باسم حملتك. جرّب إعلانًا واحدًا أولًا وتأكد أن الاسم يظهر في صفحة الزوار.)
+
+--------------------------------------------------------------
+منشورات مجانية (غير مدفوعة): غيّر medium إلى social
+--------------------------------------------------------------
+https://aykdmh.sa/?utm_source=tiktok&utm_medium=social&utm_campaign=requesters
+https://aykdmh.sa/register?role=provider&utm_source=tiktok&utm_medium=social&utm_campaign=providers
+
+مؤثر أو معلن بالاسم: غيّر utm_source إلى اسمه، مثلًا:
+https://aykdmh.sa/?utm_source=influencer_ahmed&utm_medium=influencer&utm_campaign=requesters
+
+============================================================
+ملاحظات
+============================================================
+1) تيك توك يضيف تلقائيًا معرّف النقر (ttclid) إلى كل رابط، والموقع يلتقطه، فتُعدّ الزيارة مدفوعة من تيك توك حتى لو نُسي utm.
+2) إذا فُتح الرابط داخل تطبيق تيك توك فتُنسب الزيارة لتيك توك حتى لو ضاع المصدر.
+3) غيّر اسم الحملة (الكلمة بعد utm_campaign=) لكل إعلان أو عرض، مثل: requesters_dec_offer1، لتعرف أي إعلان يجلب زوارًا حقيقيين.
+   استعمل أحرفًا إنجليزية وأرقامًا وشرطة سفلية بلا مسافات.
+4) كل ما يلزم للمتابعة: الإدارة ← «مصادر الزوار والمناطق»، اختر الفترة والمصدر، وانظر «حقيقي / خروج سريع / مشكوك فيه» ورحلة التسجيل.
+5) الزوار القادمون من مراجعة الإعلانات في تيك توك قد يظهرون «مشكوك فيه» (مراكز بيانات)، وهذا طبيعي.
