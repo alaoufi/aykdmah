@@ -557,4 +557,73 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     assert.equal(page.meta.pagination.page, 2);
   });
 
+
+  test('AYK-547: «لم أجد المهنة المناسبة لي»: a profession is suggested, waits for the administration, and is approved or refused with the person told in their language', async () => {
+    const boss = await account('admin'); const writer = await account('provider'); const second = await account('client');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [boss.id]);
+    await db.query("UPDATE users SET full_name = 'صاحب الاقتراح', ui_lang = 'en' WHERE id = ?", [writer.id]);
+    await db.query('DELETE FROM notifications WHERE user_id IN (?, ?, ?)', [boss.id, writer.id, second.id]);
+    await db.query("DELETE FROM profession_suggestions");
+    // too short / too long / markup is cleaned
+    await api('/categories/suggestions', { method: 'POST', body: { name: 'x' }, expected: 400 });
+    await api('/categories/suggestions', { method: 'POST', body: { name: 'y'.repeat(61) }, expected: 400 });
+    // already in the list: told so, with the profession to choose
+    const known = await db.queryOne('SELECT id, name_ar FROM categories WHERE deleted_at IS NULL AND is_active = 1 ORDER BY id LIMIT 1');
+    const exists = await fetch(`${base}/categories/suggestions`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${writer.token}`, 'Accept-Language': 'en' }, body: JSON.stringify({ name: `  ${known.name_ar}  ` }) });
+    assert.equal(exists.status, 409);
+    assert.equal((await exists.json()).data.category_id, known.id);
+    // a signed-in provider suggests; the administration is told
+    const sent = await api('/categories/suggestions', { user: writer, method: 'POST', body: { name: '  مُصلّح   ساعات <b>قديمة</b> ' }, expected: 201 });
+    assert.match(sent.message, /suggestion reached us/);
+    const row = await db.queryOne("SELECT * FROM profession_suggestions WHERE status = 'pending'");
+    assert.equal(row.name, 'مُصلّح ساعات قديمة'); // markup removed, spaces collapsed
+    assert.ok(!/[<>]/.test(row.name));
+    assert.equal(Number(row.user_id), writer.id);
+    const told = await api('/notifications/admin-inbox', { user: boss });
+    const notice = told.data.find(n => n.type === 'category_suggestion');
+    assert.equal(notice.title, 'إضافة مهنة تنتظر الموافقة');
+    assert.equal(notice.source, 'المهن المقترحة');
+    assert.match(notice.body, /صاحب الاقتراح/);
+    assert.equal(Number(notice.needs_attention), 1);
+    // the same name again (from someone else): thanked, but the administration is not told twice
+    await api('/categories/suggestions', { user: second, method: 'POST', body: { name: row.name }, expected: 201 });
+    assert.equal(Number((await db.queryOne("SELECT COUNT(*) AS n FROM profession_suggestions WHERE status = 'pending'")).n), 2, 'both people are kept, to be told the result');
+    assert.equal((await api('/notifications/admin-inbox', { user: boss })).data.filter(n => n.type === 'category_suggestion').length, 1);
+    // a visitor may suggest too (registering as a provider)
+    await api('/categories/suggestions', { method: 'POST', body: { name: 'مدرب سباحة للأطفال' }, expected: 201 });
+    // a person has at most five waiting
+    for (let i = 0; i < 4; i += 1) await api('/categories/suggestions', { user: writer, method: 'POST', body: { name: `مهنة اختبار ${i}` }, expected: 201 });
+    await api('/categories/suggestions', { user: writer, method: 'POST', body: { name: 'مهنة اختبار زائدة' }, expected: 429 });
+    // only the administration reads and decides
+    await api('/categories/suggestions', { user: writer, expected: 403 });
+    await api(`/categories/suggestions/${row.id}/approve`, { user: writer, method: 'POST', body: {}, expected: 403 });
+    const list = await api('/categories/suggestions', { user: boss });
+    assert.equal(list.meta.pending, 6);
+    assert.ok(list.data.some(s => s.name === row.name && Number(s.people) === 2), 'one line for the name, with how many wrote it');
+    assert.equal(list.data.filter(s => s.name === row.name).length, 1);
+    // approve with the Arabic name the administration writes: the profession exists with its translations, the people are told in their language
+    const before = Number((await db.queryOne('SELECT COUNT(*) AS n FROM categories')).n);
+    const approved = await api(`/categories/suggestions/${row.id}/approve`, { user: boss, method: 'POST', body: { name_ar: 'إصلاح الساعات' } });
+    const category = approved.data.category;
+    assert.equal(category.name_ar, 'إصلاح الساعات');
+    assert.equal(Number((await db.queryOne('SELECT COUNT(*) AS n FROM categories')).n), before + 1);
+    assert.ok((await api('/categories')).data.some(c => c.id === category.id), 'it shows in the public list');
+    const mine = await api('/notifications', { user: writer });
+    const answer = mine.data.find(n => n.type === 'profession_approved');
+    assert.equal(answer.title, 'Your profession was added', 'in the language of the person (English)');
+    assert.equal(answer.body, '“مُصلّح ساعات قديمة” was added to the professions list');
+    assert.ok((await api('/notifications', { user: second })).data.some(n => n.type === 'profession_approved'), 'the other person who wrote the same name is told too');
+    assert.equal((await db.queryOne("SELECT status FROM profession_suggestions WHERE id = ?", [row.id])).status, 'approved');
+    // approving again / a profession that now exists
+    await api(`/categories/suggestions/${row.id}/approve`, { user: boss, method: 'POST', body: {}, expected: 404 });
+    const other = await db.queryOne("SELECT id FROM profession_suggestions WHERE status = 'pending' ORDER BY id LIMIT 1");
+    await api(`/categories/suggestions/${other.id}/approve`, { user: boss, method: 'POST', body: { name_ar: 'إصلاح الساعات' }, expected: 409 });
+    // refuse: the reason stays with the administration, the person is told
+    await api(`/categories/suggestions/${other.id}/reject`, { user: boss, method: 'POST', body: { reason: 'مهنة غير مناسبة' } });
+    const refused = await db.queryOne('SELECT status, reject_reason FROM profession_suggestions WHERE id = ?', [other.id]);
+    assert.equal(refused.status, 'rejected');
+    assert.equal(refused.reject_reason, 'مهنة غير مناسبة');
+    assert.equal((await api('/categories/suggestions?status=rejected', { user: boss })).data.length, 1);
+  });
+
 }

@@ -3214,5 +3214,13 @@
     "visitor": "Hello, I found your page on Ay Khidma and would like to get in touch.",
     "support": "Hello, I'm {{name}} ({{who}}), contacting Ay Khidma technical support.",
     "support_visitor": "Hello, I am contacting Ay Khidma technical support."
+  },
+  "profession_suggest": {
+    "not_found": "I can't find my profession",
+    "title": "Suggest a new profession",
+    "placeholder": "Type your profession",
+    "send": "Send for approval",
+    "hint": "The profession appears in the list once approved, and we'll notify you of the result.",
+    "cancel": "Cancel"
   }
 }

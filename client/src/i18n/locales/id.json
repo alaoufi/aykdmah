@@ -3214,5 +3214,13 @@
     "visitor": "Halo, saya menemukan halaman Anda di Ay Khidma dan ingin menghubungi Anda.",
     "support": "Halo, saya {{name}} ({{who}}), menghubungi dukungan teknis Ay Khidma.",
     "support_visitor": "Halo, saya menghubungi dukungan teknis Ay Khidma."
+  },
+  "profession_suggest": {
+    "not_found": "Profesi saya tidak ada",
+    "title": "Usulkan profesi baru",
+    "placeholder": "Tulis nama profesi Anda",
+    "send": "Kirim untuk persetujuan",
+    "hint": "Profesi akan muncul di daftar setelah disetujui, dan kami akan memberi tahu hasilnya.",
+    "cancel": "Batal"
   }
 }

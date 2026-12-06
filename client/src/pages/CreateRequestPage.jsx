@@ -20,7 +20,9 @@ import { addChatAttachments, CHAT_MEDIA_MAX_BYTES, recordingTime } from '../util
 import VoiceNote from '../components/chat/VoiceNote';
 import ProblemNotice from '../components/common/ProblemNotice';
 import { optionLabel } from '../utils/optionLabel';
+import { SuggestProfessionForm } from '../components/common/SuggestProfession';
 
+const OTHER = '__other__';
 const EMPTY_FORM = { category_id: '', service_id: '', title: '', description: '', is_urgent: '' };
 
 export default function CreateRequestPage() {
@@ -49,6 +51,7 @@ export default function CreateRequestPage() {
     listCategories().then(setCategories).catch(() => {});
   }, []);
 
+  const [suggesting, setSuggesting] = useState(false);
   const update = (k, v) => setForm(f => ({ ...f, [k]: v, ...(k === 'category_id' ? { service_id: '' } : {}) }));
   // The problem is described by voice, with optional photos or a short video (AYK-043).
   const [voiceFile, setVoiceFile] = useState(null);
@@ -230,10 +233,14 @@ export default function CreateRequestPage() {
             (AYK-222). The area comes from the account as one line, with «تغيير الموقع». */}
         <div className="form-group">
           <label className="form-label">{t('requester.profession')} *</label>
-          <select className="select" required value={form.category_id} onChange={(e) => update('category_id', e.target.value)} data-testid="request-category">
+          <select className="select" required value={suggesting ? OTHER : form.category_id} data-testid="request-category"
+            onChange={(e) => { if (e.target.value === OTHER) { setSuggesting(true); update('category_id', ''); } else { setSuggesting(false); update('category_id', e.target.value); } }}>
             <option value="">{t('common.select')}</option>
             {categories.map(c => <option key={c.id} value={c.id}>{optionLabel(c.icon, localizedName(c, lang), lang)}</option>)}
+            {/* AYK-547: the last choice; it opens a field to write the profession, which waits for the administration */}
+            <option value={OTHER} data-testid="request-category-other">{t('profession_suggest.not_found')}</option>
           </select>
+          {suggesting && <SuggestProfessionForm onClose={() => setSuggesting(false)} onExists={id => { setSuggesting(false); update('category_id', String(id)); }} />}
         </div>
         {requiredKeys.map(renderField)}
         <RequestLocationFields control={requestLocation} disabled={loading} simple />

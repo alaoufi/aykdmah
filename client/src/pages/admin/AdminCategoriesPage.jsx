@@ -19,6 +19,7 @@ import AdminFab from '../../components/admin/AdminFab';
 import { formatCurrency } from '../../utils/formatters';
 import RowMenu from '../../components/admin/RowMenu';
 import { InfoButton, InfoPanel } from '../../components/common/InfoTip';
+import ProfessionSuggestionsPanel from '../../components/admin/ProfessionSuggestionsPanel';
 
 // Admin form is intentionally minimal: name_en + slug are derived
 // server-side from the Arabic name (auto-translation + transliteration).
@@ -194,6 +195,8 @@ export default function AdminCategoriesPage() {
           {t('admin.new')}
         </AdminButton>
       </AdminPageHeader>
+
+      <ProfessionSuggestionsPanel onApproved={load} focus={new URLSearchParams(window.location.search).get('suggestions') === '1'} />
 
       {error && <div role="alert" className="text-rose-700 text-[13px]">{error}</div>}
 

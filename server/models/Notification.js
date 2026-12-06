@@ -107,6 +107,7 @@ function sourceOf(row) {
   if (link.startsWith('/admin/security')) return 'الأمان';
   if (link.startsWith('/admin/verifications')) return 'طلبات التوثيق';
   if (link.startsWith('/admin/disputes')) return 'النزاعات';
+  if (link.startsWith('/admin/categories')) return 'المهن المقترحة';
   return 'النظام';
 }
 async function adminInbox(userId, { filter = 'all', page = 1, limit = 20 } = {}) {
