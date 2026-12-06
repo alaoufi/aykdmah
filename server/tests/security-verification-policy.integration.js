@@ -679,6 +679,17 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     assert.ok(report.groups.network.some(r => r.key === 'datacenter' && r.suspect === 1));
     assert.ok(report.groups.hour.length >= 1 && report.groups.day.length === 1);
     assert.deepEqual(report.sources.sort(), ['direct', 'tiktok']);
+    // the time and the date: every day of the period (the quiet ones as zeros), and the latest visits line by line
+    assert.equal(report.timeline.length, 7);
+    assert.deepEqual(report.timeline.map(d => d.total).slice(0, 6), [0, 0, 0, 0, 0, 0]);
+    assert.deepEqual(report.timeline[6], { key: report.timeline[6].key, total: 3, real: 1, quick: 1, suspect: 1, signups: 0 });
+    assert.equal((await api('/admin/traffic?days=30', { user: boss })).data.timeline.length, 30);
+    assert.equal((await api('/admin/traffic?days=1', { user: boss })).data.timeline.length, 1);
+    assert.equal(report.daily_counter.length, 7);
+    assert.equal(report.problems.count, 0, 'nothing failed while recording');
+    assert.equal(report.recent.length, 3);
+    assert.ok(report.recent.every(r => r.started_at && r.source && r.quality && !('sid' in r) && !('visitor_key' in r)), 'with its time, and nothing that identifies the visitor');
+    assert.deepEqual(report.recent.map(r => r.started_at).slice().sort().reverse(), report.recent.map(r => r.started_at), 'newest first');
     const only = (await api('/admin/traffic?days=7&source=direct', { user: boss })).data;
     assert.equal(only.totals.sessions, 1);
     assert.equal((await api('/admin/traffic?days=5', { user: boss })).data.days, 7, 'an unknown period is a week');

@@ -11,12 +11,43 @@ const DEVICES = { mobile: 'جوال', tablet: 'تابلت', desktop: 'كمبيو
 const sourceLabel = key => SOURCES[key] || (String(key).startsWith('site:') ? `موقع: ${String(key).slice(5)}` : key);
 const countryLabel = key => { try { return key && key !== '—' ? new Intl.DisplayNames(['ar'], { type: 'region' }).of(key) || key : '—'; } catch (_) { return key; } };
 const SECTIONS = [
-  ['source', 'المصدر', sourceLabel], ['region', 'المنطقة', k => k], ['city', 'المدينة (تقريبية)', k => k], ['country', 'الدولة', countryLabel],
-  ['campaign', 'الحملة', k => k], ['in_app', 'مكان فتح الرابط', k => (k === '—' ? 'متصفح عادي' : `داخل ${sourceLabel(k)}`)],
+  ['source', 'مصدر الزيارات', sourceLabel], ['region', 'مناطق الزيارات', k => k], ['city', 'مدن الزيارات (تقريبية)', k => k], ['country', 'دول الزيارات', countryLabel],
+  ['campaign', 'الحملات', k => k], ['in_app', 'مكان فتح الرابط', k => (k === '—' ? 'متصفح عادي' : `داخل ${sourceLabel(k)}`)],
   ['device', 'الجهاز', k => DEVICES[k] || k], ['network', 'نوع الشبكة', k => NETWORKS[k] || k],
-  ['hour', 'ساعات اليوم (بتوقيت الرياض)', k => `${k}:00`], ['day', 'الأيام', k => k],
 ];
+const CLASS_LABEL = { real: 'حقيقي', quick: 'خروج سريع', suspect: 'مشكوك فيه' };
+const CLASS_STYLE = { real: 'bg-emerald-50 text-emerald-700', quick: 'bg-amber-50 text-amber-700', suspect: 'bg-rose-50 text-rose-700' };
+const riyadh = (value, options) => new Date(value).toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh', ...options });
 const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
+
+// Columns for a time axis: each column is one day or one hour, split in the three classes; the numbers are on top when there is room.
+function Columns({ rows, labelOf, testId, showNumbers = true, single = false }) {
+  const max = Math.max(1, ...rows.map(r => r.total));
+  return (
+    <div className="overflow-x-auto" data-testid={testId}>
+      <div className="flex items-end gap-[3px] h-40 pt-4" style={{ minWidth: `${rows.length * 18}px` }}>
+        {rows.map(row => (
+          <div key={row.key} className="flex-1 min-w-[14px] h-full flex flex-col justify-end items-center" data-testid={`${testId}-col`}
+            title={single ? `${labelOf(row.key)}: ${row.total} زائر` : `${labelOf(row.key)}: ${row.total} زيارة (${row.real} حقيقي، ${row.quick} خروج سريع، ${row.suspect} مشكوك فيه)`}>
+            {showNumbers && row.total > 0 && <span className="text-[10px] text-slate-600 leading-none mb-0.5">{row.total}</span>}
+            <div className="w-full flex flex-col-reverse rounded-t overflow-hidden" style={{ height: `${Math.max(row.total ? 4 : 0, (row.total / max) * 100)}%` }}>
+              {single ? <span className="bg-slate-400" style={{ flexGrow: 1 }} /> : (<>
+                <span className="bg-emerald-500" style={{ flexGrow: row.real }} />
+                <span className="bg-amber-400" style={{ flexGrow: row.quick }} />
+                <span className="bg-rose-500" style={{ flexGrow: row.suspect }} />
+              </>)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-[3px] border-t border-slate-200 mt-0.5" style={{ minWidth: `${rows.length * 18}px` }}>
+        {rows.map((row, i) => (
+          <span key={row.key} className="flex-1 min-w-[14px] text-center text-[9.5px] text-slate-500 pt-0.5">{rows.length > 31 && i % 7 !== 0 ? '' : labelOf(row.key)}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Bar({ row, label, max }) {
   const width = max ? (row.total / max) * 100 : 0;
@@ -65,6 +96,10 @@ export default function AdminTrafficPage() {
     return list;
   }, [data]);
 
+  const hours = useMemo(() => {
+    const byHour = new Map((data?.groups.hour || []).map(r => [r.key, r]));
+    return Array.from({ length: 24 }, (_, h) => { const key = String(h).padStart(2, '0'); return byHour.get(key) || { key, total: 0, real: 0, quick: 0, suspect: 0, signups: 0 }; });
+  }, [data]);
   const f = data?.funnel;
   return (
     <div className="space-y-3" data-testid="admin-traffic">
@@ -83,6 +118,17 @@ export default function AdminTrafficPage() {
       {!data && !error && <div className="text-[13px] text-slate-500">جارٍ التحميل…</div>}
       {data && (
         <>
+          {data.problems?.count > 0 && (
+            <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-800 rounded-card p-3 text-[12.5px]" data-testid="traffic-problems">
+              تعذّر تسجيل {data.problems.count} زيارة منذ آخر تشغيل للخادم. آخر سبب: {data.problems.last_message}
+            </div>
+          )}
+          {data.totals.sessions === 0 && (
+            <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-card p-3 text-[13px]" data-testid="traffic-empty">
+              <b>لا زيارات مسجّلة في هذه الفترة بعد.</b> يبدأ التسجيل من نشر هذه الصفحة، وتظهر الأرقام مع أول زيارات الزوار. حسابات الإدارة لا تُحسب، فلا تختبر الصفحة وأنت داخل بحساب الإدارة:
+              افتح الموقع من متصفح خاص أو جوال آخر بلا تسجيل دخول، وبعد نحو نصف دقيقة حدّث هذه الصفحة. وفي الأسفل عدّاد الزوار اليومي القديم للتاريخ السابق.
+            </div>
+          )}
           <section className="grid grid-cols-2 md:grid-cols-5 gap-2" data-testid="traffic-totals">
             {[['الزيارات', data.totals.sessions, ''], ['زوار مختلفون', data.totals.visitors, ''], ['حقيقي متفاعل', data.totals.real, `${pct(data.totals.real, data.totals.sessions)}%`],
               ['خروج سريع', data.totals.quick, `${pct(data.totals.quick, data.totals.sessions)}%`], ['مشكوك فيه', data.totals.suspect, `${pct(data.totals.suspect, data.totals.sessions)}%`]].map(([label, value, share]) => (
@@ -115,6 +161,22 @@ export default function AdminTrafficPage() {
               <ul className="m-0 mt-2 ps-5 text-[12.5px] text-slate-700">{f.errors.map(e => <li key={e.message}>{e.message} <b>({e.n})</b></li>)}</ul>
             )}
           </section>
+          <section className="bg-white rounded-card border border-slate-100 p-3" data-testid="traffic-timeline">
+            <h2 className="text-[14px] font-extrabold text-slate-800 m-0 mb-1">الزيارات حسب التاريخ</h2>
+            <Columns rows={data.timeline} testId="traffic-days-chart" showNumbers={data.timeline.length <= 31}
+              labelOf={key => (data.timeline.length <= 7 ? riyadh(`${key}T12:00:00+03:00`, { weekday: 'short', day: 'numeric' }) : key.slice(5))} />
+          </section>
+          {data.daily_counter?.some(r => r.total > 0) && (
+            <section className="bg-white rounded-card border border-slate-100 p-3" data-testid="traffic-counter">
+              <h2 className="text-[14px] font-extrabold text-slate-800 m-0 mb-1">زوار الموقع يوميًا (العدّاد العام)</h2>
+              <p className="text-[11.5px] text-slate-500 m-0 mb-1">هذا العدّاد يسبق تسجيل المصادر والمناطق؛ فيه عدد الزوار فقط، بلا مصدر ولا مكان.</p>
+              <Columns rows={data.daily_counter} testId="traffic-counter-chart" single showNumbers={data.daily_counter.length <= 31} labelOf={key => key.slice(5)} />
+            </section>
+          )}
+          <section className="bg-white rounded-card border border-slate-100 p-3" data-testid="traffic-hours">
+            <h2 className="text-[14px] font-extrabold text-slate-800 m-0 mb-1">الزيارات حسب الساعة (بتوقيت الرياض)</h2>
+            <Columns rows={hours} testId="traffic-hours-chart" labelOf={key => key} />
+          </section>
           {SECTIONS.map(([key, title, label]) => {
             const rows = data.groups[key] || [];
             const max = Math.max(1, ...rows.map(r => r.total));
@@ -125,6 +187,32 @@ export default function AdminTrafficPage() {
               </section>
             );
           })}
+          <section className="bg-white rounded-card border border-slate-100 p-3" data-testid="traffic-recent">
+            <h2 className="text-[14px] font-extrabold text-slate-800 m-0 mb-2">آخر الزيارات (التاريخ والوقت بتوقيت الرياض)</h2>
+            {data.recent.length === 0 ? <div className="text-[12.5px] text-slate-400">لا زيارات بعد.</div> : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-[12px] text-right">
+                  <thead><tr className="text-slate-500 border-b border-slate-100">
+                    {['التاريخ والوقت', 'المصدر', 'المكان', 'الجهاز', 'الشبكة', 'البقاء', 'الصفحات', 'التصنيف'].map(h => <th key={h} className="py-1 px-1.5 font-semibold whitespace-nowrap">{h}</th>)}
+                  </tr></thead>
+                  <tbody>
+                    {data.recent.map((r, i) => (
+                      <tr key={`${r.started_at}-${i}`} className="border-b border-slate-50" data-testid="traffic-recent-row">
+                        <td className="py-1 px-1.5 whitespace-nowrap">{riyadh(r.started_at, { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
+                        <td className="py-1 px-1.5 whitespace-nowrap">{sourceLabel(r.source)}{r.is_paid ? ' (مدفوع)' : ''}{r.campaign ? ` · ${r.campaign}` : ''}</td>
+                        <td className="py-1 px-1.5 whitespace-nowrap">{[r.city, r.region].filter(Boolean).join('، ') || countryLabel(r.country) || 'غير معروف'}</td>
+                        <td className="py-1 px-1.5 whitespace-nowrap">{DEVICES[r.device] || r.device}{r.os ? ` · ${r.os}` : ''}</td>
+                        <td className="py-1 px-1.5 whitespace-nowrap">{NETWORKS[r.network || 'unknown']}</td>
+                        <td className="py-1 px-1.5 whitespace-nowrap">{r.seconds} ث</td>
+                        <td className="py-1 px-1.5">{r.pages}</td>
+                        <td className="py-1 px-1.5 whitespace-nowrap"><span className={`rounded-pill px-2 py-0.5 text-[11px] ${CLASS_STYLE[r.quality] || ''}`}>{CLASS_LABEL[r.quality] || r.quality}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
           <p className="text-[11.5px] text-slate-500 m-0">
             لا يُحفظ عنوان الـIP؛ يُقرأ مكان الزائر منه على الخادم ثم يُترك. المدينة تقريبية خاصة على شبكات الجوال (كثير منها يخرج من الرياض أو جدة)، والدولة أدق.
             {' '}<a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="text-brand-700">IP Geolocation by DB-IP</a> (CC BY 4.0).

@@ -123,6 +123,10 @@ async function funnel(req, body = {}) {
   return { counted: true };
 }
 
+// A failure while recording a visit never reaches the visitor, so it is remembered here and shown on the administration's page.
+const failures = { count: 0, message: null, at: null };
+const noteFailure = err => { failures.count += 1; failures.message = String(err?.message || err).slice(0, 200); failures.at = new Date().toISOString(); };
+
 const GROUPS = {
   source: 'source', region: "COALESCE(region, 'غير معروف')", city: "COALESCE(city, 'غير معروف')", country: "COALESCE(country, '—')",
   campaign: "COALESCE(campaign, '—')", in_app: "COALESCE(in_app, '—')", device: 'device', network: "COALESCE(network, 'unknown')",
@@ -149,12 +153,28 @@ async function report({ days = 7, source = '' } = {}) {
       FROM visit_sessions WHERE ${where} GROUP BY 1 ${order} LIMIT ${name === 'city' ? 25 : 60}`, params))
       .map(r => ({ key: r.k, total: Number(r.total), real: Number(r.real), quick: Number(r.quick), suspect: Number(r.suspect), signups: Number(r.signups) }));
   }
+  // Every day of the period (Riyadh time), the empty ones as zeros, so a chart shows the quiet days too.
+  const series = await query(`SELECT TO_CHAR(d.day, 'YYYY-MM-DD') AS k, COALESCE(c.total, 0) AS total, COALESCE(c.real, 0) AS real, COALESCE(c.quick, 0) AS quick,
+      COALESCE(c.suspect, 0) AS suspect, COALESCE(c.signups, 0) AS signups
+    FROM (SELECT g::date AS day FROM generate_series((CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date - (?::int - 1), (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date, INTERVAL '1 day') g) d
+    LEFT JOIN (SELECT (started_at AT TIME ZONE 'Asia/Riyadh')::date AS day, COUNT(*) AS total, COUNT(*) FILTER (WHERE quality = 'real') AS real,
+        COUNT(*) FILTER (WHERE quality = 'quick') AS quick, COUNT(*) FILTER (WHERE quality = 'suspect') AS suspect, COUNT(*) FILTER (WHERE signup_stage >= 3) AS signups
+      FROM visit_sessions WHERE ${where} GROUP BY 1) c ON c.day = d.day ORDER BY d.day`, [days, ...params]);
+  // The latest visits, each with its date and time: what a person can read line by line (no address and no identity).
+  const recent = await query(`SELECT started_at, source, is_paid, campaign, region, city, country, device, os, network, quality, pages, seconds, signup_stage
+    FROM visit_sessions WHERE ${where} ORDER BY started_at DESC LIMIT 50`, params);
+  // The site's own daily visitor counter (older than this tracking): the history that exists before the first tracked visit.
+  const counter = new Map((await query("SELECT TO_CHAR(day, 'YYYY-MM-DD') AS k, visitors FROM visit_days WHERE day >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date - (?::int - 1)", [days]).catch(() => [])).map(r => [r.k, Number(r.visitors)]));
   const sources = (await query(`SELECT DISTINCT source FROM visit_sessions WHERE started_at >= CURRENT_TIMESTAMP - (? || ' days')::interval ORDER BY source LIMIT 60`, [String(days)])).map(r => r.source);
   const n = key => Number(total?.[key]) || 0;
   return {
     days, source: source || '', sources,
     totals: { sessions: n('sessions'), visitors: n('visitors'), real: n('real'), quick: n('quick'), suspect: n('suspect'), avg_seconds: n('avg_seconds') },
     funnel: { opened: n('opened'), requested: n('requested'), completed: n('completed'), failed: n('failed'), errors: errors.map(e => ({ message: e.message, n: Number(e.n) })) },
+    timeline: series.map(r => ({ key: r.k, total: Number(r.total), real: Number(r.real), quick: Number(r.quick), suspect: Number(r.suspect), signups: Number(r.signups) })),
+    daily_counter: series.map(r => ({ key: r.k, total: counter.get(r.k) || 0, real: 0, quick: 0, suspect: 0, signups: 0 })),
+    problems: { count: failures.count, last_message: failures.message, last_at: failures.at },
+    recent: recent.map(r => ({ ...r, is_paid: Number(r.is_paid), pages: Number(r.pages), seconds: Number(r.seconds), signup_stage: Number(r.signup_stage) })),
     groups,
   };
 }
@@ -168,4 +188,4 @@ function startJobs() {
   geoip.warm(); // the country database is in memory before the first visitor needs it
 }
 
-module.exports = { start, beat, funnel, report, sourceOf, deviceOf, qualityOf, inAppOf, purge, startJobs, visitorKey };
+module.exports = { noteFailure, start, beat, funnel, report, sourceOf, deviceOf, qualityOf, inAppOf, purge, startJobs, visitorKey };

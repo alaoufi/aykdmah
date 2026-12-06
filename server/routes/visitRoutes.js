@@ -24,7 +24,7 @@ router.post('/', optionalAuth, asyncHandler(async (req, res) => {
 router.post('/track', optionalAuth, asyncHandler(async (req, res) => {
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const action = { start: traffic.start, beat: traffic.beat, funnel: traffic.funnel }[body.type];
-  if (action) await action(req, body).catch(() => {});
+  if (action) await action(req, body).catch(err => traffic.noteFailure(err));
   return success(res, { ok: true });
 }));
 router.get('/', optionalAuth, asyncHandler(async (req, res) => answer(req, res)));

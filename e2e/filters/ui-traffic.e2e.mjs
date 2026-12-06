@@ -10,6 +10,14 @@ const UA = {
   desktop: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
 };
 const WANT = { mobile: 'mobile', tablet: 'tablet', desktop: 'desktop' };
+// before any visit: the page says so, and what to do (the administration's own visits are not counted)
+{
+  const first = wanted[0]; const lonely = await openAs({ adminToken: fixtures.adminToken, viewport: first });
+  await goto(lonely, '/admin/traffic'); await settle(lonely, 2000);
+  check(`UI traffic ${first}: with no visits yet the page explains it`, await lonely.getByTestId('traffic-empty').isVisible().catch(() => false), '');
+  await lonely.screenshot({ path: `docs/traffic/${first}-empty.png` });
+  await lonely.context().close();
+}
 for (const viewport of wanted) {
   const label = `UI traffic ${viewport}`;
   const campaign = `e2e_${viewport}_${Date.now() % 100000}`;
@@ -49,10 +57,22 @@ for (const viewport of wanted) {
   check(`${label}: the totals show`, (await admin.getByTestId('traffic-totals').innerText()).includes('الزيارات'), '');
   check(`${label}: the source ranking shows TikTok`, (await admin.getByTestId('traffic-source-filter').locator('option').allInnerTexts()).some(t => t.includes('تيك توك')) && (await admin.getByTestId('traffic-source').innerText()).includes('تيك توك'), '');
   check(`${label}: the funnel and the notes show`, await admin.getByTestId('traffic-funnel').isVisible() && await admin.getByTestId('traffic-notes').isVisible(), '');
-  for (const section of ['source', 'region', 'city', 'country', 'campaign', 'in_app', 'device', 'network', 'hour', 'day']) {
+  for (const section of ['source', 'region', 'city', 'country', 'campaign', 'in_app', 'device', 'network', 'timeline', 'hours', 'recent']) {
     if (!(await admin.getByTestId(`traffic-${section}`).count())) check(`${label}: the ${section} section exists`, false, '');
   }
+  // the time and the date: a column for each day of the period (a week at first) and for each hour of the day
+  check(`${label}: a column for each of the 7 days`, (await admin.getByTestId('traffic-days-chart-col').count()) === 7, String(await admin.getByTestId('traffic-days-chart-col').count()));
+  check(`${label}: a column for each of the 24 hours`, (await admin.getByTestId('traffic-hours-chart-col').count()) === 24, '');
+  check(`${label}: no empty-state note once there are visits`, (await admin.getByTestId('traffic-empty').count()) === 0, '');
+  check(`${label}: nothing failed while recording`, (await admin.getByTestId('traffic-problems').count()) === 0, '');
+  const todayTitle = await admin.getByTestId('traffic-days-chart-col').last().getAttribute('title');
+  check(`${label}: today's column counts this visit`, /[1-9]\d* زيارة/.test(todayTitle || ''), todayTitle);
+  const recent = admin.getByTestId('traffic-recent-row').filter({ hasText: 'تيك توك' });
+  check(`${label}: the latest visits list shows the visit with its date and source`, (await recent.count()) >= 1 && /\d/.test(await recent.first().innerText()), '');
+  const order = await admin.locator('[data-testid^="traffic-"]').evaluateAll(list => list.map(el => el.getAttribute('data-testid')));
+  check(`${label}: the date comes first, then the source, then the regions`, order.indexOf('traffic-timeline') < order.indexOf('traffic-source') && order.indexOf('traffic-source') < order.indexOf('traffic-region'), '');
   await admin.getByTestId('traffic-days-30').click(); await settle(admin, 1000);
+  check(`${label}: 30 days gives 30 columns`, (await admin.getByTestId('traffic-days-chart-col').count()) === 30, '');
   check(`${label}: the period can change`, (await admin.getByTestId('traffic-days-30').getAttribute('aria-pressed')) === 'true', '');
   const box = await admin.getByTestId('traffic-totals').boundingBox();
   check(`${label}: nothing runs outside the screen`, !!box && box.x >= 0 && box.x + box.width <= admin.viewportSize().width + 1, JSON.stringify(box));
