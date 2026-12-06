@@ -10,6 +10,7 @@ export const NAV_GROUPS = [
       // the figures only with «dashboard.view», otherwise the sections this member may open.
       { to: '/admin', icon: '📊', labelKey: 'admin.dashboard', end: true, perm: null },
       { to: '/admin/marketing', icon: '📈', labelKey: 'marketing.title', perm: 'dashboard.view' },
+      { to: '/admin/traffic', icon: '🧭', label: 'مصادر الزوار والمناطق', perm: 'dashboard.view' }, // AYK-548
       { to: '/admin/guide', icon: '📖', labelKey: 'help.admin_book_title', perm: null },
     ],
   },

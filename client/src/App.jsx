@@ -7,6 +7,7 @@ import ErrorBoundary from './components/common/ErrorBoundary';
 import AppRoutes from './routes';
 import AppDialogHost from './components/common/AppDialog';
 import FlashHost from './components/common/Flash';
+import VisitTracker from './components/common/VisitTracker';
 
 function SessionApp() {
   const { sessionEpoch } = useAuth();
@@ -20,6 +21,7 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <SessionApp />
+          <VisitTracker />
           {/* The app's own dialogs in place of the browser's (AYK-155). */}
           <AppDialogHost />
           <FlashHost />

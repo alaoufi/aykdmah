@@ -12,6 +12,7 @@ import Input from '../components/common/Input';
 import PasswordInput from '../components/common/PasswordInput';
 import Button from '../components/common/Button';
 import ProfessionsPicker from '../components/common/ProfessionsPicker';
+import { trackSignup } from '../utils/visitTracker';
 import DevicePermissions from '../components/common/DevicePermissions';
 import SignupIntro, { signupIntroSeen } from '../components/common/SignupIntro';
 import SafeHtml from '../components/common/SafeHtml';
@@ -108,6 +109,9 @@ export default function RegisterPage() {
   const pending = Object.values(formErrors());
   const canSubmit = pending.length === 0 && phoneStatus !== 'checking';
 
+  // AYK-548: the sign-up journey of the visit: form opened, code asked, finished (or why it failed).
+  useEffect(() => { trackSignup('opened'); }, []);
+
   const handleSubmit = async event => {
     event.preventDefault();
     if (submission.current || welcome) return;
@@ -124,6 +128,7 @@ export default function RegisterPage() {
     if (!codeStep) {
       try {
         const sent = await sendPhoneCode(phone, 'signup');
+        trackSignup('requested');
         if (sent?.required) {
           setCodeStep({ length: sent.length || 4 });
           setWait(sent.resend_seconds || 60);
@@ -132,6 +137,7 @@ export default function RegisterPage() {
           return;
         }
       } catch (err) {
+        trackSignup('failed', apiError(err));
         setError(apiError(err));
         if ([400, 409].includes(err.response?.status)) setFieldErrors({ phone: apiError(err) });
         setLoading(false);
@@ -147,9 +153,11 @@ export default function RegisterPage() {
         ...(referralCode ? { referral_code: referralCode } : {}),
       });
       if (!res?.user?.role) throw new Error('Invalid registration response');
+      trackSignup('completed');
       forgetInvite(); // used: the next sign-up on this device starts clean
       navigate('/register', { replace: true, state: { from, wantsProvider, registrationResult: { userId: res.user.id, role: res.user.role, invited: Boolean(referralCode) } } });
     } catch (err) {
+      trackSignup('failed', apiError(err));
       setError(err.response?.data?.message === 'coupon_not_found' ? t('auth.invite_not_found') : apiError(err));
       if (err.response?.status === 409) setFieldErrors({ phone: apiError(err) });
     } finally { submission.current = false; setLoading(false); }

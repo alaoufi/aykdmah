@@ -19,7 +19,7 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     PAYMENT_PROVIDER: '', PAYMENT_SECRET_KEY: '', PAYMENT_PUBLIC_KEY: '', PAYMENT_WEBHOOK_SECRET: '',
     PUSH_PUBLIC_KEY: '', PUSH_PRIVATE_KEY: '', GOOGLE_MAPS_API_KEY: '',
     JWT_SECRET: crypto.randomBytes(48).toString('hex'), JWT_EXPIRES_IN: '1h',
-    APP_URL: 'http://127.0.0.1', CLIENT_URL: 'http://127.0.0.1',
+    APP_URL: 'http://127.0.0.1', CLIENT_URL: 'http://127.0.0.1', TRUST_PROXY: '1', GEOIP_DISABLE: '1',
   });
   const { Client } = require('pg');
   const db = require('../config/database');
@@ -624,6 +624,64 @@ if (process.env.AYK_SECURITY_VERIFICATION_POLICY_TEST !== '1') {
     assert.equal(refused.status, 'rejected');
     assert.equal(refused.reject_reason, 'مهنة غير مناسبة');
     assert.equal((await api('/categories/suggestions?status=rejected', { user: boss })).data.length, 1);
+  });
+
+
+  test('AYK-548: visitor sources: a visit is recorded with its source, place, network and behaviour, never the address; the report ranks them; administrators are not counted', async () => {
+    const boss = await account('admin'); const plain = await account('client');
+    await db.query('UPDATE users SET is_super_admin = 1 WHERE id = ?', [boss.id]);
+    await db.query('DELETE FROM visit_sessions'); await db.query('DELETE FROM geo_city_sa'); await db.query('DELETE FROM geo_asn_flag');
+    require('../services/geoRanges').forget();
+    const number = ip => require('../services/geoRanges').ipToNumber(ip).toString();
+    await db.query('INSERT INTO geo_city_sa (ip_from, ip_to, region, city) VALUES (?, ?, ?, ?)', [number('5.1.2.0'), number('5.1.2.255'), 'منطقة الرياض', 'الرياض']);
+    await db.query('INSERT INTO geo_city_sa (ip_from, ip_to, region, city) VALUES (?, ?, ?, ?)', [number('5.1.3.0'), number('5.1.3.255'), 'منطقة مكة المكرمة', 'جدة']);
+    await db.query("INSERT INTO geo_asn_flag (ip_from, ip_to, asn, org, kind) VALUES (?, ?, 39386, 'Saudi Telecom Company JSC', 'operator'), (?, ?, 16509, 'Amazon.com, Inc.', 'datacenter')",
+      [number('5.1.2.0'), number('5.1.2.255'), number('9.9.9.0'), number('9.9.9.255')]);
+    const ANDROID = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 musical_ly_2023 BytedanceWebview/d8a';
+    const track = async (body, { ip, ua = ANDROID, user } = {}) => (await fetch(`${base}/visits/track`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': ua, 'X-Forwarded-For': ip, ...(user ? { Authorization: `Bearer ${user.token}` } : {}) }, body: JSON.stringify(body) })).status;
+    const sid = tag => `sid_${tag}_${'x'.repeat(14)}`;
+    // a real visitor from Riyadh on an operator network, from a paid TikTok ad
+    assert.equal(await track({ type: 'start', sid: sid('a'), utm_source: 'tiktok', utm_medium: 'cpc', utm_campaign: 'launch', landing: '/' }, { ip: '5.1.2.7' }), 200);
+    assert.equal(await track({ type: 'beat', sid: sid('a'), seconds: 25, taps: 4, pages: 2 }, { ip: '5.1.2.7' }), 200);
+    assert.equal(await track({ type: 'funnel', sid: sid('a'), stage: 'opened' }, { ip: '5.1.2.7' }), 200);
+    assert.equal(await track({ type: 'funnel', sid: sid('a'), stage: 'requested' }, { ip: '5.1.2.7' }), 200);
+    assert.equal(await track({ type: 'funnel', sid: sid('a'), stage: 'failed', message: 'تعذر إرسال الرمز إلى 0551234567' }, { ip: '5.1.2.7' }), 200);
+    // a quick exit from Jeddah, with no source (opened inside the TikTok browser)
+    await track({ type: 'start', sid: sid('b') }, { ip: '5.1.3.9' });
+    // a data-centre network: suspicious whatever it does
+    await track({ type: 'start', sid: sid('c'), landing: '/' }, { ip: '9.9.9.9', ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/120' });
+    await track({ type: 'beat', sid: sid('c'), seconds: 60, taps: 9, pages: 3 }, { ip: '9.9.9.9', ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/120' });
+    // someone else cannot move another visit's numbers
+    await track({ type: 'beat', sid: sid('b'), seconds: 500, taps: 50, pages: 9 }, { ip: '5.1.9.9' });
+    // an administrator is never counted; a bad id is ignored
+    await track({ type: 'start', sid: sid('d') }, { ip: '5.1.2.50', user: boss });
+    assert.equal(await track({ type: 'start', sid: 'short' }, { ip: '5.1.2.51' }), 200);
+    assert.equal(await track({ type: 'unknown', sid: sid('e') }, { ip: '5.1.2.52' }), 200);
+    const rows = await db.query('SELECT * FROM visit_sessions ORDER BY started_at');
+    assert.equal(rows.length, 3, 'a, b, c only');
+    const a = rows.find(r => r.sid === sid('a')); const b = rows.find(r => r.sid === sid('b')); const c = rows.find(r => r.sid === sid('c'));
+    assert.deepEqual([a.source, Number(a.is_paid), a.campaign, a.device, a.os, a.region, a.city, a.network, a.quality], ['tiktok', 1, 'launch', 'mobile', 'Android', 'منطقة الرياض', 'الرياض', 'operator', 'real']);
+    assert.equal(Number(a.signup_stage), 2);
+    assert.equal(a.signup_error, 'تعذر إرسال الرمز إلى #', 'the number is never kept');
+    assert.deepEqual([b.source, b.in_app, b.city, b.quality, Number(b.seconds)], ['tiktok', 'tiktok', 'جدة', 'quick', 0]);
+    assert.deepEqual([c.network, c.quality, c.device], ['datacenter', 'suspect', 'desktop']);
+    assert.ok(!JSON.stringify(rows).includes('5.1.2.7') && !JSON.stringify(rows).includes('9.9.9.9'), 'no address anywhere in the rows');
+    // the report
+    await api('/admin/traffic', { user: plain, expected: 403 });
+    const report = (await api('/admin/traffic?days=7', { user: boss })).data;
+    assert.deepEqual([report.totals.sessions, report.totals.real, report.totals.quick, report.totals.suspect], [3, 1, 1, 1]);
+    assert.deepEqual([report.funnel.opened, report.funnel.requested, report.funnel.completed, report.funnel.failed], [1, 1, 0, 1]);
+    assert.equal(report.funnel.errors[0].message, 'تعذر إرسال الرمز إلى #');
+    assert.equal(report.groups.source[0].key, 'tiktok', 'the source with the most real visitors first');
+    assert.deepEqual(report.groups.source[0], { key: 'tiktok', total: 2, real: 1, quick: 1, suspect: 0, signups: 0 });
+    assert.equal(report.groups.region[0].key, 'منطقة الرياض');
+    assert.ok(report.groups.region.some(r => r.key === 'غير معروف' && r.suspect === 1));
+    assert.ok(report.groups.network.some(r => r.key === 'datacenter' && r.suspect === 1));
+    assert.ok(report.groups.hour.length >= 1 && report.groups.day.length === 1);
+    assert.deepEqual(report.sources.sort(), ['direct', 'tiktok']);
+    const only = (await api('/admin/traffic?days=7&source=direct', { user: boss })).data;
+    assert.equal(only.totals.sessions, 1);
+    assert.equal((await api('/admin/traffic?days=5', { user: boss })).data.days, 7, 'an unknown period is a week');
   });
 
 }
