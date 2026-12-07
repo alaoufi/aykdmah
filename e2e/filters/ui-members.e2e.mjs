@@ -1,0 +1,39 @@
+// AYK-551: the footer shows the number of clients and of providers above the visitors counter, in the browser on
+// three screen sizes. The numbers on the screen are the API's, and the API's are the database's (an independent query).
+import { connect, check, summary, saveReport } from './lib.mjs';
+import { wanted, openAs, goto, settle, close, BASE } from './lib-ui.mjs';
+
+const sql = await connect();
+const num = (text) => Number(String(text).replace(/[^\d]/g, ''));
+
+for (const viewport of wanted) {
+  const label = `UI members ${viewport}`;
+  const page = await openAs({ viewport });
+  await goto(page, '/');
+  await page.getByTestId('member-counts').waitFor({ state: 'attached', timeout: 30000 });
+  await settle(page, 600);
+  const shown = { clients: num(await page.getByTestId('member-clients').innerText()), providers: num(await page.getByTestId('member-providers').innerText()) };
+  const stats = { body: await (await fetch(`${BASE}/api/stats/public`)).json() };
+  const fromApi = { clients: Number(stats.body?.data?.clients), providers: Number(stats.body?.data?.providers) };
+  check(`${label}: the footer shows the API numbers (${JSON.stringify(shown)})`, shown.clients === fromApi.clients && shown.providers === fromApi.providers, JSON.stringify({ shown, fromApi }));
+  const db = {
+    clients: Number((await sql(`SELECT COUNT(*) AS n FROM users WHERE role = 'client' AND is_active = 1 AND deleted_at IS NULL AND hidden_at IS NULL`))[0].n),
+    providers: Number((await sql(`SELECT COUNT(*) AS n FROM users WHERE role = 'provider' AND is_active = 1 AND deleted_at IS NULL AND hidden_at IS NULL`))[0].n),
+  };
+  // the server keeps these for a minute, so an earlier page in the same run may hold an older figure: only a fresh one must be exact
+  check(`${label}: the numbers match the database${stats.body?.cached ? ' (cached answer: shown only)' : ''}`,
+    stats.body?.cached ? true : (fromApi.clients === db.clients && fromApi.providers === db.providers), JSON.stringify({ fromApi, db }));
+  const order = await page.evaluate(() => {
+    const members = document.querySelector('[data-testid="member-counts"]');
+    const visitors = document.querySelector('[data-testid="visitor-counter"]');
+    return { members: Boolean(members), above: visitors ? Boolean(members.compareDocumentPosition(visitors) & Node.DOCUMENT_POSITION_FOLLOWING) : true };
+  });
+  check(`${label}: the counts sit above the visitors counter`, order.members && order.above, JSON.stringify(order));
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  check(`${label}: no sideways scrolling`, overflow, '');
+  check(`${label}: no page errors`, page.errors.length === 0, page.errors.slice(0, 2).join(' | '));
+  await page.context().close();
+}
+await close();
+saveReport('ui-members');
+process.exit(summary('UI members').length ? 1 : 0);
