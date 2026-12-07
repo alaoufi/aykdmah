@@ -131,11 +131,21 @@ export function getDefaultText(code, key) {
   return key.split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), DEFAULT_TEXTS[code]);
 }
 
+// AYK-552 (the owner: «في نصوص الموقع لا يوجد فيها اخفاء»): a line hidden from the administration shows as this invisible
+// mark, so it takes no visible space; a line that has surrounding parts (a link, a frame) asks isHiddenText() and
+// leaves them out too.
+export const HIDDEN_TEXT = '\u200B';
+export const isHiddenText = value => value === HIDDEN_TEXT;
+
 export function applyTextOverrides(code, overrides) {
   if (!DEFAULT_TEXTS[code] || !overrides || typeof overrides !== 'object') return;
   const next = {};
   for (const [key, value] of Object.entries(overrides)) {
     if (typeof value === 'string' && value.trim() && typeof getDefaultText(code, key) === 'string') next[key] = value;
+  }
+  // Hidden lines win over an edited text; «__hidden» lists their keys.
+  if (Array.isArray(overrides.__hidden)) {
+    for (const key of overrides.__hidden) if (typeof key === 'string' && typeof getDefaultText(code, key) === 'string') next[key] = HIDDEN_TEXT;
   }
   // A text reset in the admin area goes back to its built-in wording.
   const restore = {};

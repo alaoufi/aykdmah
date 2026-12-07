@@ -11,6 +11,7 @@ const KEY_RE = /^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+){1,6}$/;
 const MAX_VALUE = 5000;
 const CACHE_MS = 30 * 1000;
 const cache = new Map();
+let hiddenCache = null; // { at, keys } — the lines hidden from the site (AYK-552)
 
 const validLang = lang => typeof lang === 'string' && LANGS.includes(lang);
 const validKey = key => typeof key === 'string' && key.length <= 200 && KEY_RE.test(key);
@@ -25,11 +26,40 @@ async function overridesFor(lang) {
   return data;
 }
 
-// Public: { "requester.directory_empty": "…" } for one language.
+// AYK-552 (the owner: «في نصوص الموقع لا يوجد فيها اخفاء»): the keys of the lines hidden from the site, in every language.
+async function hiddenKeys() {
+  if (hiddenCache && Date.now() - hiddenCache.at < CACHE_MS) return hiddenCache.keys;
+  const rows = await query('SELECT text_key FROM ui_text_hidden ORDER BY text_key').catch(() => []);
+  hiddenCache = { at: Date.now(), keys: rows.map(row => row.text_key) };
+  return hiddenCache.keys;
+}
+
+// Public: { "requester.directory_empty": "…" } for one language, and «__hidden»: [keys] when some lines are hidden.
 const publicTexts = asyncHandler(async (req, res) => {
   if (!validLang(req.params.lang)) return error(res, req.t('invalid_data'), 400);
   res.set('Cache-Control', 'no-cache');
-  return success(res, await overridesFor(req.params.lang));
+  const data = { ...(await overridesFor(req.params.lang)) };
+  const hidden = await hiddenKeys();
+  if (hidden.length) data.__hidden = hidden;
+  return success(res, data);
+});
+
+const listHidden = asyncHandler(async (req, res) => success(res, await hiddenKeys()));
+
+// Hides a line of the site, or shows it again. The text itself is kept as it is.
+const setHidden = asyncHandler(async (req, res) => {
+  const { key, hidden } = req.body || {};
+  if (!validKey(key) || typeof hidden !== 'boolean') return error(res, req.t('invalid_data'), 400);
+  if (hidden) {
+    await query(
+      `INSERT INTO ui_text_hidden (text_key, hidden_by, hidden_at) VALUES (?, ?, CURRENT_TIMESTAMP)
+       ON CONFLICT (text_key) DO NOTHING`, [key, req.user.id]);
+  } else {
+    await query('DELETE FROM ui_text_hidden WHERE text_key = ?', [key]);
+  }
+  hiddenCache = null;
+  await logChange(req, hidden ? 'ui_text_hide' : 'ui_text_show', 'all', key);
+  return success(res, { text_key: key, hidden }, req.t('settings_updated'));
 });
 
 const listTexts = asyncHandler(async (req, res) => {
@@ -126,4 +156,4 @@ const resetText = asyncHandler(async (req, res) => {
   return success(res, { lang, text_key: key, all_languages: Boolean(allLanguages) }, req.t('settings_updated'));
 });
 
-module.exports = { publicTexts, listTexts, saveText, resetText, LANGS };
+module.exports = { publicTexts, listTexts, listHidden, setHidden, saveText, resetText, LANGS };

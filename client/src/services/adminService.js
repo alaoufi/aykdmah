@@ -507,6 +507,17 @@ export async function adminSaveText(lang, key, value, translateAll = false) {
   return data.data;
 }
 
+// AYK-552: the lines hidden from the site (keys), and hiding / showing one.
+export async function adminListHiddenTexts() {
+  const { data } = await api.get('/admin/texts/hidden');
+  return data.data;
+}
+
+export async function adminSetTextHidden(key, hidden) {
+  const { data } = await api.put('/admin/texts/hidden', { key, hidden }, { quiet: true }); // the page shows its own message
+  return data.data;
+}
+
 export async function adminResetText(lang, key, allLanguages = false) {
   const { data } = await api.post('/admin/texts/reset', { lang, key, all_languages: allLanguages });
   return data.data;

@@ -94,6 +94,35 @@ if (process.env.AYK_UI_TEXTS_TEST !== '1') {
     } finally { translationService.translate = original; }
   });
 
+  test('AYK-552: a hidden line is listed for every language and shown again when un-hidden; the text is kept', async () => {
+    const key = 'footer.branch_of_before';
+    assert.deepEqual((await api('/admin/texts/hidden', editor)).data, []);
+    await api('/admin/texts', editor, 200, 'PUT', { lang: 'ar', key, value: 'نص معدّل' });
+    await api('/admin/texts/hidden', editor, 200, 'PUT', { key, hidden: true });
+    await api('/admin/texts/hidden', editor, 200, 'PUT', { key, hidden: true }); // twice: still one row
+    assert.deepEqual((await api('/admin/texts/hidden', editor)).data, [key]);
+    for (const code of ['ar', 'en', 'tr']) assert.deepEqual((await api(`/texts/${code}`, null)).data.__hidden, [key]);
+    assert.equal((await api('/texts/ar', null)).data[key], 'نص معدّل', 'the edited text is kept while hidden');
+    assert.ok(await db.queryOne("SELECT id FROM activity_logs WHERE user_id = ? AND action = 'ui_text_hide'", [editor.id]));
+    await api('/admin/texts/hidden', editor, 200, 'PUT', { key, hidden: false });
+    assert.deepEqual((await api('/admin/texts/hidden', editor)).data, []);
+    assert.equal((await api('/texts/en', null)).data.__hidden, undefined);
+    assert.ok(await db.queryOne("SELECT id FROM activity_logs WHERE user_id = ? AND action = 'ui_text_show'", [editor.id]));
+    await api('/admin/texts/reset', editor, 200, 'POST', { lang: 'ar', key });
+  });
+
+  test('AYK-552: only admins with the texts permission can hide a line, and invalid input is refused', async () => {
+    const body = { key: 'footer.branch_of_before', hidden: true };
+    await api('/admin/texts/hidden', null, 401, 'PUT', body);
+    await api('/admin/texts/hidden', client, 403, 'PUT', body);
+    await api('/admin/texts/hidden', otherAdmin, 403, 'PUT', body);
+    await api('/admin/texts/hidden', otherAdmin, 403);
+    for (const bad of [{ key: 'footer', hidden: true }, { key: 'a.b;drop', hidden: true }, { key: 'footer.x', hidden: 'yes' }, { key: 'footer.x' }, {}]) {
+      await api('/admin/texts/hidden', editor, 400, 'PUT', bad);
+    }
+    assert.deepEqual((await api('/admin/texts/hidden', editor)).data, []);
+  });
+
   test('only admins with the texts permission can change texts, and invalid input is refused', async () => {
     const body = { lang: 'ar', key: 'common.brand', value: 'اسم' };
     await api('/admin/texts', null, 401, 'PUT', body);

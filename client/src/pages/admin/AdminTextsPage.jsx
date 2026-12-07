@@ -4,7 +4,7 @@ import AdminPageHeader from '../../components/admin/AdminPageHeader';
 import AdminButton from '../../components/admin/AdminButton';
 import EmptyState from '../../components/admin/EmptyState';
 import { useAdminConfirmation } from '../../components/admin/confirmAdminChange';
-import { adminListTexts, adminSaveText, adminResetText } from '../../services/adminService';
+import { adminListTexts, adminSaveText, adminResetText, adminListHiddenTexts, adminSetTextHidden } from '../../services/adminService';
 import { apiError } from '../../services/api';
 import { SUPPORTED_LANGUAGES, DEFAULT_TEXTS, applyTextOverrides, getLanguageDir } from '../../i18n';
 import { flattenTexts, matchesText, samePlaceholders, textPlaceholders } from '../../utils/uiTexts';
@@ -54,6 +54,9 @@ export default function AdminTextsPage() {
   const [search, setSearch] = useState('');
   const searchRef = useRef(null);
   const [editedOnly, setEditedOnly] = useState(false);
+  const [hiddenOnly, setHiddenOnly] = useState(false);
+  const [hidden, setHidden] = useState([]); // AYK-552: the keys of the lines hidden from the site
+  const hiddenRef = useRef([]);
   const [limit, setLimit] = useState(PAGE);
   const [overrides, setOverrides] = useState({});
   const [loading, setLoading] = useState(true);
@@ -62,24 +65,26 @@ export default function AdminTextsPage() {
 
   useEffect(() => {
     const version = ++loadVersion.current;
-    adminListTexts()
-      .then(rows => {
+    Promise.all([adminListTexts(), adminListHiddenTexts().catch(() => [])])
+      .then(([rows, hiddenKeys]) => {
         if (version !== loadVersion.current) return;
         const next = {};
         for (const row of rows || []) (next[row.lang] ||= {})[row.text_key] = row.text_value;
         setOverrides(next);
+        hiddenRef.current = hiddenKeys || [];
+        setHidden(hiddenKeys || []);
       })
       .catch(e => { if (version === loadVersion.current) setMsg({ type: 'error', text: apiError(e) }); })
       .finally(() => { if (version === loadVersion.current) setLoading(false); });
   }, []);
 
-  useEffect(() => { setLimit(PAGE); }, [lang, search, editedOnly]);
+  useEffect(() => { setLimit(PAGE); }, [lang, search, editedOnly, hiddenOnly]);
 
   const all = useMemo(() => flattenTexts(DEFAULT_TEXTS[lang]), [lang]);
   const langOverrides = overrides[lang] || {};
   const matches = useMemo(() => all.filter(([key, original]) =>
-    (!editedOnly || key in langOverrides) && matchesText(search, key, original, langOverrides[key])),
-  [all, search, editedOnly, langOverrides]);
+    (!editedOnly || key in langOverrides) && (!hiddenOnly || hidden.includes(key)) && matchesText(search, key, original, langOverrides[key])),
+  [all, search, editedOnly, hiddenOnly, hidden, langOverrides]);
 
   // Applies { lang: { key: text | null } } to the page and to this admin's own screen at once.
   const applyChanges = changes => {
@@ -89,7 +94,7 @@ export default function AdminTextsPage() {
         const map = { ...(next[code] || {}) };
         for (const [key, text] of Object.entries(entries)) { if (text == null) delete map[key]; else map[key] = text; }
         next[code] = map;
-        applyTextOverrides(code, map);
+        applyTextOverrides(code, { ...map, __hidden: hiddenRef.current });
       }
       return next;
     });
@@ -128,6 +133,21 @@ export default function AdminTextsPage() {
   };
 
   const editedCount = Object.keys(langOverrides).length;
+
+  // AYK-552 (the owner: «في نصوص الموقع لا يوجد فيها اخفاء»): hides a line from the whole site, in every language, or shows it
+  // again. The text itself is kept. This admin's own screen follows at once.
+  const toggleHidden = async (key, hide) => {
+    if (!(await confirmAdminChange(t, hide ? `إخفاء هذا السطر من الموقع: ${key}` : `إظهار هذا السطر في الموقع: ${key}`, hide))) return false;
+    try {
+      await adminSetTextHidden(key, hide);
+      const next = hide ? [...new Set([...hiddenRef.current, key])] : hiddenRef.current.filter(item => item !== key);
+      hiddenRef.current = next;
+      setHidden(next);
+      for (const code of SUPPORTED_LANGUAGES.map(l => l.code)) applyTextOverrides(code, { ...(overrides[code] || {}), __hidden: next });
+      setMsg({ type: 'success', text: hide ? 'أُخفي السطر من الموقع في كل اللغات، ونصّه محفوظ. اضغط «إظهار» لإرجاعه.' : 'أُظهر السطر في الموقع من جديد.' });
+      return true;
+    } catch (e) { setMsg({ type: 'error', text: apiError(e) }); return false; }
+  };
 
   const [replacing, setReplacing] = useState(false);
   // Replaces a unified term in every Arabic text that uses it (AYK-374).
@@ -168,6 +188,10 @@ export default function AdminTextsPage() {
           <input type="checkbox" checked={editedOnly} onChange={e => setEditedOnly(e.target.checked)} />
           {t('admin.texts.edited_only')} ({editedCount})
         </label>
+        <label className="flex items-center gap-1.5 text-[13px] text-fg">
+          <input type="checkbox" checked={hiddenOnly} onChange={e => setHiddenOnly(e.target.checked)} data-testid="texts-hidden-only" />
+          المخفية فقط ({hidden.length})
+        </label>
         <p className="basis-full m-0 text-[12px] text-fg-muted" data-testid="texts-translate-all">🌐 {t('admin.texts.arabic_only_hint')}</p>
       </div>
 
@@ -186,7 +210,7 @@ export default function AdminTextsPage() {
           <div className="bg-surface rounded-card border border-border divide-y divide-border overflow-hidden">
             {matches.slice(0, limit).map(([key, original]) => (
               <TextRow key={`${lang}:${key}`} lang={lang} textKey={key} original={original}
-                edited={langOverrides[key]} onSave={save} onReset={reset} />
+                edited={langOverrides[key]} hidden={hidden.includes(key)} onSave={save} onReset={reset} onToggleHidden={toggleHidden} />
             ))}
           </div>
           {matches.length > limit && (
@@ -203,7 +227,7 @@ export default function AdminTextsPage() {
 // AYK-503 (the owner: «اجعلها متقاربة وثلاث نقط أمام الحقل فيه تعديل / حفظ»): tight rows; each field is locked until
 // «تعديل» in the ⋮ menu in front of it, and «حفظ» is in the same menu (with «تراجع» and «استرجاع الأصل» when they apply).
 // The administration is Arabic only, so these words are written here and not in the language files.
-function TextRow({ lang, textKey, original, edited, onSave, onReset }) {
+function TextRow({ lang, textKey, original, edited, hidden = false, onSave, onReset, onToggleHidden }) {
   const { t } = useTranslation();
   const current = edited ?? original;
   const [value, setValue] = useState(current);
@@ -236,12 +260,14 @@ function TextRow({ lang, textKey, original, edited, onSave, onReset }) {
   const save = async () => { setMenu(false); if (await run(() => onSave(textKey, value))) setEditing(false); };
   const undo = () => { setMenu(false); setValue(current); setEditing(false); };
   const resetToOriginal = async () => { setMenu(false); await run(() => onReset(textKey)); };
+  const toggleHidden = async () => { setMenu(false); await run(() => onToggleHidden(textKey, !hidden)); };
 
   const item = 'w-full text-start px-3 py-1.5 text-[13px] font-semibold bg-transparent border-0 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer';
   return (
-    <div className={`px-2 py-1 ${edited !== undefined ? 'bg-amber-50/60' : ''}`} data-testid="text-row">
-      <div className="flex items-center gap-1.5 text-[10px] leading-tight mb-0.5">
+    <div className={`px-2 py-1 ${hidden ? 'bg-slate-100' : edited !== undefined ? 'bg-amber-50/60' : ''}`} data-testid="text-row" data-hidden={hidden ? 'true' : 'false'}>
+      <div className="flex flex-wrap items-center gap-1.5 text-[10px] leading-tight mb-0.5">
         <code dir="ltr" className="text-fg-subtle break-all">{textKey}</code>
+        {hidden && <span className="shrink-0 whitespace-nowrap px-1.5 rounded-pill bg-slate-300 text-slate-800 font-bold" data-testid="text-hidden-badge">مخفي من الموقع</span>}
         {edited !== undefined && <span className="shrink-0 px-1.5 rounded-pill bg-amber-100 text-amber-800 font-bold">{t('admin.texts.edited')}</span>}
         {edited !== undefined && <span dir={dir} className="text-fg-muted truncate" title={original}>· {t('admin.texts.original')}: {original}</span>}
         {/* AYK-541 (the owner: «حقل الحفظ والتعديل ما هو ظاهر»): the same actions as the ⋮ menu, always in sight on the row's own line (the rows stay tight). */}
@@ -250,6 +276,7 @@ function TextRow({ lang, textKey, original, edited, onSave, onReset }) {
           {editing && <button type="button" className="px-2 py-0.5 rounded-pill border text-[11.5px] font-bold leading-none cursor-pointer disabled:opacity-40 bg-primary text-primary-fg border-primary" onClick={save} disabled={!canSave} data-testid="text-save">💾 حفظ</button>}
           {(changed || editing) && <button type="button" className="px-2 py-0.5 rounded-pill border text-[11.5px] font-bold leading-none cursor-pointer disabled:opacity-40 bg-white border-slate-300 text-slate-700" onClick={undo} disabled={busy} data-testid="text-undo">↩️ تراجع</button>}
           {edited !== undefined && !changed && !editing && <button type="button" className="px-2 py-0.5 rounded-pill border text-[11.5px] font-bold leading-none cursor-pointer disabled:opacity-40 bg-white border-amber-300 text-amber-800" onClick={resetToOriginal} disabled={busy} data-testid="text-reset">♻️ الأصل</button>}
+          {!editing && !changed && <button type="button" className={`px-2 py-0.5 rounded-pill border text-[11.5px] font-bold leading-none cursor-pointer disabled:opacity-40 ${hidden ? 'bg-slate-700 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-700'}`} onClick={toggleHidden} disabled={busy} data-testid="text-hide">{hidden ? '👁️ إظهار' : '🙈 إخفاء'}</button>}
         </span>
       </div>
       <div className="flex items-start gap-1">
@@ -263,6 +290,7 @@ function TextRow({ lang, textKey, original, edited, onSave, onReset }) {
               <button type="button" role="menuitem" className={item} onClick={save} disabled={!canSave} data-testid="text-menu-save">💾 حفظ</button>
               {(changed || editing) && <button type="button" role="menuitem" className={item} onClick={undo} disabled={busy} data-testid="text-menu-undo">↩️ تراجع</button>}
               {edited !== undefined && !changed && <button type="button" role="menuitem" className={`${item} text-amber-800`} onClick={resetToOriginal} disabled={busy} data-testid="text-menu-reset">♻️ استرجاع الأصل</button>}
+              {!editing && !changed && <button type="button" role="menuitem" className={item} onClick={toggleHidden} disabled={busy} data-testid="text-menu-hide">{hidden ? '👁️ إظهار في الموقع' : '🙈 إخفاء من الموقع'}</button>}
             </div>
           )}
         </div>

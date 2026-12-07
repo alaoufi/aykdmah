@@ -7,6 +7,7 @@ import AdminPanelLink from './AdminPanelLink';
 import VisitorCounter from './VisitorCounter';
 import MemberCounts from './MemberCounts';
 import SupportWhatsApp from '../support/SupportWhatsApp';
+import { isHiddenText } from '../../i18n';
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -86,9 +87,10 @@ export default function Footer() {
 
         <div className="mt-6 pt-4 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-3 text-[12px] text-white/55">
           <div>
-            <div className="mb-1">
+            {/* AYK-552: the whole line (its text and the link) goes when the owner hides it in «نصوص الموقع». */}
+            {!isHiddenText(t('footer.branch_of_before')) && <div className="mb-1" data-testid="footer-branch-line">
               {t('footer.branch_of_before')} <a href="https://trbhh.sa" target="_blank" rel="noopener" className="text-white/80 hover:text-white underline font-bold">{t('footer.parent_site')}</a>
-            </div>
+            </div>}
             <MemberCounts className="mb-1 text-white/70" />
             <VisitorCounter className="mb-1 text-white/70" />
             © {year} {t('common.brand')}. {t('footer.all_rights_reserved')}.
