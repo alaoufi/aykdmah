@@ -3,8 +3,8 @@
 // centre issues and expires, so it cannot be fixed in the site; the centre's own seal (the embed it gives each
 // store, keyed by the store's seal code) always holds a fresh one. We read it from there and send the visitor on.
 const SBC_BASE = 'https://eauthenticate.saudibusiness.gov.sa';
-const SEAL_TOKEN = 'QkgzZE9CcXdpcWsvaUUyY1JjZ3BvQT09'; // «أي خدمة», certificate 0000338868 (given by the owner)
-const CERT = '0000338868';
+const SEAL_TOKEN = 'Z2NXUzVrTktzVStVTWR4MFlrckZCUT09'; // «أي خدمة», certificate 0000352059 (given by the owner)
+const CERT = '0000352059';
 const INQUIRY = `${SBC_BASE}/inquiry`;
 const KEEP_MS = 10 * 60 * 1000; // the seal's marks last longer; reuse one for ten minutes
 
