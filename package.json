@@ -18,11 +18,19 @@
     "test:integration": "node scripts/run-integration-tests.cjs",
     "simulate": "node simulator/sim.js",
     "test:filters": "node e2e/filters/run-all.mjs",
-    "test:filters:api": "node e2e/filters/run-all.mjs api"
+    "test:filters:api": "node e2e/filters/run-all.mjs api",
+    "quality": "node tools/code-quality/quality-report.mjs . --out docs/CODE_QUALITY.md"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.63.0",
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "jscpd": "^5.4.3",
+    "knip": "^6.54.0"
   },
   "engines": {
     "node": "22.x"

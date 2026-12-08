@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    ".": { "entry": ["scripts/*.{js,cjs,mjs}", "e2e/**/*.mjs", "simulator/*.js"], "project": ["scripts/**", "e2e/**", "simulator/**"] },
+    "server": { "entry": ["server.js", "scripts/*.js", "tests/*.js"], "project": ["**/*.js"] },
+    "client": { "entry": ["src/main.jsx", "build-tools/*.mjs", "vite.config.*", "tailwind.config.*", "postcss.config.*"], "project": ["src/**/*.{js,jsx}"] }
+  },
+  "ignoreDependencies": ["jscpd", "@eslint/js", "globals", "eslint-plugin-react", "eslint-plugin-react-hooks"],
+  "ignore": ["**/compat-assets/**", "**/dist/**", "**/.out/**", "export-*/**", "android/**", "docs/**"]
+}

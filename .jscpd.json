@@ -1,0 +1,10 @@
+{
+  "threshold": 100,
+  "minLines": 12,
+  "minTokens": 80,
+  "format": ["javascript", "jsx"],
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/compat-assets/**", "**/locales/**", "**/.out/**", "**/tests/**", "e2e/**", "docs/**", "android/**", "export-*/**", "database/**", "**/*.min.js"],
+  "reporters": ["json"],
+  "absolute": false,
+  "gitignore": true
+}
