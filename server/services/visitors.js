@@ -8,10 +8,8 @@ const crypto = require('crypto');
 const { query, queryOne } = require('../config/database');
 const Setting = require('../models/Setting');
 
-// AYK-554 (the owner: «عداد الزيارات اليوم من الساعة ١٢ ما يبدأ من جديد»): a visitor's day is the day in Riyadh. CURRENT_DATE is the
-// database server's own day (UTC on the server), so «today» used to restart at 03:00 Riyadh time instead of at midnight.
-const RIYADH_TODAY = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date";
-const riyadhDay = (date = new Date()) => date.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+// AYK-554 (the owner: «عداد الزيارات اليوم من الساعة ١٢ ما يبدأ من جديد»): a visitor's day is the day in Riyadh (utils/riyadh.js).
+const { RIYADH_TODAY, riyadhDay } = require('../utils/riyadh');
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python|headless|lighthouse|monitor|uptime/i;
 const ONLINE_MS = 5 * 60 * 1000;

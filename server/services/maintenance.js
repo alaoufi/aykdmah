@@ -1,6 +1,7 @@
 const net = require('net');
 const { query, queryOne } = require('../config/database');
 const logger = require('../utils/logger');
+const { RIYADH_TODAY, riyadhDate } = require('../utils/riyadh');
 
 // AYK-550 (the owner: «صيانة دورية تفحص كل الكود: روابط مقطوعة، إحصائيات خطأ، بيانات ناقصة، تنظيف قاعدة البيانات، والتأكد من ربط كل الـAPI حتى OTP»).
 // Runs inside the server (the only place that sees the real data and the real settings) every day at 02:40 Riyadh time and when the
@@ -261,7 +262,7 @@ function start() {
   const check = async () => {
     const now = new Date(Date.now() + 3 * 3600 * 1000); // Riyadh, UTC+3 all year
     if (now.getUTCHours() < 2 || (now.getUTCHours() === 2 && now.getUTCMinutes() < 40)) return;
-    const last = await queryOne("SELECT 1 AS done FROM maintenance_runs WHERE trigger_by = 'schedule' AND (started_at AT TIME ZONE 'Asia/Riyadh')::date = (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date").catch(() => ({ done: 1 }));
+    const last = await queryOne("SELECT 1 AS done FROM maintenance_runs WHERE trigger_by = 'schedule' AND " + riyadhDate('started_at') + " = " + RIYADH_TODAY).catch(() => ({ done: 1 }));
     if (!last) runOnce({ by: 'schedule' }).catch(err => logger.warn('Maintenance run failed:', err.message));
   };
   setTimeout(check, 3 * 60 * 1000).unref();

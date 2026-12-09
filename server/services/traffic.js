@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { riyadhTime, riyadhDate } = require('../utils/riyadh');
 const { query, queryOne } = require('../config/database');
 const geoRanges = require('./geoRanges');
 const geoip = require('./geoip');
@@ -130,7 +131,7 @@ const noteFailure = err => { failures.count += 1; failures.message = String(err?
 const GROUPS = {
   source: 'source', region: "COALESCE(region, 'غير معروف')", city: "COALESCE(city, 'غير معروف')", country: "COALESCE(country, '—')",
   campaign: "COALESCE(campaign, '—')", in_app: "COALESCE(in_app, '—')", device: 'device', network: "COALESCE(network, 'unknown')",
-  hour: "TO_CHAR(started_at AT TIME ZONE 'Asia/Riyadh', 'HH24')", day: "TO_CHAR(started_at AT TIME ZONE 'Asia/Riyadh', 'YYYY-MM-DD')",
+  hour: `TO_CHAR(${riyadhTime('started_at')}, 'HH24')`, day: `TO_CHAR(${riyadhTime('started_at')}, 'YYYY-MM-DD')`,
 };
 
 // The report: totals, the sign-up journey, and each grouping with the three classes, most real visitors first.
@@ -157,7 +158,7 @@ async function report({ days = 7, source = '' } = {}) {
   const series = await query(`SELECT TO_CHAR(d.day, 'YYYY-MM-DD') AS k, COALESCE(c.total, 0) AS total, COALESCE(c.real, 0) AS real, COALESCE(c.quick, 0) AS quick,
       COALESCE(c.suspect, 0) AS suspect, COALESCE(c.signups, 0) AS signups
     FROM (SELECT g::date AS day FROM generate_series((CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date - (?::int - 1), (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date, INTERVAL '1 day') g) d
-    LEFT JOIN (SELECT (started_at AT TIME ZONE 'Asia/Riyadh')::date AS day, COUNT(*) AS total, COUNT(*) FILTER (WHERE quality = 'real') AS real,
+    LEFT JOIN (SELECT ${riyadhDate('started_at')} AS day, COUNT(*) AS total, COUNT(*) FILTER (WHERE quality = 'real') AS real,
         COUNT(*) FILTER (WHERE quality = 'quick') AS quick, COUNT(*) FILTER (WHERE quality = 'suspect') AS suspect, COUNT(*) FILTER (WHERE signup_stage >= 3) AS signups
       FROM visit_sessions WHERE ${where} GROUP BY 1) c ON c.day = d.day ORDER BY d.day`, [days, ...params]);
   // The latest visits, each with its date and time: what a person can read line by line (no address and no identity).
