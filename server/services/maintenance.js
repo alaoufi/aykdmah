@@ -95,7 +95,7 @@ const LINKS = {
   },
   async visitor_tracking() {
     const row = await queryOne(`SELECT (SELECT COUNT(*) FROM visit_sessions WHERE started_at > CURRENT_TIMESTAMP - INTERVAL '1 day') AS sessions,
-      (SELECT COALESCE(SUM(visitors), 0) FROM visit_days WHERE day >= CURRENT_DATE - 1) AS counted`);
+      (SELECT COALESCE(SUM(visitors), 0) FROM visit_days WHERE day >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date - 1) AS counted`);
     if (num(row?.counted) >= 10 && num(row?.sessions) === 0) return result('fail', `عدّاد الزوار سجّل ${num(row.counted)} زائرًا ولم تُسجَّل أي زيارة في «مصادر الزوار»: التتبع لا يعمل.`);
     return result('ok', `مصادر الزوار تسجّل: ${num(row?.sessions)} زيارة خلال 24 ساعة.`);
   },
@@ -192,7 +192,7 @@ const CLEANUP = {
   'رموز التحقق الأخرى المنتهية (أقدم من يوم)': "DELETE FROM verification_otps WHERE COALESCE(consumed_at, expires_at) < CURRENT_TIMESTAMP - INTERVAL '1 day'",
   'عدّادات تحديد المعدل المنتهية': 'DELETE FROM auth_rate_limits WHERE reset_at < CURRENT_TIMESTAMP',
   'ذاكرة مواقع العناوين (أقدم من 60 يومًا)': "DELETE FROM ip_geo_cache WHERE resolved_at < CURRENT_TIMESTAMP - INTERVAL '60 days'",
-  'مشاهدات الصفحات اليومية (أقدم من يومين)': "DELETE FROM entity_views WHERE view_day < CURRENT_DATE - 2",
+  'مشاهدات الصفحات اليومية (أقدم من يومين)': "DELETE FROM entity_views WHERE view_day < (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date - 2",
   'إشعارات مقروءة (أقدم من 180 يومًا)': "DELETE FROM notifications WHERE is_read = 1 AND created_at < CURRENT_TIMESTAMP - INTERVAL '180 days'",
   'سجل استعمال التكاملات (أقدم من 180 يومًا)': "DELETE FROM api_usage_logs WHERE created_at < CURRENT_TIMESTAMP - INTERVAL '180 days'",
   'زيارات الزوار (أقدم من 13 شهرًا)': "DELETE FROM visit_sessions WHERE started_at < CURRENT_TIMESTAMP - INTERVAL '13 months'",
