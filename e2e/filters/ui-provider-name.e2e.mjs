@@ -81,6 +81,8 @@ for (const viewport of wanted) {
 // 4. sign-up: the name and the profession are separate fields, both needed
 for (const viewport of wanted) {
   const label = `UI provider signup ${viewport}`;
+  // earlier suites sign in many times from this one address; the sign-up throttle (20 per 15 minutes) is not what is tested here
+  await sql(`DELETE FROM auth_rate_limits`).catch(() => {});
   const page = await openAs({ viewport });
   const number = phone();
   await goto(page, '/register'); await settle(page, 1500);
@@ -92,7 +94,7 @@ for (const viewport of wanted) {
   await page.locator('input[type="password"]').first().press('Enter'); await settle(page, 2500); // (a banner can sit over the button)
   const welcome = await page.getByTestId('register-welcome').waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
   check(`${label}: the account is created and the type question appears`, welcome, '');
-  if (!welcome) { await page.context().close(); continue; }
+  if (!welcome) { console.log(`DEBUG ${label}: ${page.url()} errors=${JSON.stringify(page.errors.slice(0, 2))} form=${(await page.locator('body').innerText()).slice(0, 400).replace(/\n/g, ' | ')}`); await page.context().close(); continue; }
   await page.getByTestId('register-become-provider').click(); await settle(page, 1000);
   check(`${label}: the provider step has a name box of its own`, await page.getByTestId('register-full-name').isVisible(), '');
   check(`${label}: the send button waits for the name and a profession`, await page.getByTestId('register-provider-send').isDisabled(), '');
