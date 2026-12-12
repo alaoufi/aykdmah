@@ -411,7 +411,6 @@
     "send_code_button": "Ipadala ang verification code sa aking mobile",
     "code_confirm": "Kumpirmahin ang code",
     "who_are_you": "Ikaw ba ay humihingi ng serbisyo o nagbibigay ng serbisyo?",
-    "own_profession_label": "Hindi nakita ang aking propesyon? Isulat dito",
     "provider_name_label": "Ang pangalan mo",
     "provider_name_hint": "Pangalan mo lang ang ilagay. Piliin ang propesyon mo sa listahan sa ibaba.",
     "own_profession_send": "Ipadala",
@@ -3221,7 +3220,7 @@
     "support_visitor": "Kumusta, kinokontak ko ang technical support ng Ay Khidma."
   },
   "profession_suggest": {
-    "not_found": "Hindi ko makita ang trabaho ko",
+    "not_found": "Magdagdag ng propesyon na wala sa listahan",
     "title": "Magmungkahi ng bagong trabaho",
     "placeholder": "Isulat ang trabaho mo",
     "send": "Ipadala para sa pag-apruba",

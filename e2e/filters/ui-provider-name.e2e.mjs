@@ -74,6 +74,22 @@ for (const viewport of wanted) {
   const savedIds = (saved.service_ids || []).map(Number);
   check(`${label}: the profession was changed in the database (${chosenName})`, JSON.stringify([...savedIds].sort((x, y) => x - y)) === JSON.stringify(await servicesOfCategory(withCategories[1])) && Number(saved.category_id) === withCategories[1], JSON.stringify(savedIds));
   check(`${label}: the edit window shows the new profession`, (await admin.getByTestId('edit-user-professions').innerText()).includes('🧰'), '');
+  // 3b. AYK-556 (the owner: «في المهن كيف أضيف مهنة فرعية»): the professions page has the way to add a sub-profession (a service)
+  await goto(admin, '/admin/categories'); await settle(admin, 2000);
+  const catRow = admin.getByTestId('category-row').first();
+  const catName = (await catRow.locator('span.font-bold').first().innerText()).trim();
+  await catRow.locator('button[aria-expanded]').first().click(); await settle(admin, 600);
+  check(`${label}: the profession row has «إضافة خدمة فرعية»`, await catRow.getByTestId('add-sub-service').isVisible(), '');
+  await catRow.getByTestId('add-sub-service').click(); await settle(admin, 900);
+  const picked = await admin.evaluate(() => [...document.querySelectorAll('select')].map(el => el.selectedOptions[0]?.textContent?.trim()).filter(Boolean));
+  check(`${label}: it opens the new service with this profession already chosen (${catName})`, picked.some(text => text.includes(catName) || catName.includes(text)), JSON.stringify(picked));
+  await admin.keyboard.press('Escape'); await settle(admin, 500);
+  await goto(admin, '/admin/categories'); await settle(admin, 1800);
+  await admin.getByTestId('category-row').first().getByTestId('row-menu').click(); await admin.getByRole('menuitem', { name: /تعديل/ }).first().click(); await settle(admin, 900);
+  check(`${label}: the profession's edit window shows its sub-professions and the add button`, await admin.getByTestId('category-sub-services').isVisible() && await admin.getByTestId('category-add-sub-service').isVisible(), '');
+  await admin.getByTestId('category-add-sub-service').click(); await settle(admin, 900);
+  check(`${label}: from the edit window the new-service form opens`, (await admin.evaluate(() => [...document.querySelectorAll('select')].map(el => el.selectedOptions[0]?.textContent?.trim()).filter(Boolean))).some(text => text.includes(catName) || catName.includes(text)), '');
+  if (process.env.SHOTS_DIR) await admin.screenshot({ path: `${process.env.SHOTS_DIR}/sub-service-${viewport}.png` });
   check(`${label}: no page errors (administration)`, admin.errors.length === 0, admin.errors.slice(0, 2).join(' | '));
   await admin.context().close();
 }
@@ -111,6 +127,38 @@ for (const viewport of wanted) {
   check(`${label}: the account is a provider named «سعود المطيري»`, row?.role === 'provider' && row?.full_name === 'سعود المطيري', JSON.stringify(row));
   check(`${label}: the profession is chosen apart from the name`, (row?.service_ids || []).length > 0 && !row?.business_name, JSON.stringify(row));
   check(`${label}: no page errors (sign-up)`, page.errors.length === 0, page.errors.slice(0, 2).join(' | '));
+  await page.context().close();
+}
+// 5. AYK-556: sign-up with a profession that is not in the list («إضافة مهنة غير مدرجة»): the provider is named, the profession is sent to the administration
+for (const viewport of wanted) {
+  const label = `UI provider signup unlisted ${viewport}`;
+  await sql(`DELETE FROM auth_rate_limits`).catch(() => {});
+  const page = await openAs({ viewport });
+  const number = phone();
+  const unlisted = `مهنة غير مدرجة ${viewport} ${Date.now() % 100000}`;
+  await goto(page, '/register'); await settle(page, 1500);
+  await page.getByTestId('register-form').waitFor({ timeout: 30000 });
+  await page.locator('#register-phone').fill(number);
+  await page.locator('input[type="password"]').first().fill('Pass1234');
+  await page.locator('#register-phone').blur(); await settle(page, 1200);
+  await page.locator('input[type="password"]').first().press('Enter'); await settle(page, 2500);
+  const welcome = await page.getByTestId('register-welcome').waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+  check(`${label}: the account is created`, welcome, '');
+  if (!welcome) { await page.context().close(); continue; }
+  await page.getByTestId('register-become-provider').click(); await settle(page, 1000);
+  await page.locator('#register-full-name').fill('عبدالله العتيبي');
+  check(`${label}: a name alone is not enough`, await page.getByTestId('register-provider-send').isDisabled(), '');
+  await page.getByTestId('profession-suggest-open').scrollIntoViewIfNeeded(); await page.getByTestId('profession-suggest-open').click(); await settle(page, 400);
+  await page.getByTestId('profession-suggest-name').fill(unlisted);
+  await page.getByTestId('profession-suggest-send').click(); await settle(page, 1500);
+  check(`${label}: the profession is sent to the administration`, (await sql(`SELECT status FROM profession_suggestions WHERE name = $1`, [unlisted]))[0]?.status === 'pending', '');
+  check(`${label}: the name and the sent profession together enable finishing`, await page.getByTestId('register-provider-send').isEnabled(), '');
+  await page.getByTestId('register-provider-send').click(); await settle(page, 2500);
+  const row = (await sql(`SELECT u.role, u.full_name FROM users u WHERE u.phone LIKE $1`, [`%${number.slice(-9)}`]))[0];
+  check(`${label}: the account is a provider with its own name`, row?.role === 'provider' && row?.full_name === 'عبدالله العتيبي', JSON.stringify(row));
+  const waiting = (await sql(`SELECT COUNT(*) AS n FROM profession_suggestions WHERE name = $1 AND status = 'pending'`, [unlisted]))[0];
+  check(`${label}: the profession is kept once for the administration`, Number(waiting.n) === 1, JSON.stringify(waiting));
+  check(`${label}: no page errors`, page.errors.length === 0, page.errors.slice(0, 2).join(' | '));
   await page.context().close();
 }
 await close();

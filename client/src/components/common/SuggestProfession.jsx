@@ -51,17 +51,18 @@ export function SuggestProfessionForm({ onClose, onExists, onSent }) {
   );
 }
 
-// For the chip lists (a provider's professions): the last chip.
-export default function SuggestProfession({ disabled = false }) {
+// Under a provider's professions list (AYK-556, the owner: «تحت قائمة المهن: إضافة مهنة غير مدرجة»): one full-width choice below the list.
+// `onSent(name)` tells the page what was sent; `onExists(categoryId)` selects the profession when it is already in the list.
+export default function SuggestProfession({ disabled = false, onSent, onExists }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
-    <>
+    <div className="mt-2" data-testid="profession-suggest-block">
       <button type="button" disabled={disabled} aria-expanded={open} onClick={() => setOpen(value => !value)} data-testid="profession-suggest-open"
-        className="inline-flex items-center rounded-pill border border-dashed border-primary text-primary px-3 py-1.5 text-[13px] font-semibold">
+        className="w-full inline-flex items-center justify-center rounded-card border border-dashed border-primary text-primary px-3 py-2 text-[13.5px] font-semibold">
         ➕ {t('profession_suggest.not_found')}
       </button>
-      {open && <div className="basis-full"><SuggestProfessionForm onClose={() => setOpen(false)} /></div>}
-    </>
+      {open && <SuggestProfessionForm onClose={() => setOpen(false)} onSent={onSent} onExists={id => { setOpen(false); onExists?.(id); }} />}
+    </div>
   );
 }

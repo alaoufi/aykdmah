@@ -411,7 +411,6 @@
     "send_code_button": "Send verification code to my phone",
     "code_confirm": "Confirm code",
     "who_are_you": "Are you a service requester or a service provider?",
-    "own_profession_label": "Didn't find my profession? Write it here",
     "provider_name_label": "Your name",
     "provider_name_hint": "Enter your name only. You’ll pick your profession from the list below.",
     "own_profession_send": "Send",
@@ -3221,7 +3220,7 @@
     "support_visitor": "Hello, I am contacting Ay Khidma technical support."
   },
   "profession_suggest": {
-    "not_found": "I can't find my profession",
+    "not_found": "Add a profession that isn’t listed",
     "title": "Suggest a new profession",
     "placeholder": "Type your profession",
     "send": "Send for approval",

@@ -69,7 +69,7 @@ export default function RegisterPage() {
   // After sign-up: «طالب خدمة» ends here; «مقدم خدمة» picks professions or writes a missing one.
   const [choice, setChoice] = useState(() => (wantsProvider ? 'provider' : ''));
   const [serviceIds, setServiceIds] = useState([]);
-  const [ownProfession, setOwnProfession] = useState('');
+  const [ownProfession, setOwnProfession] = useState(''); // the profession the person sent with «إضافة مهنة غير مدرجة» (AYK-556)
   // AYK-555 (the owner: «فصل الاسم عن المهنة عند التسجيل»): the provider's name is its own field, apart from the profession.
   const [providerName, setProviderName] = useState('');
   // AYK-412: no invitation link → an optional invitation number, once the professions are chosen.
@@ -210,9 +210,8 @@ export default function RegisterPage() {
         {choice === 'provider' && <div className="space-y-3" data-testid="register-provider-step">
           <Input id="register-full-name" label={t('auth.provider_name_label')} hint={t('auth.provider_name_hint')} required minLength={2} maxLength={150} autoComplete="name"
             value={providerName} onChange={e => { setProviderName(e.target.value); setProviderError(''); }} data-testid="register-full-name" />
-          <ProfessionsPicker serviceIds={serviceIds} onChange={ids => { setServiceIds(ids); setProviderError(''); }} />
-          <Input id="register-own-profession" label={t('auth.own_profession_label')} maxLength={80}
-            value={ownProfession} onChange={e => { setOwnProfession(e.target.value); setProviderError(''); }} data-testid="register-own-profession" />
+          <ProfessionsPicker serviceIds={serviceIds} onChange={ids => { setServiceIds(ids); setProviderError(''); }} onSuggested={name => { setOwnProfession(String(name || '').trim()); setProviderError(''); }} />
+          {own.length >= 2 && <p className="text-[13px] text-success m-0" role="status" data-testid="register-own-profession">✓ «{own}»</p>}
           {!welcome.invited && (serviceIds.length > 0 || own.length >= 2) && <Input id="register-invite" label={t('auth.invite_label')} dir="ltr" inputMode="numeric" maxLength={12}
             value={inviteCode} onChange={e => { setInviteCode(e.target.value.toUpperCase()); setProviderError(''); }} data-testid="register-invite" />}
           {providerError && <ProblemNotice error={providerError} />}

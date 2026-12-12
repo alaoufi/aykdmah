@@ -411,7 +411,6 @@
     "send_code_button": "የማረጋገጫ ኮድ ወደ ስልኬ ላክ",
     "code_confirm": "ኮዱን አረጋግጥ",
     "who_are_you": "አገልግሎት ጠያቂ ነዎት ወይስ አገልግሎት ሰጪ?",
-    "own_profession_label": "ሙያዬን አላገኘሁም? እዚህ ይጻፉ",
     "provider_name_label": "ስምዎ",
     "provider_name_hint": "ስምዎን ብቻ ይጻፉ፤ ሙያዎን ከታች ካለው ዝርዝር ይምረጡ።",
     "own_profession_send": "ላክ",
@@ -3221,7 +3220,7 @@
     "support_visitor": "ሰላም፣ የ«أي خدمة» ቴክኒክ ድጋፍን እያገኘሁ ነው።"
   },
   "profession_suggest": {
-    "not_found": "ሙያዬን አላገኘሁም",
+    "not_found": "በዝርዝሩ ውስጥ የሌለ ሙያ ጨምር",
     "title": "አዲስ ሙያ ጠቁም",
     "placeholder": "የሙያዎን ስም ይጻፉ",
     "send": "ለማጽደቅ ላክ",

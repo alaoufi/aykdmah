@@ -411,7 +411,6 @@
     "send_code_button": "Doğrulama kodunu telefonuma gönder",
     "code_confirm": "Kodu onayla",
     "who_are_you": "Hizmet arayan mısınız, hizmet veren mi?",
-    "own_profession_label": "Mesleğimi bulamadım? Buraya yazın",
     "provider_name_label": "Adınız",
     "provider_name_hint": "Yalnızca adınızı yazın. Mesleğinizi aşağıdaki listeden seçin.",
     "own_profession_send": "Gönder",
@@ -3221,7 +3220,7 @@
     "support_visitor": "Merhaba, Ay Khidma teknik desteğine ulaşıyorum."
   },
   "profession_suggest": {
-    "not_found": "Mesleğimi bulamadım",
+    "not_found": "Listede olmayan bir meslek ekle",
     "title": "Yeni meslek öner",
     "placeholder": "Mesleğinizin adını yazın",
     "send": "Onay için gönder",
