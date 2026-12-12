@@ -55,6 +55,7 @@ router.delete('/me/blocks/:userId', authenticate, blocks.unblock);
 router.put('/me/provider', authenticate, providersChanged, userController.updateProvider);
 router.put('/me/role', authenticate, providersChanged, userController.changeRole);
 router.get('/:id/details', ...gate, userController.adminDetails); // AYK-549
+router.put('/:id/professions', ...gate, providersChanged, userController.setProfessions); // AYK-555
 router.get('/:id', optionalAuth, requireMarketplaceBrowse, userController.getOne);
 router.put('/:id',             ...gate, ...accountValidation, userController.updateByAdmin);
 router.get('/:id/reviews', optionalAuth, requireMarketplaceBrowse, userController.getProviderReviews);

@@ -70,6 +70,8 @@ export default function RegisterPage() {
   const [choice, setChoice] = useState(() => (wantsProvider ? 'provider' : ''));
   const [serviceIds, setServiceIds] = useState([]);
   const [ownProfession, setOwnProfession] = useState('');
+  // AYK-555 (the owner: «فصل الاسم عن المهنة عند التسجيل»): the provider's name is its own field, apart from the profession.
+  const [providerName, setProviderName] = useState('');
   // AYK-412: no invitation link → an optional invitation number, once the professions are chosen.
   const [inviteCode, setInviteCode] = useState('');
   const [saving, setSaving] = useState(false);
@@ -164,7 +166,8 @@ export default function RegisterPage() {
 
   if (welcome) {
     const own = ownProfession.trim();
-    const canFinish = serviceIds.length > 0 || own.length >= 2;
+    const nameOk = providerName.trim().length >= 2;
+    const canFinish = nameOk && (serviceIds.length > 0 || own.length >= 2);
     const finishProvider = async () => {
       if (!canFinish || saving) return;
       setSaving(true); setProviderError('');
@@ -181,7 +184,7 @@ export default function RegisterPage() {
         }
       }
       try {
-        await changeAccountType({ role: 'provider', quick: true, service_ids: serviceIds, ...(own.length >= 2 ? { suggested_profession: own } : {}) });
+        await changeAccountType({ role: 'provider', quick: true, full_name: providerName.trim(), service_ids: serviceIds, ...(own.length >= 2 ? { suggested_profession: own } : {}) });
         // (the server keeps what was written as the account's request for a new profession, AYK-549)
         await refresh();
         navigate(authReturnTarget('provider', from), { replace: true });
@@ -205,6 +208,8 @@ export default function RegisterPage() {
         </div>
 
         {choice === 'provider' && <div className="space-y-3" data-testid="register-provider-step">
+          <Input id="register-full-name" label={t('auth.full_name')} required minLength={2} maxLength={150} autoComplete="name"
+            value={providerName} onChange={e => { setProviderName(e.target.value); setProviderError(''); }} data-testid="register-full-name" />
           <ProfessionsPicker serviceIds={serviceIds} onChange={ids => { setServiceIds(ids); setProviderError(''); }} />
           <Input id="register-own-profession" label={t('auth.own_profession_label')} maxLength={80}
             value={ownProfession} onChange={e => { setOwnProfession(e.target.value); setProviderError(''); }} data-testid="register-own-profession" />

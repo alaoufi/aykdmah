@@ -23,6 +23,7 @@ import { contactDirect } from '../services/requestService';
 import { showProblem } from '../components/common/AppDialog';
 import RatingInline from '../components/reviews/RatingInline';
 import useContactIntro from '../hooks/useContactIntro';
+import { providerName } from '../utils/providerName';
 
 const pinIcon = icon({ iconUrl: markerImage, iconRetinaUrl: markerImage2x, shadowUrl: markerShadow,
   iconSize: [25, 41], iconAnchor: [12, 41], shadowSize: [41, 41] });
@@ -140,7 +141,7 @@ export default function ProvidersMapPage() {
             <Marker key={p.id} position={[p.latitude, p.longitude]} icon={pinIcon}>
               <Popup>
                 <div className="text-[12.5px] space-y-1" dir={lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr'}>
-                  <b>{p.business_name || p.full_name}</b>
+                  <b>{providerName(p)}</b>
                   <div><AvailabilityBadge availability={p.availability} /></div>
                   <div>{p.rating_count > 0 && <><RatingInline average={p.rating_avg} count={p.rating_count} size={12} /> · </>}{formatDistanceKm(p.distance_km, t)}</div>
                   {p.location_precision === 'city' && <div className="text-fg-subtle">{t('map.city_precision')}</div>}
@@ -162,12 +163,12 @@ export default function ProvidersMapPage() {
           <li key={p.id} className="card p-3 flex gap-3 items-start">
             <Avatar src={p.avatar} name={p.full_name} />
             <div className="min-w-0 flex-1">
-              <Link to={`/providers/${p.id}`} className="font-bold text-fg truncate block">{p.business_name || p.full_name}</Link>
+              <Link to={`/providers/${p.id}`} className="font-bold text-fg truncate block">{providerName(p)}</Link>
               <div className="text-[12px] text-fg-muted">
                 {p.rating_count > 0 && <><RatingInline average={p.rating_avg} count={p.rating_count} size={13} /> · </>}{formatDistanceKm(p.distance_km, t)}
                 {p.location_precision === 'city' && ` · ${t('map.city_precision')}`}
               </div>
-              <ProviderStatus availability={p.availability} coverage={p.coverage} name={p.business_name || p.full_name} className="mt-1" />
+              <ProviderStatus availability={p.availability} coverage={p.coverage} name={providerName(p)} className="mt-1" />
               <ExpandableText text={p.bio} translated={p.bio_translated} lines={2} className="mt-1.5" testId="provider-bio" />
               {/* AYK-427 (the owner's rule: every panel shows contact clearly). */}
               <ContactButtons size="sm" className="mt-2" phone={p.public_phone} whatsapp={p.public_whatsapp} testId="map-contact" intro={intro()} link={`/providers/${p.id}`}

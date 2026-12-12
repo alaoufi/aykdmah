@@ -21,6 +21,7 @@ import BoardEmpty from '../../components/home/BoardEmpty';
 import RequestAlertPrompt from '../../components/provider/RequestAlertPrompt';
 import BoardFilters from '../../components/home/BoardFilters';
 import { boardKey, recall, keep, narrow } from '../../utils/boardCache';
+import { providerName } from '../../utils/providerName';
 
 export default function ProviderDashboardPage() {
   const { t } = useTranslation();
@@ -160,7 +161,7 @@ export default function ProviderDashboardPage() {
       </div>
 
       {/* The provider's own public page link, to share or for others to keep in «دليلي» (AYK-312). */}
-      {user?.id && <div className="mt-4" id="share-link"><ShareProviderLink providerId={user.id} name={provider?.business_name || user.full_name} mine /></div>}
+      {user?.id && <div className="mt-4" id="share-link"><ShareProviderLink providerId={user.id} name={providerName({ business_name: provider?.business_name, full_name: user?.full_name })} mine /></div>}
       <AdSlot placement="home_middle" className="mt-4" />
       <AdSlot placement="home_bottom" className="mt-4" />
       <style>{`

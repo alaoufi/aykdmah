@@ -19,6 +19,12 @@ export async function getDashboard() {
 
 // --- Users ---
 // AYK-549: one account in full (the ⋮ «تفاصيل»).
+// AYK-555: the administration sets a provider's professions and services (a list of service ids).
+export async function setUserProfessions(id, serviceIds) {
+  const { data } = await api.put(`/users/${id}/professions`, { service_ids: serviceIds });
+  return data.data;
+}
+
 export async function getUserDetails(id) {
   const { data } = await api.get(`/users/${id}/details`);
   return data;

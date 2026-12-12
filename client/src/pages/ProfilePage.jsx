@@ -504,9 +504,8 @@ export function ProviderSection({ onSaved, onError, t, refresh }) {
           of under every chat. */}
       <p className="mb-3 p-2.5 rounded-card bg-surface-alt text-[13px] text-fg-muted" data-testid="provider-agree-hint">🤝 {t('chat.agreed_hint')}</p>
       <form onSubmit={save} className="space-y-3">
-        {/* AYK-377: the name and «وصف خدماتي» first, where the provider sees them at once. */}
-        <Input label={t('profile.business_name')} value={provider.business_name}
-          onChange={(e) => setProvider({ ...provider, business_name: e.target.value })} />
+        {/* AYK-555 (the owner: «فصل الاسم عن المهنة»): no «اسم النشاط» box any more, it was where the profession got written inside the name;
+            the name is «الاسم الكامل» at the top of the page and the profession is chosen from the list. An old business name is kept as it is. */}
 
         {/* AYK-377: «وصف خدماتي», shown on the provider's card and page in every language. */}
         <div>

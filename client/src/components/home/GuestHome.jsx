@@ -12,6 +12,7 @@ import ContactButtons from '../providers/ContactButtons';
 import RecentActivity from './RecentActivity';
 import BoardEmpty from './BoardEmpty';
 import MultiPick from './MultiPick';
+import { providerName } from '../../utils/providerName';
 
 // AYK-413 (the owner): a visitor browses without signing up; chatting needs an account.
 // AYK-467 (the owner: «طريقة عرض الرئيسية للزائر مزعجة ومزحومة جدًّا. المهن اجعلها قائمة منسدلة ويختار
@@ -127,7 +128,7 @@ export default function GuestHome() {
                       ? <img src={row.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" loading="lazy" />
                       : <span className="w-10 h-10 rounded-full grid place-items-center bg-brand-50 text-[18px] shrink-0" aria-hidden="true">🛠️</span>}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13.5px] font-extrabold text-fg truncate">{row.business_name || row.full_name}</span>
+                      <span className="block text-[13.5px] font-extrabold text-fg truncate">{providerName(row)}</span>
                       <span className="block text-[11.5px] text-fg-muted truncate">
                         {[localizedJoinedName(row, 'category', lang), localizedJoinedName(row, 'district', lang)].filter(Boolean).join(' · ')}
                       </span>

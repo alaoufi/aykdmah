@@ -195,6 +195,9 @@ const listProvidersAdmin = asyncHandler(async (req, res) => {
     for (const key of ['availability_status', 'vacation_from', 'vacation_to', 'work_days', 'work_from', 'work_to', 'work_schedule',
       'coverage_city', 'coverage_districts_count', 'coverage_districts_list']) delete row[key];
   }
+  // AYK-555 (the owner: «فصل الاسم عن المهنة»): the professions on their own line, apart from the name.
+  const professions = await require('../services/providerProfessions').summaries(items.map(row => row.id)).catch(() => ({}));
+  for (const row of items) row.professions = professions[row.id] || { professions: [], pending: [] };
   const [{ total }] = await query(`SELECT COUNT(*) AS total ${from}`, params);
   return paginate(res, items, total, page, limit);
 });

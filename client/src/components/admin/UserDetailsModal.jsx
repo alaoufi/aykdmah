@@ -86,7 +86,7 @@ export default function UserDetailsModal({ userId, onClose }) {
                 <ProvidersProfessions data={data} />
                 {p && (
                   <div className="mt-2">
-                    <Row label="اسم النشاط">{p.business_name}</Row>
+                    <Row label="اسم النشاط (قديم، لا يُعرض)">{p.business_name}</Row>
                     <Row label="نبذة">{p.bio}</Row>
                     <Row label="سنوات الخبرة">{p.experience_years ? `${p.experience_years}` : ''}</Row>
                     <Row label="نطاق الخدمة">{p.service_radius_km ? `${p.service_radius_km} كم` : ''}</Row>

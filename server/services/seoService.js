@@ -8,6 +8,7 @@ const env = require('../config/env');
 const { query } = require('../config/database');
 const Category = require('../models/Category');
 const Service = require('../models/Service');
+const { providerName } = require('../utils/providerName');
 
 // AYK-428: the site's main address, from SITE_URL (deploy/docker-compose.yml). Canonical links and
 // the sitemap follow it, so moving to aykdmh.sa (AYK-425) is one setting.
@@ -232,7 +233,7 @@ async function providerPage(id) {
     LEFT JOIN cities c ON c.id = u.city_id LEFT JOIN categories cat ON cat.id = pp.category_id
     WHERE u.id = ? AND u.role = 'provider' AND u.deleted_at IS NULL AND u.is_active = 1 AND u.is_blocked = 0 AND u.hidden_at IS NULL`, [id]))[0];
   if (!row) return null;
-  const name = String(row.business_name || row.full_name || '').trim() || 'مقدم خدمة';
+  const name = providerName(row) || 'مقدم خدمة';
   const what = [row.category_name, row.city_name].filter(Boolean).join(' — ');
   const count = Number(row.rating_count) || 0;
   const rating = count ? `⭐ ${Number(row.rating_avg || 0).toFixed(1)} (${count} تقييم)` : '';

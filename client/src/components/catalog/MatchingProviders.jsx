@@ -22,6 +22,7 @@ import ShareMenu from '../common/ShareMenu';
 import { providerLink } from '../providers/ShareProviderLink';
 import useContactIntro from '../../hooks/useContactIntro';
 import { localizedJoinedName } from '../../utils/localizeJoined';
+import { providerName } from '../../utils/providerName';
 
 // Providers who serve the signed-in requester's registered district in a profession
 // (AYK-035): every provider covering that district, featured (paid) first, then by
@@ -214,7 +215,7 @@ function CityBox({ providers, cityName, requester, categoryId }) {
         {providers.map(p => (
           <li key={p.id} className="flex items-center gap-2 py-2 text-[13px] flex-wrap" data-testid="city-provider">
             {showAvailable && <span aria-label={t(isPresent(p.availability) ? 'for_you.available' : 'for_you.unavailable')}>{isPresent(p.availability) ? '🟢' : '🔴'}</span>}
-            <Link to={`/providers/${p.id}`} className="font-semibold text-fg truncate">{p.business_name || p.full_name}</Link>
+            <Link to={`/providers/${p.id}`} className="font-semibold text-fg truncate">{providerName(p)}</Link>
             <span className="text-fg-muted truncate flex-1">
               {p.category_name_ar ? localizedName({ name_ar: p.category_name_ar, name_en: p.category_name_en, name_translations: p.category_name_translations }, lang) : ''}
               {p.district_name_ar ? ` · ${localizedName({ name_ar: p.district_name_ar, name_en: p.district_name_en }, lang)}` : ''}
@@ -243,10 +244,10 @@ function ProviderCard({ provider: p, onContact, requester = false, saved = false
     <li className={`card tone-provider p-3 ${p.is_featured ? 'ring-2 ring-amber-400' : ''}`} data-testid="provider-card">
       {/* AYK-414 (the owner): the photo sits beside the name only; everything below uses the card's full width. */}
       <div className="flex gap-3 items-center" data-testid="provider-card-head">
-      <Avatar src={p.avatar} name={p.business_name || p.full_name} />
+      <Avatar src={p.avatar} name={providerName(p)} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <Link to={`/providers/${p.id}`} className="font-bold text-fg truncate">{p.business_name || p.full_name}</Link>
+          <Link to={`/providers/${p.id}`} className="font-bold text-fg truncate">{providerName(p)}</Link>
           {p.is_featured && <span className="px-2 py-0.5 rounded-pill bg-amber-100 text-amber-800 text-[11px] font-bold">👑 {t('for_you.featured')}</span>}
           {p.is_verified && <span className="text-[11px] text-success font-semibold">✓ {t('for_you.verified')}</span>}
           {requester && saved && <span className="text-[12px] text-fg-muted font-semibold" data-testid="in-directory">📇 {t('requester.in_directory')}</span>}
@@ -263,7 +264,7 @@ function ProviderCard({ provider: p, onContact, requester = false, saved = false
           {p.completed_orders > 0 && <span>✅ {t('for_you.completed', { count: p.completed_orders })}</span>}
         </div>
         {/* AYK-366: available (their schedule) and present (app open) apart, and where they work. */}
-        <ProviderStatus availability={p.availability} coverage={p.coverage} name={p.business_name || p.full_name} className="mt-1.5" />
+        <ProviderStatus availability={p.availability} coverage={p.coverage} name={providerName(p)} className="mt-1.5" />
         {/* AYK-377: what they say about their services, opening and closing in place. */}
         <ExpandableText text={p.bio} translated={p.bio_translated} lines={2} className="mt-2" testId="provider-bio" />
         {/* AYK-379: جوال / واتساب (when the provider shows them) / محادثة. AYK-427: shown as buttons.
@@ -280,7 +281,7 @@ function ProviderCard({ provider: p, onContact, requester = false, saved = false
             {requester && !onContact && <ContactButtons size="sm" phone={p.public_phone} whatsapp={p.public_whatsapp} busy={busy} testId="direct-contact"
               intro={intro({ service: localizedJoinedName(p, 'category', i18n.resolvedLanguage) || null })} link={`/providers/${p.id}`}
               onChat={() => run(async () => { const res = await contactDirect(p.id, categoryId); navigate(`/chat/${res.conversation_id}`); })} />}
-            <ShareMenu variant="round" url={providerLink(p.id)} title={p.business_name || p.full_name} text={t('share_provider.message', { name: p.business_name || p.full_name })} testId="card-share" />
+            <ShareMenu variant="round" url={providerLink(p.id)} title={providerName(p)} text={t('share_provider.message', { name: providerName(p) })} testId="card-share" />
           </span>
         </div>
         <BlockedNotice message={problem} otherId={p.id} onUnblocked={() => setProblem('')} />
