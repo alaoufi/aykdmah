@@ -412,6 +412,8 @@
     "code_confirm": "ኮዱን አረጋግጥ",
     "who_are_you": "አገልግሎት ጠያቂ ነዎት ወይስ አገልግሎት ሰጪ?",
     "own_profession_label": "ሙያዬን አላገኘሁም? እዚህ ይጻፉ",
+    "provider_name_label": "ስምዎ",
+    "provider_name_hint": "ስምዎን ብቻ ይጻፉ፤ ሙያዎን ከታች ካለው ዝርዝር ይምረጡ።",
     "own_profession_send": "ላክ",
     "own_profession_message": "ሙያዬ በዝርዝሩ ውስጥ የለም፣ እባክዎ ያክሉት፦ {{name}}",
     "sms_otp": "የማረጋገጫ ኮድዎ፦ {{code}}\nይህን ኮድ ለማንም አያጋሩ\ntrbhh.sa"
@@ -886,6 +888,7 @@
     "venue_point_set": "የአገልግሎት ቦታው ተወስኗል፦",
     "venue_point_required": "የአገልግሎት ቦታዎን በካርታው ላይ ይወስኑ፣ ወይም «ቋሚ ቦታ የለኝም፣ ወደ ደንበኛው እሄዳለሁ»ን ይምረጡ።",
     "professions": "የሚሰጧቸው ሙያዎች",
+    "profession_line_label": "ሙያ",
     "professions_hint": "አንድ ወይም ከዚያ በላይ ሙያ ይምረጡ፤ አገልግሎቶቻቸው በራሳቸው ይመረጣሉ። የማይሰጡትን ለማስወገድ «አገልግሎቶች»ን ይጫኑ።",
     "professions_required": "ቢያንስ አንድ ሙያ ይምረጡ።",
     "edit_services": "አገልግሎቶች",

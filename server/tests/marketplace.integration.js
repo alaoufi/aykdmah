@@ -301,7 +301,9 @@ if (!databaseName) {
     await db.query("INSERT INTO provider_profiles (user_id, business_name, category_id, rating_avg, rating_count) VALUES (?, 'مؤسسة الإتقان', ?, 4.8, 12)", [shared, cat.id]);
     const card = await page(`/providers/${shared}`);
     assert.equal(card.status, 200);
-    assert.ok(card.html.includes(`<title>مؤسسة الإتقان — ${cat.name_ar} | أي خدمة</title>`), 'business name and profession in the title');
+    // AYK-555: the name is the person's own name; the old business name is no longer the page's name.
+    assert.ok(card.html.includes(`<title>مصطفى — ${cat.name_ar} | أي خدمة</title>`), 'the person\'s name and the profession in the title');
+    assert.ok(!card.html.includes('مؤسسة الإتقان'), 'the old business name is not shown');
     assert.ok(card.html.includes('⭐ 4.8 (12 تقييم)'), 'rating in the description');
     assert.match(card.html, /<meta name="robots" content="noindex" \/>/);
     assert.ok(!(await (await fetch(`${base}/seo/sitemap.xml`)).text()).includes(`/providers/${shared}`), 'not in the sitemap');

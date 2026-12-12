@@ -412,6 +412,8 @@
     "code_confirm": "Kodu onayla",
     "who_are_you": "Hizmet arayan mısınız, hizmet veren mi?",
     "own_profession_label": "Mesleğimi bulamadım? Buraya yazın",
+    "provider_name_label": "Adınız",
+    "provider_name_hint": "Yalnızca adınızı yazın. Mesleğinizi aşağıdaki listeden seçin.",
     "own_profession_send": "Gönder",
     "own_profession_message": "Mesleğim listede yok, lütfen ekleyin: {{name}}",
     "sms_otp": "Doğrulama kodunuz: {{code}}\nBu kodu kimseyle paylaşmayın\ntrbhh.sa"
@@ -886,6 +888,7 @@
     "venue_point_set": "Hizmet yeri belirlendi:",
     "venue_point_required": "Hizmet yerinizi haritada belirleyin ya da «Sabit bir yerim yok, müşteriye ben giderim» seçeneğini seçin.",
     "professions": "Verdiğiniz meslekler",
+    "profession_line_label": "Meslek",
     "professions_hint": "Bir veya daha fazla meslek seçin; hizmetleri otomatik seçilir. Vermediklerinizi kaldırmak için «Hizmetler»e dokunun.",
     "professions_required": "En az bir meslek seçin.",
     "edit_services": "Hizmetler",

@@ -208,7 +208,7 @@ export default function RegisterPage() {
         </div>
 
         {choice === 'provider' && <div className="space-y-3" data-testid="register-provider-step">
-          <Input id="register-full-name" label={t('auth.full_name')} required minLength={2} maxLength={150} autoComplete="name"
+          <Input id="register-full-name" label={t('auth.provider_name_label')} hint={t('auth.provider_name_hint')} required minLength={2} maxLength={150} autoComplete="name"
             value={providerName} onChange={e => { setProviderName(e.target.value); setProviderError(''); }} data-testid="register-full-name" />
           <ProfessionsPicker serviceIds={serviceIds} onChange={ids => { setServiceIds(ids); setProviderError(''); }} />
           <Input id="register-own-profession" label={t('auth.own_profession_label')} maxLength={80}

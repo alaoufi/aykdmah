@@ -412,6 +412,8 @@
     "code_confirm": "Confirm code",
     "who_are_you": "Are you a service requester or a service provider?",
     "own_profession_label": "Didn't find my profession? Write it here",
+    "provider_name_label": "Your name",
+    "provider_name_hint": "Enter your name only. You’ll pick your profession from the list below.",
     "own_profession_send": "Send",
     "own_profession_message": "My profession is not in the list, please add it: {{name}}",
     "sms_otp": "Your verification code is: {{code}}\nDo not share this code with anyone\ntrbhh.sa"
@@ -886,6 +888,7 @@
     "venue_point_set": "Service location set:",
     "venue_point_required": "Pick your service location on the map, or choose “I go to the client”.",
     "professions": "Your professions",
+    "profession_line_label": "Profession",
     "professions_hint": "Pick one or more professions; their services are selected for you. Tap “Services” to untick what you don't offer.",
     "professions_required": "Choose at least one profession.",
     "edit_services": "Services",

@@ -412,6 +412,8 @@
     "code_confirm": "Kumpirmahin ang code",
     "who_are_you": "Ikaw ba ay humihingi ng serbisyo o nagbibigay ng serbisyo?",
     "own_profession_label": "Hindi nakita ang aking propesyon? Isulat dito",
+    "provider_name_label": "Ang pangalan mo",
+    "provider_name_hint": "Pangalan mo lang ang ilagay. Piliin ang propesyon mo sa listahan sa ibaba.",
     "own_profession_send": "Ipadala",
     "own_profession_message": "Wala sa listahan ang aking propesyon, pakidagdag: {{name}}",
     "sms_otp": "Ang iyong verification code ay: {{code}}\nHuwag ibahagi ang code na ito kaninuman\ntrbhh.sa"
@@ -886,6 +888,7 @@
     "venue_point_set": "Naitakda ang lugar ng serbisyo:",
     "venue_point_required": "Itakda sa mapa ang lugar ng iyong serbisyo, o piliin ang «Walang permanenteng lugar, ako ang pupunta sa kliyente».",
     "professions": "Mga trabahong ginagawa mo",
+    "profession_line_label": "Propesyon",
     "professions_hint": "Pumili ng isa o higit pang trabaho, at awtomatikong mapipili ang mga serbisyo nito. Pindutin ang «Mga serbisyo» para alisin ang hindi mo ginagawa.",
     "professions_required": "Pumili ng kahit isang trabaho.",
     "edit_services": "Mga serbisyo",

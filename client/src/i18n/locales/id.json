@@ -412,6 +412,8 @@
     "code_confirm": "Konfirmasi kode",
     "who_are_you": "Apakah Anda pencari layanan atau penyedia layanan?",
     "own_profession_label": "Profesi saya tidak ada? Tulis di sini",
+    "provider_name_label": "Nama Anda",
+    "provider_name_hint": "Tulis nama Anda saja. Pilih profesi Anda dari daftar di bawah.",
     "own_profession_send": "Kirim",
     "own_profession_message": "Profesi saya tidak ada di daftar, mohon ditambahkan: {{name}}",
     "sms_otp": "Kode verifikasi Anda: {{code}}\nJangan bagikan kode ini kepada siapa pun\ntrbhh.sa"
@@ -886,6 +888,7 @@
     "venue_point_set": "Lokasi tempat layanan ditentukan:",
     "venue_point_required": "Tentukan lokasi tempat layanan di peta, atau pilih «Saya datang ke pelanggan».",
     "professions": "Profesi Anda",
+    "profession_line_label": "Profesi",
     "professions_hint": "Pilih satu atau lebih profesi; layanannya dipilihkan untuk Anda. Ketuk “Layanan” untuk menghapus yang tidak Anda tawarkan.",
     "professions_required": "Pilih minimal satu profesi.",
     "edit_services": "Layanan",

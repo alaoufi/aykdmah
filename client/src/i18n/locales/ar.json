@@ -412,6 +412,8 @@
     "code_confirm": "تأكيد الرمز",
     "who_are_you": "هل أنت طالب خدمة أم مقدم خدمة؟",
     "own_profession_label": "لم أجد مهنتي، اكتبها هنا",
+    "provider_name_label": "اسمك",
+    "provider_name_hint": "اكتب اسمك فقط، وتختار مهنتك من القائمة أدناه.",
     "own_profession_send": "أرسل",
     "own_profession_message": "مهنتي غير موجودة في القائمة، أرجو إضافتها: {{name}}",
     "sms_otp": "رمز التحقق الخاص بك هو: {{code}}\nلا تشارك الرمز مع شخص آخر\ntrbhh.sa"
@@ -886,6 +888,7 @@
     "venue_point_set": "حُدد موقع مكان الخدمة:",
     "venue_point_required": "حدّد موقع مكان تقديم الخدمة على الخريطة، أو اختر «أنتقل إلى طالب الخدمة».",
     "professions": "المهن التي تقدمها",
+    "profession_line_label": "المهنة",
     "professions_hint": "اختر مهنة أو أكثر، فتُحدَّد خدماتها تلقائيًا. اضغط «الخدمات» لإلغاء ما لا تقدمه.",
     "professions_required": "اختر مهنة واحدة على الأقل.",
     "edit_services": "الخدمات",

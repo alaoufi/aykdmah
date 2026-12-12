@@ -97,7 +97,7 @@ export default function ProviderProfilePage() {
             <h1 className="text-lg font-extrabold text-fg truncate" data-testid="provider-name">{name}</h1>
             {/* AYK-555 (the owner: «فصل الاسم عن المهنة»): the profession on its own line, never inside the name. */}
             {Array.isArray(provider.professions) && provider.professions.length > 0 && (
-              <div className="text-[13px] text-fg-muted font-semibold" data-testid="provider-professions">
+              <div className="text-[13px] text-fg-muted font-semibold" data-testid="provider-professions" title={t('provider.profession_line_label')} aria-label={t('provider.profession_line_label')}>
                 🛠️ {provider.professions.map(p => localizedName(p, i18n.resolvedLanguage || 'ar')).join('، ')}
               </div>
             )}
