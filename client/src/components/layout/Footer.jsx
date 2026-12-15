@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import StoreBadges from '../home/StoreBadges';
 import usePublicSettings, { subscriptionsOn, footerStatsOn } from '../../hooks/usePublicSettings';
 import AdSlot from '../ads/AdSlot';
-import AdminPanelLink from './AdminPanelLink';
 import VisitorCounter from './VisitorCounter';
 import MemberCounts from './MemberCounts';
 import SupportWhatsApp from '../support/SupportWhatsApp';
@@ -13,7 +12,8 @@ export default function Footer() {
   const { t } = useTranslation();
   const { settings } = usePublicSettings();
   const year = new Date().getFullYear();
-  const showStats = footerStatsOn(settings);
+  // AYK-560: the visitors switch (visitors_public) hides the group too, for everyone, as the owner expects of it.
+  const showStats = footerStatsOn(settings) && ![false, 'false', 0, '0'].includes(settings?.visitors_public ?? true);
   const contacts = [settings.support_phone, settings.support_email].filter(Boolean);
   // «للاستفسار» with the support WhatsApp number from the admin settings (AYK-214).
   const inquiry = String(settings.support_whatsapp || '').trim();
@@ -110,10 +110,7 @@ export default function Footer() {
             )}
             </span>}
           </div>
-          <div className="flex items-center gap-4">
-            {/* Only accounts with admin rights see the admin link (AYK-210); /admin/login stays reachable by its address. */}
-            <AdminPanelLink className="text-white/75 hover:text-white transition bg-transparent border-0 p-0 cursor-pointer" />
-          </div>
+          {/* AYK-560 (the owner: «اخفي الادارة ليس مكانها»): no admin link in the footer; it stays in the account menu and the profile page. */}
         </div>
       </div>
     </footer>

@@ -52,6 +52,20 @@ for (const viewport of wanted) {
   check(`${label}: the footer itself is still there`, (await hidden.locator('footer').count()) > 0, '');
   check(`${label}: no page errors when hidden`, hidden.errors.length === 0, hidden.errors.slice(0, 2).join(' | '));
   await hidden.context().close();
+
+  // AYK-560: the visitors switch (visitors_public = false) hides the same group, and the footer has no admin link.
+  const off = await openAs({ viewport });
+  await off.route('**/api/settings/public', async (route) => {
+    const res = await route.fetch(); const body = await res.json();
+    body.data = { ...(body.data || {}), visitors_public: false, footer_stats_visible: true };
+    await route.fulfill({ response: res, json: body });
+  });
+  await goto(off, '/');
+  await off.locator('footer').first().waitFor({ state: 'attached', timeout: 30000 });
+  await settle(off, 1500);
+  check(`${label}: the visitors switch off hides the whole group`, (await off.getByTestId('member-counts').count()) + (await off.getByTestId('visitor-counter').count()) + (await off.getByTestId('footer-copyright').count()) === 0, '');
+  check(`${label}: no admin link in the footer`, (await off.locator('footer [data-testid="open-admin-panel"]').count()) === 0, '');
+  await off.context().close();
 }
 await close();
 saveReport('ui-members');
