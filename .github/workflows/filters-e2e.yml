@@ -48,6 +48,8 @@ jobs:
         env:
           VITE_REALTIME_MODE: polling
       - run: npx playwright install --with-deps chromium
+      # ui-admin.e2e.mjs counts the exported PDF's pages with pdfinfo; the runner image does not ship it (maintenance 2026-12-15).
+      - run: sudo apt-get install -y --no-install-recommends poppler-utils && pdfinfo -v
       - name: Filter tests (API against the database, then the browser on three screen sizes)
         run: npm run test:filters
         env:
