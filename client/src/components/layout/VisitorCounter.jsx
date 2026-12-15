@@ -8,7 +8,7 @@ import api from '../../services/api';
 const PING_MS = 2 * 60 * 1000;
 const RETURN_MS = 5 * 60 * 1000; // away this long (in the background), coming back counts as a new entry
 
-export default function VisitorCounter({ className = '' }) {
+export default function VisitorCounter({ className = '', hidden = false }) {
   const { t, i18n } = useTranslation();
   const [data, setData] = useState(null);
 
@@ -33,7 +33,7 @@ export default function VisitorCounter({ className = '' }) {
     return () => { active = false; clearInterval(timer); document.removeEventListener('visibilitychange', ping); };
   }, []);
 
-  if (!data?.visible) return null;
+  if (hidden || !data?.visible) return null;
   const n = (v) => Number(v || 0).toLocaleString(i18n.resolvedLanguage);
   return (
     <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] ${className}`} data-testid="visitor-counter">

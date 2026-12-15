@@ -34,17 +34,21 @@ for (const viewport of wanted) {
   check(`${label}: no page errors`, page.errors.length === 0, page.errors.slice(0, 2).join(' | '));
   await page.context().close();
 
-  // AYK-559: hidden from the admin settings (members_counts_public = false), the line is gone and the rest of the footer stays.
+  // AYK-559: hidden from the admin settings (footer_stats_visible = false), the whole group is gone and the rest of the footer stays.
   const hidden = await openAs({ viewport });
   await hidden.route('**/api/settings/public', async (route) => {
     const res = await route.fetch(); const body = await res.json();
-    body.data = { ...(body.data || {}), members_counts_public: false };
+    body.data = { ...(body.data || {}), footer_stats_visible: false };
     await route.fulfill({ response: res, json: body });
   });
+  let visitPosts = 0;
+  hidden.on('request', (r) => { if (r.method() === 'POST' && r.url().endsWith('/api/visits')) visitPosts += 1; });
   await goto(hidden, '/');
-  await hidden.getByTestId('app-version').or(hidden.locator('footer')).first().waitFor({ state: 'attached', timeout: 30000 });
+  await hidden.locator('footer').first().waitFor({ state: 'attached', timeout: 30000 });
   await settle(hidden, 1500);
   check(`${label}: hidden by the setting, the counts are not in the page`, (await hidden.getByTestId('member-counts').count()) === 0, '');
+  check(`${label}: hidden by the setting, no visitors counter, copyright or version`, (await hidden.getByTestId('visitor-counter').count()) + (await hidden.getByTestId('footer-copyright').count()) + (await hidden.getByTestId('app-version').count()) === 0, '');
+  check(`${label}: hidden, the visit is still counted`, visitPosts > 0, String(visitPosts));
   check(`${label}: the footer itself is still there`, (await hidden.locator('footer').count()) > 0, '');
   check(`${label}: no page errors when hidden`, hidden.errors.length === 0, hidden.errors.slice(0, 2).join(' | '));
   await hidden.context().close();

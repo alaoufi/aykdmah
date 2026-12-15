@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StoreBadges from '../home/StoreBadges';
-import usePublicSettings, { subscriptionsOn, membersCountsOn } from '../../hooks/usePublicSettings';
+import usePublicSettings, { subscriptionsOn, footerStatsOn } from '../../hooks/usePublicSettings';
 import AdSlot from '../ads/AdSlot';
 import AdminPanelLink from './AdminPanelLink';
 import VisitorCounter from './VisitorCounter';
@@ -13,6 +13,7 @@ export default function Footer() {
   const { t } = useTranslation();
   const { settings } = usePublicSettings();
   const year = new Date().getFullYear();
+  const showStats = footerStatsOn(settings);
   const contacts = [settings.support_phone, settings.support_email].filter(Boolean);
   // «للاستفسار» with the support WhatsApp number from the admin settings (AYK-214).
   const inquiry = String(settings.support_whatsapp || '').trim();
@@ -91,9 +92,12 @@ export default function Footer() {
             {!isHiddenText(t('footer.branch_of_before')) && <div className="mb-1" data-testid="footer-branch-line">
               {t('footer.branch_of_before')} <a href="https://trbhh.sa" target="_blank" rel="noopener" className="text-white/80 hover:text-white underline font-bold">{t('footer.parent_site')}</a>
             </div>}
-            {/* AYK-559: the owner hides or shows these numbers from the admin settings (members_counts_public). */}
-            {membersCountsOn(settings) && <MemberCounts className="mb-1 text-white/70" />}
-            <VisitorCounter className="mb-1 text-white/70" />
+            {/* AYK-559 (the owner: «كل هذه المجموعة تخفى مع مفتاح»): one admin switch (footer_stats_visible) hides the whole
+                group for everyone: the counts, the visitors counter, the copyright and the version. Visits are still
+                counted while it is hidden (the counter stays mounted and only draws nothing). */}
+            {showStats && <MemberCounts className="mb-1 text-white/70" />}
+            <VisitorCounter className="mb-1 text-white/70" hidden={!showStats} />
+            {showStats && <span data-testid="footer-copyright">
             © {year} {t('common.brand')}. {t('footer.all_rights_reserved')}.
             {/* The deployed release (commit and date), set by deploy/setup-server.sh. */}
             {import.meta.env.VITE_APP_VERSION && (
@@ -104,6 +108,7 @@ export default function Footer() {
                     release without the stores. The app's own number stays in the admin devices log. */}
               </span>
             )}
+            </span>}
           </div>
           <div className="flex items-center gap-4">
             {/* Only accounts with admin rights see the admin link (AYK-210); /admin/login stays reachable by its address. */}

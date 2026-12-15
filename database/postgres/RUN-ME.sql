@@ -7088,6 +7088,12 @@ CREATE TABLE IF NOT EXISTS ui_text_hidden (
 );
 INSERT INTO schema_migrations(name) VALUES ('131_ui_text_hidden.sql');
 
+-- migrations/132_footer_stats_visible.sql
+INSERT INTO settings (setting_key, setting_value, setting_type, setting_group, is_public, description)
+VALUES ('footer_stats_visible', 'true', 'boolean', 'general', 1, 'إظهار مجموعة أسفل الموقع: عدد طالبي ومقدمي الخدمة وعداد الزوار وسطر الحقوق والإصدار')
+ON CONFLICT (setting_key) DO NOTHING;
+INSERT INTO schema_migrations(name) VALUES ('132_footer_stats_visible.sql');
+
 -- updated_at triggers and monotonic sequence synchronization.
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
 BEGIN NEW.updated_at = CURRENT_TIMESTAMP; RETURN NEW; END;

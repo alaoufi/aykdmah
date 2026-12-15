@@ -47,5 +47,6 @@ export function csvToList(value, fallback = '') {
 export const presenceOn = settings => ![false, 'false', 0, '0'].includes(settings?.presence_visible ?? true);
 export const availabilityOn = settings => ![false, 'false', 0, '0'].includes(settings?.availability_visible ?? true);
 
-// AYK-559: the footer's numbers of clients and providers show unless the administration hides them.
-export const membersCountsOn = settings => ![false, 'false', 0, '0'].includes(settings?.members_counts_public ?? true);
+// AYK-559: the group at the bottom of every page (clients and providers, visitors, copyright and version) shows
+// unless the administration hides it.
+export const footerStatsOn = settings => ![false, 'false', 0, '0'].includes(settings?.footer_stats_visible ?? true);
