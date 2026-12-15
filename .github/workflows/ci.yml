@@ -1,13 +1,17 @@
 name: Ay Khidma checks
 on:
-  # Only the branch the server deploys, pull requests and a manual run (AYK-236): pushes to backup
-  # and work branches no longer spend Actions minutes.
-  push:
-    branches: [claude/deploy-setup]
+  # AYK-557: no push trigger (deploy.yml and android-release.yml run these checks once per release
+  # through workflow_call); pull requests run them once, docs-only changes do not run them.
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   workflow_dispatch:
   # AYK-305: the deploy workflow runs these same checks first.
   workflow_call:
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:

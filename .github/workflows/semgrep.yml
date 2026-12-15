@@ -2,10 +2,14 @@ name: Semgrep
 # AYK-497: static rules for the mistakes the filters audit found (.semgrep/filters.yml) plus the community JavaScript rules.
 # Reports only; it does not hold back a deployment.
 on:
-  push:
-    branches: [claude/deploy-setup]
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   workflow_dispatch:
+concurrency:
+  group: semgrep-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

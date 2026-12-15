@@ -3,9 +3,10 @@ name: Filters end-to-end
 # a tablet and a computer, on a disposable database with a large seeded data set. It never touches production.
 # Runs after every update of the deploy branch and on pull requests; it does not hold back a deployment.
 on:
-  push:
-    branches: [claude/deploy-setup]
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   workflow_dispatch:
 permissions:
   contents: read
