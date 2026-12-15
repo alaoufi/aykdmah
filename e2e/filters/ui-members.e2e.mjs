@@ -33,6 +33,21 @@ for (const viewport of wanted) {
   check(`${label}: no sideways scrolling`, overflow, '');
   check(`${label}: no page errors`, page.errors.length === 0, page.errors.slice(0, 2).join(' | '));
   await page.context().close();
+
+  // AYK-559: hidden from the admin settings (members_counts_public = false), the line is gone and the rest of the footer stays.
+  const hidden = await openAs({ viewport });
+  await hidden.route('**/api/settings/public', async (route) => {
+    const res = await route.fetch(); const body = await res.json();
+    body.data = { ...(body.data || {}), members_counts_public: false };
+    await route.fulfill({ response: res, json: body });
+  });
+  await goto(hidden, '/');
+  await hidden.getByTestId('app-version').or(hidden.locator('footer')).first().waitFor({ state: 'attached', timeout: 30000 });
+  await settle(hidden, 1500);
+  check(`${label}: hidden by the setting, the counts are not in the page`, (await hidden.getByTestId('member-counts').count()) === 0, '');
+  check(`${label}: the footer itself is still there`, (await hidden.locator('footer').count()) > 0, '');
+  check(`${label}: no page errors when hidden`, hidden.errors.length === 0, hidden.errors.slice(0, 2).join(' | '));
+  await hidden.context().close();
 }
 await close();
 saveReport('ui-members');

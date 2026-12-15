@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StoreBadges from '../home/StoreBadges';
-import usePublicSettings, { subscriptionsOn } from '../../hooks/usePublicSettings';
+import usePublicSettings, { subscriptionsOn, membersCountsOn } from '../../hooks/usePublicSettings';
 import AdSlot from '../ads/AdSlot';
 import AdminPanelLink from './AdminPanelLink';
 import VisitorCounter from './VisitorCounter';
@@ -91,7 +91,8 @@ export default function Footer() {
             {!isHiddenText(t('footer.branch_of_before')) && <div className="mb-1" data-testid="footer-branch-line">
               {t('footer.branch_of_before')} <a href="https://trbhh.sa" target="_blank" rel="noopener" className="text-white/80 hover:text-white underline font-bold">{t('footer.parent_site')}</a>
             </div>}
-            <MemberCounts className="mb-1 text-white/70" />
+            {/* AYK-559: the owner hides or shows these numbers from the admin settings (members_counts_public). */}
+            {membersCountsOn(settings) && <MemberCounts className="mb-1 text-white/70" />}
             <VisitorCounter className="mb-1 text-white/70" />
             © {year} {t('common.brand')}. {t('footer.all_rights_reserved')}.
             {/* The deployed release (commit and date), set by deploy/setup-server.sh. */}
