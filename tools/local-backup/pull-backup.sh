@@ -3,14 +3,51 @@
 # (سلامة التنزيل، فك التشفير بمفتاحك، بصمات الملفات، قاعدة البيانات، الكود)، وتحتفظ بآخر عدد من النسخ.
 # تبقى النسخة مشفرة على جهازك: لو ضاع الجهاز أو اخترق فلا تُقرأ بدون المفتاح.
 # يعمل على Linux وMac وWindows (Git Bash أو WSL). يحتاج: rclone وopenssl وtar.
-#   bash pull-backup.sh "D:/نسخ-أي-خدمة" [ملف-المفتاح]
+#   bash pull-backup.sh                 (يسألك أين تحفظ، ثم عن ملف المفتاح للتحقق)
+#   bash pull-backup.sh restore         (يسألك أين النسخ، وأيها، وأين المفتاح، وأين يفكّها)
+#   bash pull-backup.sh "D:/نسخ" [ملف-المفتاح]   (بلا أسئلة، لمن يريد جدولته)
 # المفتاح (للتحقق فقط) لا يُحفظ ولا يُنسخ: اتركه في مدير كلمات المرور وأعطِ مساره عند التحقق.
 # مفتاح القراءة من R2 (Object Read only) يُسأل عنه أول مرة ويُحفظ في ~/.aykdmh-r2-read.env (صلاحية لك فقط).
 set -euo pipefail
-DEST="${1:-${AYK_BACKUP_DIR:-}}"; KEYFILE="${2:-${AYK_BACKUP_KEY:-}}"
-[[ -n "$DEST" ]] || { echo "اكتب مجلد الحفظ: bash pull-backup.sh <المجلد> [ملف-المفتاح]"; exit 1; }
+MODE="pull"; if [[ "${1:-}" == "restore" ]]; then MODE="restore"; shift; fi
+norm() { # يقبل مسارًا بأي شكل (علامات اقتباس، شرطة معكوسة) ويحوّله لمسار Git Bash
+  local x="$1"; x="${x%\"}"; x="${x#\"}"; x="${x//\\//}"
+  if command -v cygpath > /dev/null && [[ "$x" =~ ^[A-Za-z]: ]]; then x="$(cygpath -u "$x")"; fi
+  printf '%s' "$x"
+}
+ask() { local a; read -r -p "$1" a; printf '%s' "$(norm "$a")"; }
 KEEP="${KEEP:-30}"; CONF="${AYK_R2_ENV:-$HOME/.aykdmh-r2-read.env}"
+
+if [[ "$MODE" == "restore" ]]; then
+  # استعادة: يسألك أين النسخ، ثم أيها، ثم أين يفكّها
+  DEST="${1:-${AYK_BACKUP_DIR:-}}"; [[ -n "$DEST" ]] || DEST="$(ask 'أين مجلد النسخ الاحتياطية على جهازك؟ (الصق المسار): ')"
+  DEST="$(norm "$DEST")"; [[ -d "$DEST" ]] || { echo "المجلد غير موجود: $DEST"; exit 1; }
+  mapfile -t files < <(ls -1 "$DEST"/*.tar.enc 2>/dev/null | sort -r)
+  [[ ${#files[@]} -gt 0 ]] || { echo "لا توجد نسخ (*.tar.enc) في $DEST"; exit 1; }
+  echo "النسخ الموجودة (الأحدث أولًا):"
+  for i in "${!files[@]}"; do printf '  %d) %s (%s)\n' "$((i+1))" "$(basename "${files[$i]}")" "$(du -h "${files[$i]}" | cut -f1)"; done
+  read -r -p "اختر رقم النسخة [1]: " n; n="${n:-1}"
+  [[ "$n" =~ ^[0-9]+$ && "$n" -ge 1 && "$n" -le ${#files[@]} ]] || { echo "رقم غير صحيح"; exit 1; }
+  chosen="${files[$((n-1))]}"
+  KEYFILE="$(ask 'أين ملف مفتاح التشفير؟ (الصق المسار): ')"; [[ -s "$KEYFILE" ]] || { echo "ملف المفتاح غير موجود: $KEYFILE"; exit 1; }
+  OUT="$(ask 'أين تريد فك النسخة؟ (مجلد جديد أو فارغ): ')"; [[ -n "$OUT" ]] || { echo "لم تحدد مجلدًا"; exit 1; }
+  mkdir -p "$OUT"; [[ -z "$(ls -A "$OUT")" ]] || { echo "المجلد ليس فارغًا: $OUT (اختر مجلدًا فارغًا حتى لا يختلط شيء)"; exit 1; }
+  openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass "file:$KEYFILE" -in "$chosen" | tar xf - -C "$OUT" \
+    || { echo "فشل فك التشفير: المفتاح خاطئ أو النسخة تالفة"; exit 1; }
+  set_dir="$(find "$OUT" -mindepth 1 -maxdepth 1 -type d | head -1)"
+  (cd "$set_dir" && sha256sum -c --quiet SHA256SUMS) || { echo "بصمة ملف لا تطابق: النسخة تالفة"; exit 1; }
+  echo "تم فك النسخة وبصمات كل الملفات سليمة: $set_dir"
+  echo "محتواها: $(ls "$set_dir" | tr '\n' ' ')"
+  echo "خطوات إعادة بناء الموقع منها: $set_dir/README-RESTORE.md"
+  exit 0
+fi
+
+DEST="${1:-${AYK_BACKUP_DIR:-}}"; KEYFILE="${2:-${AYK_BACKUP_KEY:-}}"
+[[ -n "$DEST" ]] || DEST="$(ask 'أين تريد حفظ النسخة؟ (الصق مسار المجلد): ')"
+DEST="$(norm "$DEST")"; [[ -n "$DEST" ]] || { echo "لم تحدد مجلدًا"; exit 1; }
 mkdir -p "$DEST"; DEST="$(cd "$DEST" && pwd)"
+if [[ -z "$KEYFILE" && -t 0 ]]; then KEYFILE="$(ask 'ملف المفتاح للتحقق من النسخة (اضغط Enter للتخطي): ')"; fi
+KEYFILE="$(norm "$KEYFILE")"
 
 # مصدر اختبار محلي بدل R2 (لاختبار السكربت نفسه فقط)
 if [[ -n "${SOURCE_DIR:-}" ]]; then
