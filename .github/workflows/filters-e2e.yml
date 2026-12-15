@@ -1,7 +1,7 @@
 name: Filters end-to-end
 # AYK-496: every list filter of the site, checked against the database and in a real browser (Playwright) on a phone,
 # a tablet and a computer, on a disposable database with a large seeded data set. It never touches production.
-# Runs after every update of the deploy branch and on pull requests; it does not hold back a deployment.
+# Runs on pull requests and on demand (AYK-557), once per version; it does not hold back a deployment.
 on:
   pull_request:
     paths-ignore:
@@ -49,6 +49,8 @@ jobs:
         env:
           VITE_REALTIME_MODE: polling
       - run: npx playwright install --with-deps chromium
+      # ui-admin.e2e.mjs counts the exported PDF's pages with pdfinfo; the runner image does not ship it (maintenance 2026-12-15).
+      - run: sudo apt-get install -y --no-install-recommends poppler-utils && pdfinfo -v
       - name: Filter tests (API against the database, then the browser on three screen sizes)
         run: npm run test:filters
         env:

@@ -23,9 +23,10 @@ for (const viewport of wanted) {
   const bytes = fs.readFileSync(file);
   check(`UI admin export ${viewport}: the download is named with today's date`, /^aykdmh-stats-\d{4}-\d{2}-\d{2}\.pdf$/.test(download.suggestedFilename()), download.suggestedFilename());
   check(`UI admin export ${viewport}: a PDF file with content`, bytes.subarray(0, 5).toString() === '%PDF-' && bytes.length > 20000, `${bytes.length} bytes`);
-  let pages = 0;
-  try { pages = Number((execFileSync('pdfinfo', [file]).toString().match(/Pages:\s+(\d+)/) || [])[1]); } catch (_) { /* pdfinfo missing */ }
-  check(`UI admin export ${viewport}: A4 pages`, pages >= 1 && pages <= 3, `pages ${pages}`);
+  // pdfinfo (poppler-utils) must be installed: the CI workflow installs it. A missing tool is reported as such, not as «0 pages».
+  let pages = 0; let why = '';
+  try { pages = Number((execFileSync('pdfinfo', [file]).toString().match(/Pages:\s+(\d+)/) || [])[1]); } catch (error) { why = error.code === 'ENOENT' ? ' — pdfinfo is not installed (apt-get install poppler-utils)' : ` — pdfinfo: ${error.message}`; }
+  check(`UI admin export ${viewport}: A4 pages`, pages >= 1 && pages <= 3, `pages ${pages}${why}`);
   check(`UI admin export ${viewport}: no page errors`, page.errors.length === 0, page.errors.slice(0, 2).join(' | '));
   if (process.env.KEEP_PDF) fs.copyFileSync(file, path.join(process.env.KEEP_PDF, `dashboard-${viewport}.pdf`));
   fs.rmSync(file, { force: true });
