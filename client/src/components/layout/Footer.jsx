@@ -99,16 +99,17 @@ export default function Footer() {
             <VisitorCounter className="mb-1 text-white/70" hidden={!showStats} />
             {showStats && <span data-testid="footer-copyright">
             © {year} {t('common.brand')}. {t('footer.all_rights_reserved')}.
+            </span>}
+            {/* AYK-562 (the owner: «رقم الإصدار ضروري يظهر»): the version always shows, also while the group is hidden. */}
             {/* The deployed release (commit and date), set by deploy/setup-server.sh. */}
             {import.meta.env.VITE_APP_VERSION && (
-              <span className="ms-2 text-white/40 text-[11px]" data-testid="app-version">
-                · {t('footer.version')} <span dir="ltr" title={import.meta.env.VITE_APP_BUILD || undefined}>{import.meta.env.VITE_APP_VERSION}</span>
+              <span className={`${showStats ? 'ms-2 ' : ''}text-white/40 text-[11px]`} data-testid="app-version">
+                {showStats ? '· ' : ''}{t('footer.version')} <span dir="ltr" title={import.meta.env.VITE_APP_BUILD || undefined}>{import.meta.env.VITE_APP_VERSION}</span>
                 {/* One number for everyone, the site's (owner's decision, AYK-284): what people use is the
                     site, on the web and inside the Android and iPhone apps alike, and it changes with every
                     release without the stores. The app's own number stays in the admin devices log. */}
               </span>
             )}
-            </span>}
           </div>
           {/* AYK-560 (the owner: «اخفي الادارة ليس مكانها»): no admin link in the footer; it stays in the account menu and the profile page. */}
         </div>

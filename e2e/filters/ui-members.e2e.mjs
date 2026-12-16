@@ -29,6 +29,7 @@ for (const viewport of wanted) {
     return { members: Boolean(members), above: visitors ? Boolean(members.compareDocumentPosition(visitors) & Node.DOCUMENT_POSITION_FOLLOWING) : true };
   });
   check(`${label}: the counts sit above the visitors counter`, order.members && order.above, JSON.stringify(order));
+  const page0Version = await page.getByTestId('app-version').count();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   check(`${label}: no sideways scrolling`, overflow, '');
   check(`${label}: no page errors`, page.errors.length === 0, page.errors.slice(0, 2).join(' | '));
@@ -47,7 +48,9 @@ for (const viewport of wanted) {
   await hidden.locator('footer').first().waitFor({ state: 'attached', timeout: 30000 });
   await settle(hidden, 1500);
   check(`${label}: hidden by the setting, the counts are not in the page`, (await hidden.getByTestId('member-counts').count()) === 0, '');
-  check(`${label}: hidden by the setting, no visitors counter, copyright or version`, (await hidden.getByTestId('visitor-counter').count()) + (await hidden.getByTestId('footer-copyright').count()) + (await hidden.getByTestId('app-version').count()) === 0, '');
+  check(`${label}: hidden by the setting, no visitors counter or copyright`, (await hidden.getByTestId('visitor-counter').count()) + (await hidden.getByTestId('footer-copyright').count()) === 0, '');
+  // AYK-562: the version number always shows (when the build carries one).
+  check(`${label}: hidden, the version number still shows`, (await hidden.getByTestId('app-version').count()) === page0Version && (page0Version === 1 || !process.env.AYK_EXPECT_VERSION), '');
   check(`${label}: hidden, the visit is still counted`, visitPosts > 0, String(visitPosts));
   check(`${label}: the footer itself is still there`, (await hidden.locator('footer').count()) > 0, '');
   check(`${label}: no page errors when hidden`, hidden.errors.length === 0, hidden.errors.slice(0, 2).join(' | '));
