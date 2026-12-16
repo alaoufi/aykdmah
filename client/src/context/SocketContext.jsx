@@ -41,7 +41,9 @@ export function SocketProvider({ children }) {
 
     // Tell the server whether the app is on screen (AYK-125): while it is, a new message is not
     // also sent as a phone notification, which made it sound twice.
-    const reportVisible = () => { if (sock.connected) sock.emit('app:visible', document.visibilityState === 'visible'); };
+    const reportVisible = () => { if (sock.connected) sock.emit('app:visible', document.visibilityState === 'visible', 2); };
+    // AYK-561: the server asks before skipping a phone alert; only a real answer from a visible page counts.
+    sock.on('app:probe', (answer) => { if (typeof answer === 'function') answer(document.visibilityState === 'visible'); });
     const reportLang = () => { if (sock.connected) sock.emit('app:lang', (i18n.resolvedLanguage || 'ar').split('-')[0]); };
     sock.on('connect', () => { setConnected(true); reportVisible(); reportLang(); });
     i18n.on('languageChanged', reportLang);

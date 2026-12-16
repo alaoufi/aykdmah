@@ -291,9 +291,7 @@ const translateMessage = asyncHandler(async (req, res) => {
   return success(res, await translationFor(message, lang));
 });
 
-async function onScreen(io, userId) {
-  if (!io) return false;
-  try { return (await io.in(`user:${userId}`).fetchSockets()).some(s => s.data?.visible === true); } catch (_) { return false; }
+const { onScreen } = require('../utils/onScreen');
 }
 
 // The other side's app is open somewhere: the message reached their phone (grey ✓✓, AYK-122).
