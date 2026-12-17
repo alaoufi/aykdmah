@@ -20,7 +20,10 @@ for (const viewport of wanted) {
   const admin = await openAs({ adminToken: fixtures.adminToken, viewport });
   await goto(admin, '/admin/texts'); await admin.getByTestId('texts-search').waitFor({ timeout: 30000 });
   await admin.getByTestId('texts-search').fill(KEY); await settle(admin, 500);
-  const row = admin.getByTestId('text-row').filter({ hasText: KEY }).first();
+  const row = admin.getByTestId('text-row').filter({ has: admin.locator(`[data-key="${KEY}"]`) }).first();
+  // AYK-563: the row shows where the text is, in Arabic, and never its internal English name.
+  const place = await row.getByTestId('text-place').innerText();
+  check(`${label}: the row says where the text shows, without the internal name (${place})`, /[\u0600-\u06FF]/.test(place) && !(await row.innerText()).includes(KEY), place);
   check(`${label}: the row has a hide button`, (await row.getByTestId('text-hide').count()) === 1, '');
   await row.getByTestId('text-hide').click(); await settle(admin, 300);
   await admin.getByRole('button', { name: /تأكيد|موافق|نعم/ }).last().click(); await settle(admin, 900);

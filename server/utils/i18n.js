@@ -293,16 +293,37 @@ const APP_TEXTS = {
   callEnded: {"ar": "انتهت المكالمة", "en": "Call ended", "ur": "کال ختم ہو گئی", "hi": "कॉल खत्म हुई", "bn": "কল শেষ হয়েছে", "ml": "കോൾ അവസാനിച്ചു", "fil": "Natapos ang tawag", "id": "Panggilan berakhir", "ne": "कल सकियो", "am": "ጥሪው አብቅቷል", "tr": "Arama sona erdi"},
   callNeedsMic: {"ar": "المكالمة تحتاج إذن الميكروفون", "en": "The call needs microphone permission", "ur": "کال کے لیے مائیکروفون کی اجازت درکار ہے", "hi": "कॉल के लिए माइक्रोफ़ोन की अनुमति चाहिए", "bn": "কলের জন্য মাইক্রোফোনের অনুমতি দরকার", "ml": "കോളിന് മൈക്രോഫോൺ അനുമതി വേണം", "fil": "Kailangan ng tawag ang pahintulot sa mikropono", "id": "Panggilan memerlukan izin mikrofon", "ne": "कलका लागि माइक्रोफोन अनुमति चाहिन्छ", "am": "ጥሪው የማይክሮፎን ፈቃድ ያስፈልገዋል", "tr": "Arama için mikrofon izni gerekiyor"},
 };
+// AYK-563 (the owner: «تضيف الناقص لنصوص الموقع … حتى الرسائل والإشعارات»): the texts in this file are part of
+// «نصوص الموقع» too. An edit made there is stored as `server.<key>` (MESSAGES) or `app.<key>` (APP_TEXTS) for one
+// language and replaces the built-in text; deleting it restores the text. controllers/uiTextController keeps this
+// map fresh (on every save, and from the database twice a minute).
+const OVERRIDES = new Map(); // lang -> { 'server.key' | 'app.key': text }
+function setTextOverrides(byLang) {
+  OVERRIDES.clear();
+  for (const [lang, map] of Object.entries(byLang || {})) if (SUPPORTED.includes(lang)) OVERRIDES.set(lang, map || {});
+}
+const overridden = (lang, fullKey) => {
+  const text = OVERRIDES.get(lang)?.[fullKey];
+  return typeof text === 'string' && text.trim() ? text : null;
+};
+// The built-in texts of one language, by the key «نصوص الموقع» lists them under.
+function builtInTexts(lang = DEFAULT_LANG) {
+  const out = {};
+  for (const [key, values] of Object.entries(MESSAGES)) if (typeof values[lang] === 'string') out[`server.${key}`] = values[lang];
+  for (const [key, values] of Object.entries(APP_TEXTS)) if (typeof values[lang] === 'string') out[`app.${key}`] = values[lang];
+  return out;
+}
+
 function appTexts(lang) {
   const code = SUPPORTED.includes(lang) ? lang : DEFAULT_LANG;
-  return Object.fromEntries(Object.entries(APP_TEXTS).map(([key, values]) => [key, values[code] || values.en]));
+  return Object.fromEntries(Object.entries(APP_TEXTS).map(([key, values]) => [key, overridden(code, `app.${key}`) || values[code] || values.en]));
 }
 
 function translate(lang, key, vars) {
   const entry = MESSAGES[key];
   if (!entry) return key;
   // resolve with explicit lang → fallback chain → first available
-  let str = entry[lang];
+  let str = overridden(lang, `server.${key}`) || entry[lang];
   if (!str) for (const fb of FALLBACK_CHAIN) { if (entry[fb]) { str = entry[fb]; break; } }
   if (!str) str = entry[Object.keys(entry)[0]] || key;
   if (vars) {
@@ -341,4 +362,4 @@ function markLocalized(body, req, said) {
   return said.has(body.message) ? { ...body, localized: true } : body;
 }
 
-module.exports = { appTexts, APP_TEXTS, translate, pickLang, localeMiddleware, SUPPORTED, DEFAULT_LANG, FALLBACK_CHAIN };
+module.exports = { setTextOverrides, builtInTexts, appTexts, APP_TEXTS, translate, pickLang, localeMiddleware, SUPPORTED, DEFAULT_LANG, FALLBACK_CHAIN };

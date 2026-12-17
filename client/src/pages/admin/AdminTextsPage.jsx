@@ -4,10 +4,11 @@ import AdminPageHeader from '../../components/admin/AdminPageHeader';
 import AdminButton from '../../components/admin/AdminButton';
 import EmptyState from '../../components/admin/EmptyState';
 import { useAdminConfirmation } from '../../components/admin/confirmAdminChange';
-import { adminListTexts, adminSaveText, adminResetText, adminListHiddenTexts, adminSetTextHidden } from '../../services/adminService';
+import { adminListTexts, adminListServerTexts, adminSaveText, adminResetText, adminListHiddenTexts, adminSetTextHidden } from '../../services/adminService';
 import { apiError } from '../../services/api';
 import { SUPPORTED_LANGUAGES, DEFAULT_TEXTS, applyTextOverrides, getLanguageDir } from '../../i18n';
 import { flattenTexts, matchesText, samePlaceholders, textPlaceholders } from '../../utils/uiTexts';
+import { textPlace } from '../../utils/textPlaces';
 import { InfoButton, InfoPanel } from '../../components/common/InfoTip';
 
 // AYK-415: a short line, and (i) for the full explanation, for the text boxes and the new-term box
@@ -16,7 +17,7 @@ const HELP = {
   text: {
     name: 'نص الواجهة',
     short: 'غيّر النص العربي ثم «حفظ»؛ يُترجم تلقائيًا إلى باقي لغات الموقع.',
-    info: 'كل مربع نصٌّ يظهر للزوار في الموقع والتطبيق، وفوقه اسمه الداخلي بالإنجليزية لتمييزه فقط.\nعند «حفظ» يظهر النص الجديد فورًا، ويُترجم تلقائيًا إلى اللغات العشر الأخرى. «استرجاع» يعيد النص الأصلي في كل اللغات.\nالأجزاء بين قوسين مزدوجين مثل {{count}} يضع الموقع مكانها رقمًا أو اسمًا، فأبقِها كما هي. لا يُقبل نص فارغ، وحتى 5000 حرف.',
+    info: 'كل مربع نصٌّ يظهر للزوار في الموقع والتطبيق (حتى القوائم والرسائل والإشعارات)، وفوقه تعريف بمكانه في الموقع.\nعند «حفظ» يظهر النص الجديد فورًا، ويُترجم تلقائيًا إلى اللغات العشر الأخرى. «استرجاع» يعيد النص الأصلي في كل اللغات.\nالأجزاء بين قوسين مزدوجين مثل {{count}} يضع الموقع مكانها رقمًا أو اسمًا، فأبقِها كما هي. لا يُقبل نص فارغ، وحتى 5000 حرف.',
   },
   term: {
     name: 'المصطلح الجديد',
@@ -59,18 +60,21 @@ export default function AdminTextsPage() {
   const hiddenRef = useRef([]);
   const [limit, setLimit] = useState(PAGE);
   const [overrides, setOverrides] = useState({});
+  // AYK-563: the server's own messages and notifications, listed after the site's texts.
+  const [serverTexts, setServerTexts] = useState({});
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState(null);
   const loadVersion = useRef(0);
 
   useEffect(() => {
     const version = ++loadVersion.current;
-    Promise.all([adminListTexts(), adminListHiddenTexts().catch(() => [])])
-      .then(([rows, hiddenKeys]) => {
+    Promise.all([adminListTexts(), adminListHiddenTexts().catch(() => []), adminListServerTexts().catch(() => ({}))])
+      .then(([rows, hiddenKeys, fromServer]) => {
         if (version !== loadVersion.current) return;
         const next = {};
         for (const row of rows || []) (next[row.lang] ||= {})[row.text_key] = row.text_value;
         setOverrides(next);
+        setServerTexts(fromServer || {});
         hiddenRef.current = hiddenKeys || [];
         setHidden(hiddenKeys || []);
       })
@@ -80,10 +84,13 @@ export default function AdminTextsPage() {
 
   useEffect(() => { setLimit(PAGE); }, [lang, search, editedOnly, hiddenOnly]);
 
-  const all = useMemo(() => flattenTexts(DEFAULT_TEXTS[lang]), [lang]);
+  const all = useMemo(() => [...flattenTexts(DEFAULT_TEXTS[lang]), ...Object.entries(serverTexts).filter(([, text]) => typeof text === 'string')], [lang, serverTexts]);
+  const originalOf = useMemo(() => new Map(all), [all]);
+  // What the owner is asked about: the text itself, not its internal name.
+  const shown = key => `«${String(langOverrides[key] ?? originalOf.get(key) ?? '').slice(0, 80)}»`;
   const langOverrides = overrides[lang] || {};
   const matches = useMemo(() => all.filter(([key, original]) =>
-    (!editedOnly || key in langOverrides) && (!hiddenOnly || hidden.includes(key)) && matchesText(search, key, original, langOverrides[key])),
+    (!editedOnly || key in langOverrides) && (!hiddenOnly || hidden.includes(key)) && matchesText(search, `${key} ${textPlace(key)}`, original, langOverrides[key])),
   [all, search, editedOnly, hiddenOnly, hidden, langOverrides]);
 
   // Applies { lang: { key: text | null } } to the page and to this admin's own screen at once.
@@ -103,7 +110,7 @@ export default function AdminTextsPage() {
   const languageName = code => SUPPORTED_LANGUAGES.find(l => l.code === code)?.label || code;
 
   const save = async (key, value) => {
-    if (!(await confirmAdminChange(t, key))) return false;
+    if (!(await confirmAdminChange(t, shown(key)))) return false;
     try {
       const saved = await adminSaveText(lang, key, value, cascade);
       const translations = saved?.translations || {};
@@ -122,7 +129,7 @@ export default function AdminTextsPage() {
   };
 
   const reset = async key => {
-    if (!(await confirmAdminChange(t, key, true))) return false;
+    if (!(await confirmAdminChange(t, shown(key), true))) return false;
     try {
       await adminResetText(lang, key, cascade);
       const codes = cascade ? SUPPORTED_LANGUAGES.map(l => l.code) : [lang];
@@ -137,7 +144,7 @@ export default function AdminTextsPage() {
   // AYK-552 (the owner: «في نصوص الموقع لا يوجد فيها اخفاء»): hides a line from the whole site, in every language, or shows it
   // again. The text itself is kept. This admin's own screen follows at once.
   const toggleHidden = async (key, hide) => {
-    if (!(await confirmAdminChange(t, hide ? `إخفاء هذا السطر من الموقع: ${key}` : `إظهار هذا السطر في الموقع: ${key}`, hide))) return false;
+    if (!(await confirmAdminChange(t, hide ? `إخفاء هذا السطر من الموقع: ${shown(key)}` : `إظهار هذا السطر في الموقع: ${shown(key)}`, hide))) return false;
     try {
       await adminSetTextHidden(key, hide);
       const next = hide ? [...new Set([...hiddenRef.current, key])] : hiddenRef.current.filter(item => item !== key);
@@ -266,7 +273,8 @@ function TextRow({ lang, textKey, original, edited, hidden = false, onSave, onRe
   return (
     <div className={`px-2 py-1 ${hidden ? 'bg-slate-100' : edited !== undefined ? 'bg-amber-50/60' : ''}`} data-testid="text-row" data-hidden={hidden ? 'true' : 'false'}>
       <div className="flex flex-wrap items-center gap-1.5 text-[10px] leading-tight mb-0.5">
-        <code dir="ltr" className="text-fg-subtle break-all">{textKey}</code>
+        {/* AYK-563 (the owner: «فقط النص المعروض وتعريف بمكانه»): where the text shows, in Arabic; the internal name is not shown. */}
+        <span className="text-fg-subtle font-semibold" data-testid="text-place" data-key={textKey}>📍 {textPlace(textKey)}</span>
         {hidden && <span className="shrink-0 whitespace-nowrap px-1.5 rounded-pill bg-slate-300 text-slate-800 font-bold" data-testid="text-hidden-badge">مخفي من الموقع</span>}
         {edited !== undefined && <span className="shrink-0 px-1.5 rounded-pill bg-amber-100 text-amber-800 font-bold">{t('admin.texts.edited')}</span>}
         {edited !== undefined && <span dir={dir} className="text-fg-muted truncate" title={original}>· {t('admin.texts.original')}: {original}</span>}

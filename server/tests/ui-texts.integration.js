@@ -141,4 +141,35 @@ if (process.env.AYK_UI_TEXTS_TEST !== '1') {
     await api('/texts/xx', null, 400);
     assert.deepEqual((await api('/texts/ar', null)).data, {});
   });
+  // AYK-563: the server's own messages and notifications are part of «نصوص الموقع» too.
+  test('a server message edited in the site texts is what the site answers with, per language, and resetting restores it', async () => {
+    const builtIn = (await api('/admin/texts/server', editor)).data;
+    assert.equal(builtIn['server.invalid_data'], 'بيانات غير صحيحة');
+    assert.ok(builtIn['server.notif_new_message_title'], 'notifications are listed');
+    assert.ok(builtIn['app.callAnswer'], 'the phone app texts are listed');
+    assert.ok(Object.keys(builtIn).length > 250, String(Object.keys(builtIn).length));
+    await api('/admin/texts/server', client, 403);
+    await api('/admin/texts/server', otherAdmin, 403);
+    const said = async (lang = 'ar') => (await (await fetch(`${base}/texts/xx`, { headers: { 'Accept-Language': lang } })).json()).message;
+    assert.equal(await said(), 'بيانات غير صحيحة');
+    await api('/admin/texts', editor, 200, 'PUT', { lang: 'ar', key: 'server.invalid_data', value: 'القيمة غير مقبولة' });
+    assert.equal(await said(), 'القيمة غير مقبولة');
+    assert.equal(await said('en'), 'Invalid data', 'another language keeps its own text');
+    // the visitor's site texts do not carry the server's lines
+    assert.deepEqual((await api('/texts/ar', null)).data, {});
+    // the phone app's texts follow the same edit
+    const { appTexts } = require('../utils/i18n');
+    await api('/admin/texts', editor, 200, 'PUT', { lang: 'ar', key: 'app.callAnswer', value: 'أجب' });
+    assert.equal(appTexts('ar').callAnswer, 'أجب');
+    assert.equal(appTexts('en').callAnswer, 'Answer');
+    // another copy of the server reads the edits from the database
+    require('../utils/i18n').setTextOverrides({});
+    assert.equal(await said(), 'بيانات غير صحيحة');
+    assert.equal(await require('../controllers/uiTextController').loadServerOverrides(), 2);
+    assert.equal(await said(), 'القيمة غير مقبولة');
+    await api('/admin/texts/reset', editor, 200, 'POST', { lang: 'ar', key: 'server.invalid_data', all_languages: true });
+    await api('/admin/texts/reset', editor, 200, 'POST', { lang: 'ar', key: 'app.callAnswer', all_languages: true });
+    assert.equal(await said(), 'بيانات غير صحيحة');
+    assert.equal(appTexts('ar').callAnswer, builtIn['app.callAnswer']);
+  });
 }

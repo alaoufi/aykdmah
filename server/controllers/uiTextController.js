@@ -5,6 +5,7 @@ const { query, queryOne } = require('../config/database');
 const { success, error } = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 const translationService = require('../services/translationService');
+const serverTexts = require('../utils/i18n');
 
 const LANGS = ['ar', 'en', 'ur', 'bn', 'hi', 'ml', 'fil', 'id', 'ne', 'am', 'tr'];
 const KEY_RE = /^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+){1,6}$/;
@@ -21,7 +22,7 @@ async function overridesFor(lang) {
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
   const rows = await query('SELECT text_key, text_value FROM ui_text_overrides WHERE lang = ?', [lang]);
   const data = {};
-  for (const row of rows) data[row.text_key] = row.text_value;
+  for (const row of rows) if (!isServerKey(row.text_key)) data[row.text_key] = row.text_value;
   cache.set(lang, { at: Date.now(), data });
   return data;
 }
@@ -33,6 +34,28 @@ async function hiddenKeys() {
   hiddenCache = { at: Date.now(), keys: rows.map(row => row.text_key) };
   return hiddenCache.keys;
 }
+
+// AYK-563: the server's own messages and notifications (utils/i18n.js) are edited here too, under `server.<key>`
+// and `app.<key>`. Their edits are handed to utils/i18n, which answers every request from memory.
+async function loadServerOverrides() {
+  const rows = await query("SELECT lang, text_key, text_value FROM ui_text_overrides WHERE text_key LIKE 'server.%' OR text_key LIKE 'app.%'");
+  const byLang = {};
+  for (const row of rows) (byLang[row.lang] ||= {})[row.text_key] = row.text_value;
+  serverTexts.setTextOverrides(byLang);
+  return rows.length;
+}
+const isServerKey = key => /^(server|app)\./.test(String(key));
+let serverTimer = null;
+// Called once when the server starts; an edit made on another copy of the server is picked up within half a minute.
+function startServerTexts(everyMs = 30 * 1000) {
+  const load = () => loadServerOverrides().catch(() => {});
+  load();
+  if (serverTimer) clearInterval(serverTimer);
+  serverTimer = setInterval(load, everyMs);
+  serverTimer.unref?.();
+}
+// The Arabic built-in texts of the server, for the admin page to list beside the site's own.
+const serverDefaults = asyncHandler(async (req, res) => success(res, serverTexts.builtInTexts('ar')));
 
 // Public: { "requester.directory_empty": "…" } for one language, and «__hidden»: [keys] when some lines are hidden.
 const publicTexts = asyncHandler(async (req, res) => {
@@ -113,6 +136,7 @@ async function upsert(lang, key, value, userId) {
   );
   cache.delete(lang);
 }
+const refreshServer = key => (isServerKey(key) ? loadServerOverrides().catch(() => {}) : null);
 
 // Saves one text. With translate_all, the text is also machine-translated into every other
 // language and saved there; a language whose translation fails keeps its current text (AYK-213).
@@ -137,6 +161,7 @@ const saveText = asyncHandler(async (req, res) => {
     }
     if (Object.keys(translations).length) await logChange(req, 'ui_text_translate', Object.keys(translations).join(','), key);
   }
+  await refreshServer(key);
   const row = await queryOne('SELECT lang, text_key, text_value, updated_at FROM ui_text_overrides WHERE lang = ? AND text_key = ?', [lang, key]);
   return success(res, { ...row, translations, skipped }, req.t('settings_updated'));
 });
@@ -152,8 +177,9 @@ const resetText = asyncHandler(async (req, res) => {
     await query('DELETE FROM ui_text_overrides WHERE lang = ? AND text_key = ?', [lang, key]);
     cache.delete(lang);
   }
+  await refreshServer(key);
   await logChange(req, 'ui_text_reset', allLanguages ? 'all' : lang, key);
   return success(res, { lang, text_key: key, all_languages: Boolean(allLanguages) }, req.t('settings_updated'));
 });
 
-module.exports = { publicTexts, listTexts, listHidden, setHidden, saveText, resetText, LANGS };
+module.exports = { serverDefaults, loadServerOverrides, startServerTexts, publicTexts, listTexts, listHidden, setHidden, saveText, resetText, LANGS };

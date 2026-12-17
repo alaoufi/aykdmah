@@ -514,6 +514,12 @@ export async function adminSaveText(lang, key, value, translateAll = false) {
 }
 
 // AYK-552: the lines hidden from the site (keys), and hiding / showing one.
+// AYK-563: the server's own messages and notifications (Arabic built-in texts), listed beside the site's.
+export async function adminListServerTexts() {
+  const { data } = await api.get('/admin/texts/server');
+  return data.data;
+}
+
 export async function adminListHiddenTexts() {
   const { data } = await api.get('/admin/texts/hidden');
   return data.data;

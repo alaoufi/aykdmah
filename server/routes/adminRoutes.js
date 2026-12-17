@@ -57,6 +57,7 @@ router.put('/settings', requirePermission('settings.manage'), c.updateSettings);
 router.get('/texts', requirePermission('texts.manage'), uiText.listTexts);
 router.put('/texts', requirePermission('texts.manage'), uiText.saveText);
 router.post('/texts/reset', requirePermission('texts.manage'), uiText.resetText);
+router.get('/texts/server', requirePermission('texts.manage'), uiText.serverDefaults);
 router.get('/texts/hidden', requirePermission('texts.manage'), uiText.listHidden);
 router.put('/texts/hidden', requirePermission('texts.manage'), uiText.setHidden);
 
