@@ -197,9 +197,10 @@ async function searchInConversation(conversationId, q, { limit = 30, beforeId = 
      FROM messages m JOIN users u ON m.sender_id = u.id
      WHERE m.conversation_id IN (${ids.map(() => '?').join(', ')}) AND m.deleted_at IS NULL
        ${viewer ? `AND NOT EXISTS (SELECT 1 FROM message_hidden mh WHERE mh.message_id = m.id AND mh.user_id = ${viewer})` : ''}
-       AND m.content LIKE ? AND (?::bigint IS NULL OR m.id < ?)
+       AND ${require('../utils/searchFold').foldSql('m.content')} LIKE ? AND (?::bigint IS NULL OR m.id < ?)
      ORDER BY m.id DESC LIMIT ?`,
-    [...ids, `%${require('../utils/searchFold').likeEscape(q)}%`, beforeId, beforeId, Number(limit)]
+    // AYK-566: the site's one way to search (ة/ه, أ/ا, ي/ى, التشكيل…).
+    [...ids, `%${require('../utils/searchFold').likeEscape(require('../utils/searchFold').foldText(q))}%`, beforeId, beforeId, Number(limit)]
   );
 }
 

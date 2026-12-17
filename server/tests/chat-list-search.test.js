@@ -6,7 +6,7 @@ function capture() {
   const calls = [];
   const context = { module: { exports: {} }, require: name => name.endsWith('/database')
     ? { query: async (sql, params) => { calls.push({ sql, params: Array.from(params) }); return []; } }
-    : require('../utils/contactWindow') };
+    : name.endsWith('/searchFold') ? require('../utils/searchFold') : require('../utils/contactWindow') };
   vm.runInNewContext(fs.readFileSync(require.resolve('../models/Conversation'), 'utf8'), context);
   return { model: context.module.exports, calls };
 }
@@ -15,12 +15,16 @@ for (const term of ['needle', '\u0633\u0628\u0627\u0643', "' OR 1=1 --"]) {
     const { model, calls } = capture();
     await model.listRows(17, { q: term, page: 3, limit: 20 }); // AYK-365: the SQL of one conversation per row
     const { sql, params } = calls[0];
-    assert.deepEqual(params, [17,17,17,17,17,...Array(5).fill(`%${term}%`),20,40]);
+    // AYK-566: what was typed is compared the site's one way (small letters, ة/ه, أ/ا, ي/ى, no تشكيل).
+    assert.deepEqual(params, [17,17,17,17,17,...Array(5).fill(`%${require('../utils/searchFold').foldText(term)}%`),20,40]);
     assert.equal(sql.includes(term), false);
-    assert.match(sql, /r\.title ILIKE \?/);
-    assert.match(sql, /person\.referral_code ILIKE \? OR saved\.nickname ILIKE \? OR \(person\.role <> 'client' AND person\.full_name ILIKE \?\)/);
-    assert.match(sql, /EXISTS \(SELECT 1 FROM messages matched_message WHERE matched_message\.conversation_id = c\.id AND matched_message\.deleted_at IS NULL AND NOT EXISTS \(SELECT 1 FROM message_hidden mh WHERE mh\.message_id = matched_message\.id AND mh\.user_id = 17\) AND matched_message\.content ILIKE \?\)/);
-    assert.ok(sql.indexOf('matched_message.content ILIKE ?') < sql.indexOf('LIMIT ? OFFSET ?'));
+    const plain = sql.replace(/regexp_replace\(translate\(lower\(COALESCE\(([\w.]+), ''\)\), '[^']*', '[^']*'\), '[^']*', '[^']*', 'g'\) LIKE/g, '$1 ILIKE');
+    assert.notEqual(plain, sql, 'the searched columns are folded');
+    assert.equal((sql.match(/translate\(lower\(COALESCE\(/g) || []).length, 5);
+    assert.match(plain, /r\.title ILIKE \?/);
+    assert.match(plain, /person\.referral_code ILIKE \? OR saved\.nickname ILIKE \? OR \(person\.role <> 'client' AND person\.full_name ILIKE \?\)/);
+    assert.match(plain, /EXISTS \(SELECT 1 FROM messages matched_message WHERE matched_message\.conversation_id = c\.id AND matched_message\.deleted_at IS NULL AND NOT EXISTS \(SELECT 1 FROM message_hidden mh WHERE mh\.message_id = matched_message\.id AND mh\.user_id = 17\) AND matched_message\.content ILIKE \?\)/);
+    assert.ok(plain.indexOf('matched_message.content ILIKE ?') < plain.indexOf('LIMIT ? OFFSET ?'));
     assert.match(sql, /WHERE cp\.user_id = \? AND self_user\.deleted_at IS NULL AND self_user\.is_active = 1 AND self_user\.is_blocked = 0/);
     assert.match(sql, /AND cp\.user_id IN \(owner_member\.user_id, provider_member\.user_id\)/);
     assert.match(sql, /saved\.user_id = cp\.user_id/);
@@ -38,7 +42,8 @@ test('actual message predicate finds historical Arabic content with membership a
   const { DatabaseSync } = require('node:sqlite');
   const { model, calls } = capture();
   await model.listForUser(17, { q: 'fixture' });
-  const predicate = calls[0].sql.match(/EXISTS \(SELECT 1 FROM messages matched_message[\s\S]*?matched_message\.content ILIKE \?\)/)[0].replace('ILIKE', 'LIKE');
+  const predicate = calls[0].sql.replace(/regexp_replace\(translate\(lower\(COALESCE\(([\w.]+), ''\)\), '[^']*', '[^']*'\), '[^']*', '[^']*', 'g'\) LIKE/g, 'lower($1) LIKE')
+    .match(/EXISTS \(SELECT 1 FROM messages matched_message[\s\S]*?lower\(matched_message\.content\) LIKE \?\)/)[0];
   const db = new DatabaseSync(':memory:');
   try {
     db.exec(`CREATE TABLE conversations(id INTEGER PRIMARY KEY, last_message_id INTEGER);

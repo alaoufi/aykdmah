@@ -728,13 +728,14 @@ const listConversationsAdmin = asyncHandler(async (req, res) => {
   const where = [];
   const params = [];
   if (search) {
+    // AYK-566: the site's one way to search (ة/ه, أ/ا, ي/ى, التشكيل…), and a phone by its digits.
+    const found = require('../utils/searchFold').searchCondition(search, { columns: ['u.full_name', 'u.email'], phone: 'u.phone' });
     where.push(`EXISTS (
       SELECT 1 FROM conversation_participants cp
       JOIN users u ON u.id = cp.user_id
-      WHERE cp.conversation_id = c.id AND (u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)
+      WHERE cp.conversation_id = c.id AND ${found.sql}
     )`);
-    const s = `%${require('../utils/searchFold').likeEscape(search)}%`;
-    params.push(s, s, s);
+    params.push(...found.params);
   }
   const whereSql = where.length ? 'WHERE ' + where.join(' AND ') : '';
 

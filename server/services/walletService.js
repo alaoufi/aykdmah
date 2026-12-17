@@ -540,8 +540,8 @@ async function adminMarketers({ search = '' } = {}) {
   const text = String(search || '').trim().slice(0, 100);
   if (text) {
     const digits = text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').replace(/^(00)?966/, '0');
-    where.push(`(lower(u.full_name) LIKE ? OR u.referral_code = ?${digits.length >= 3 ? " OR regexp_replace(COALESCE(u.phone, ''), '\\D', '', 'g') LIKE ?" : ''})`);
-    params.push(`%${require('../utils/searchFold').likeEscape(text.toLowerCase())}%`, text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    where.push(`(${require('../utils/searchFold').foldSql('u.full_name')} LIKE ? OR u.referral_code = ?${digits.length >= 3 ? " OR regexp_replace(COALESCE(u.phone, ''), '\\D', '', 'g') LIKE ?" : ''})`);
+    params.push(`%${require('../utils/searchFold').likeEscape(require('../utils/searchFold').foldText(text))}%`, text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
     if (digits.length >= 3) params.push(`%${digits.replace(/^0/, '')}%`);
   }
   const rows = await query(`SELECT u.id, u.full_name, u.phone, u.referral_code, u.role,
