@@ -240,7 +240,12 @@
     "pick_clear": "Hapus pilihan",
     "guest_none_requests": "Belum ada permintaan terbuka untuk pilihan ini.",
     "guest_none_providers": "Belum ada penyedia layanan untuk pilihan ini.",
-    "guest_show_all": "Tampilkan semua"
+    "guest_show_all": "Tampilkan semua",
+    "popular_1": "Ledeng",
+    "popular_2": "Listrik",
+    "popular_3": "Bersih halaman",
+    "default_ad_title": "Selamat datang di platform layanan",
+    "default_ad_description": "Minta layanan lokal apa pun dengan cepat dan mudah"
   },
   "location": {
     "country": "Negara",
@@ -3226,5 +3231,38 @@
     "send": "Kirim untuk persetujuan",
     "hint": "Profesi akan muncul di daftar setelah disetujui, dan kami akan memberi tahu hasilnya.",
     "cancel": "Batal"
+  },
+  "notif_text": {
+    "new_offer_title": "Penawaran harga baru",
+    "new_offer_body": "{{name}} mengajukan penawaran sebesar {{price}}",
+    "offer_accepted_title": "Penawaran Anda diterima",
+    "offer_accepted_body": "Klien menerima penawaran Anda untuk: {{title}}",
+    "offer_rejected_title": "Penawaran Anda ditolak",
+    "offer_rejected_body": "Mohon maaf, penawaran Anda ditolak",
+    "request_contact_title": "Ada yang menghubungi Anda tentang permintaan",
+    "request_contact_body": "{{name}} menghubungi Anda tentang \"{{title}}\"",
+    "request_reminder_title": "Sudah menemukan yang bisa membantu Anda?",
+    "request_reminder_body": "Permintaan Anda «{{title}}» masih terbuka. Jika sudah sepakat dengan seseorang, hentikan permintaannya, atau matikan pengingat ini.",
+    "request_completed_title": "Permintaan selesai",
+    "request_completed_body": "Permintaan Anda telah diselesaikan: {{title}}",
+    "new_review_title": "Ulasan baru",
+    "admin_assigned_title": "Status diperbarui",
+    "dispute_opened_title": "Sengketa dibuka",
+    "dispute_resolved_title": "Sengketa telah diselesaikan",
+    "dispute_status_title": "Status sengketa diperbarui",
+    "dispute_message_title": "Pesan baru dalam sengketa",
+    "subscription_activated_title": "Langganan Anda telah diaktifkan",
+    "subscription_activated_body": "Terima kasih telah berlangganan platform kami",
+    "payment_success_title": "Pembayaran berhasil",
+    "payment_success_body": "Dibayar {{amount}} {{currency}}",
+    "new_message_title": "Pesan baru",
+    "attachment": "Lampiran baru",
+    "dispute_open": "Terbuka",
+    "dispute_under_review": "Sedang ditinjau",
+    "dispute_waiting_response": "Menunggu jawaban",
+    "dispute_escalated": "Diteruskan ke admin",
+    "dispute_resolved": "Selesai",
+    "dispute_rejected": "Ditolak",
+    "dispute_closed": "Ditutup"
   }
 }

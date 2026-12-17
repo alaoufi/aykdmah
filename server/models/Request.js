@@ -88,7 +88,8 @@ async function validateCreate(data, read = queryOne) {
   if (!data.title) {
     const named = data.service_id ? await read('SELECT name_ar FROM services WHERE id = ?', [data.service_id])
       : data.category_id ? await read('SELECT name_ar FROM categories WHERE id = ?', [data.category_id]) : null;
-    data.title = named?.name_ar || 'طلب خدمة';
+    // AYK-565: the word comes from the server texts («نصوص الموقع»); readers get the title in their language like any title.
+    data.title = named?.name_ar || require('../utils/i18n').translate('ar', 'default_request_title');
   }
   if (!data.description) data.description = data.title;
   return data;

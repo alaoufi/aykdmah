@@ -582,6 +582,16 @@ const disputeStatuses = {
   }
 };
 
+// AYK-565 (the owner: «كل كلمة أو جملة … تضاف للنصوص»): the words shown come from the language files (`notif_text.*`),
+// so they are in «نصوص الموقع» and an edit there shows. The maps above stay as the matchers of what the server
+// stored, and as the fallback until the app has set its translator (context/NotificationContext).
+let translator = null;
+export function setNotificationTranslator(fn) { translator = typeof fn === 'function' ? fn : null; }
+function say(key, language, fallback, values) {
+  const text = translator ? translator(`notif_text.${key}`, language, values) : '';
+  return typeof text === 'string' && text.trim() && text !== `notif_text.${key}` ? text : fallback;
+}
+
 const templateMatchers = new Map();
 function quotePattern(value) {
   const special = '.+*?^$()[]{}|\\';
@@ -612,8 +622,9 @@ function matchTemplate(value, translations) {
   return null;
 }
 
-function renderTemplate(translations, language, values) {
-  return tx(translations, language).replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? '');
+function renderTemplate(translations, language, values, key) {
+  const fallback = tx(translations, language).replace(/\{\{(\w+)\}\}/g, (_, name) => values[name] ?? '');
+  return key ? say(key, language, fallback, values) : fallback;
 }
 
 function metadata(data) {
@@ -640,10 +651,10 @@ export function localizedNotification(notification, language) {
     const data = metadata(notification.data);
     return {
       title: data?.system_title === 'new_message' && knownTitle(type, definition, title)
-        ? tx(definition.title, language) : title,
+        ? say('new_message_title', language, tx(definition.title, language)) : title,
       body: data?.system_body === 'new_attachment' &&
         (Object.values(attachmentLabel).includes(body) || legacyAttachment.includes(body))
-        ? tx(attachmentLabel, language) : body,
+        ? say('attachment', language, tx(attachmentLabel, language)) : body,
     };
   }
 
@@ -655,11 +666,11 @@ export function localizedNotification(notification, language) {
     if (values && (!values.price || /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(values.price)) &&
         (!values.amount || /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(values.amount)) &&
         (!values.currency || /^[A-Z]{3}$/.test(values.currency))) {
-      localizedBody = renderTemplate(definition.body, language, values);
+      localizedBody = renderTemplate(definition.body, language, values, `${type}_body`);
     }
   } else if (type === 'dispute_status') {
     const match = /^(open|under_review|waiting_response|escalated|resolved|rejected|closed) — ([\s\S]*)$/.exec(body);
-    if (match) localizedBody = tx(disputeStatuses[match[1]], language) + ' — ' + match[2];
+    if (match) localizedBody = say(`dispute_${match[1]}`, language, tx(disputeStatuses[match[1]], language)) + ' — ' + match[2];
   }
-  return { title: tx(definition.title, language), body: localizedBody };
+  return { title: say(`${type}_title`, language, tx(definition.title, language)), body: localizedBody };
 }

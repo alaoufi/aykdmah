@@ -240,7 +240,12 @@
     "pick_clear": "মুছুন",
     "guest_none_requests": "এই নির্বাচনে এখন কোনো খোলা অনুরোধ নেই।",
     "guest_none_providers": "এই নির্বাচনে এখন কোনো সেবা প্রদানকারী নেই।",
-    "guest_show_all": "সব দেখান"
+    "guest_show_all": "সব দেখান",
+    "popular_1": "প্লাম্বিং",
+    "popular_2": "বৈদ্যুতিক কাজ",
+    "popular_3": "উঠান পরিষ্কার",
+    "default_ad_title": "সেবা প্ল্যাটফর্মে আপনাকে স্বাগতম",
+    "default_ad_description": "যেকোনো স্থানীয় সেবা সহজে ও দ্রুত অনুরোধ করুন"
   },
   "location": {
     "country": "দেশ",
@@ -3226,5 +3231,38 @@
     "send": "অনুমোদনের জন্য পাঠান",
     "hint": "অনুমোদনের পর পেশাটি তালিকায় আসবে, ফলাফল আমরা আপনাকে জানাব।",
     "cancel": "বাতিল"
+  },
+  "notif_text": {
+    "new_offer_title": "নতুন দামের অফার",
+    "new_offer_body": "{{name}} {{price}} দামের একটি অফার দিয়েছেন",
+    "offer_accepted_title": "আপনার অফার গৃহীত হয়েছে",
+    "offer_accepted_body": "সেবাপ্রার্থী আপনার অফার গ্রহণ করেছেন: {{title}}",
+    "offer_rejected_title": "আপনার অফার প্রত্যাখ্যাত হয়েছে",
+    "offer_rejected_body": "দুর্ভাগ্যবশত, আপনার অফার প্রত্যাখ্যাত হয়েছে",
+    "request_contact_title": "অনুরোধ নিয়ে যোগাযোগ",
+    "request_contact_body": "{{name}} «{{title}}» নিয়ে আপনার সাথে যোগাযোগ করেছেন",
+    "request_reminder_title": "আপনি কি সেবাদাতা পেয়েছেন?",
+    "request_reminder_body": "আপনার অনুরোধ «{{title}}» এখনো খোলা। কারও সাথে চুক্তি হলে বন্ধ করুন, অথবা এই রিমাইন্ডার বন্ধ করুন।",
+    "request_completed_title": "অনুরোধ সম্পন্ন হয়েছে",
+    "request_completed_body": "আপনার অনুরোধ সম্পন্ন হয়েছে: {{title}}",
+    "new_review_title": "নতুন রেটিং",
+    "admin_assigned_title": "অবস্থা আপডেট হয়েছে",
+    "dispute_opened_title": "বিরোধ খোলা হয়েছে",
+    "dispute_resolved_title": "বিরোধ সমাধান হয়েছে",
+    "dispute_status_title": "বিরোধ অবস্থা আপডেট",
+    "dispute_message_title": "বিরোধে নতুন বার্তা",
+    "subscription_activated_title": "আপনার সাবস্ক্রিপশন সক্রিয় হয়েছে",
+    "subscription_activated_body": "আমাদের প্ল্যাটফর্মের সদস্যতা নেওয়ার জন্য ধন্যবাদ",
+    "payment_success_title": "পেমেন্ট সফল হয়েছে",
+    "payment_success_body": "{{amount}} {{currency}} পরিশোধ করা হয়েছে",
+    "new_message_title": "নতুন বার্তা",
+    "attachment": "নতুন সংযুক্তি",
+    "dispute_open": "খোলা",
+    "dispute_under_review": "পর্যালোচনাধীন",
+    "dispute_waiting_response": "প্রতিক্রিয়ার অপেক্ষায়",
+    "dispute_escalated": "উত্থাপিত",
+    "dispute_resolved": "সমাধান হয়েছে",
+    "dispute_rejected": "প্রত্যাখ্যাত",
+    "dispute_closed": "বন্ধ"
   }
 }

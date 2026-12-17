@@ -240,7 +240,12 @@
     "pick_clear": "አጽዳ",
     "guest_none_requests": "ለዚህ ምርጫ አሁን ክፍት ጥያቄዎች የሉም።",
     "guest_none_providers": "ለዚህ ምርጫ አሁን አገልግሎት ሰጪዎች የሉም።",
-    "guest_show_all": "ሁሉንም አሳይ"
+    "guest_show_all": "ሁሉንም አሳይ",
+    "popular_1": "የቧንቧ ሥራ",
+    "popular_2": "የኤሌክትሪክ ሥራ",
+    "popular_3": "የግቢ ጽዳት",
+    "default_ad_title": "ወደ አገልግሎቶች መድረክ እንኳን በደህና መጡ",
+    "default_ad_description": "ማንኛውንም የአካባቢ አገልግሎት በቀላሉና በፍጥነት ይጠይቁ"
   },
   "location": {
     "country": "ሀገር",
@@ -3226,5 +3231,38 @@
     "send": "ለማጽደቅ ላክ",
     "hint": "ሙያው ከጸደቀ በኋላ በዝርዝሩ ይታያል፣ ውጤቱንም እናሳውቅዎታለን።",
     "cancel": "ሰርዝ"
+  },
+  "notif_text": {
+    "new_offer_title": "አዲስ የዋጋ ሀሳብ",
+    "new_offer_body": "{{name}} የ{{price}} የዋጋ ሀሳብ ልከዋል",
+    "offer_accepted_title": "የዋጋ ሀሳብዎ ተቀባይነት አግኝቷል",
+    "offer_accepted_body": "ደንበኛው የዋጋ ሀሳብዎን ተቀብለዋል፦ {{title}}",
+    "offer_rejected_title": "የዋጋ ሀሳብዎ ውድቅ ተደርጓል",
+    "offer_rejected_body": "እናዝናለን፣ የዋጋ ሀሳብዎ ውድቅ ተደርጓል።",
+    "request_contact_title": "ስለ ጥያቄዎ አዲስ ግንኙነት",
+    "request_contact_body": "{{name}} ስለ «{{title}}» አነጋግረውዎታል",
+    "request_reminder_title": "የሚያገለግልዎ ሰው አግኝተዋል?",
+    "request_reminder_body": "ጥያቄዎ «{{title}}» አሁንም ክፍት ነው። ከአንድ ሰው ጋር ከተስማሙ ጥያቄውን ያቁሙ፣ ወይም ይህን ማሳሰቢያ ያቁሙ።",
+    "request_completed_title": "ጥያቄው ተጠናቋል",
+    "request_completed_body": "ጥያቄዎ ተፈጸመ: {{title}}",
+    "new_review_title": "አዲስ ግምገማ",
+    "admin_assigned_title": "ሁኔታው ተዘምኗል",
+    "dispute_opened_title": "ክርክር ተከፍቷል",
+    "dispute_resolved_title": "ክርክር ተፈታ",
+    "dispute_status_title": "የክርክሩ ሁኔታ ተዘምኗል",
+    "dispute_message_title": "በክርክሩ ውስጥ አዲስ መልዕክት",
+    "subscription_activated_title": "የደንበኝነት ምዝገባዎ ነቅቷል",
+    "subscription_activated_body": "ለድረ ገጻችን ስላመዘገቡኝ አመሰግናለሁ",
+    "payment_success_title": "ክፍያው በተሳካ ሁኔታ ተፈጽሟል",
+    "payment_success_body": "የተከፈለ {{amount}} {{currency}}",
+    "new_message_title": "አዲስ መልዕክት",
+    "attachment": "አዲስ አባሪ",
+    "dispute_open": "ክፍት",
+    "dispute_under_review": "በግምገማ ላይ",
+    "dispute_waiting_response": "መልስ በመጠበቅ ላይ",
+    "dispute_escalated": "ወደ አስተዳደር ተላልፏል",
+    "dispute_resolved": "ተፈትቷል",
+    "dispute_rejected": "ውድቅ ተደርጓል",
+    "dispute_closed": "ተዘግቷል"
   }
 }

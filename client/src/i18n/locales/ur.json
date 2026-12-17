@@ -240,7 +240,12 @@
     "pick_clear": "صاف کریں",
     "guest_none_requests": "اس انتخاب کے لیے ابھی کوئی کھلی درخواست نہیں۔",
     "guest_none_providers": "اس انتخاب کے لیے ابھی کوئی سروس فراہم کنندہ نہیں۔",
-    "guest_show_all": "سب دکھائیں"
+    "guest_show_all": "سب دکھائیں",
+    "popular_1": "پلمبنگ",
+    "popular_2": "بجلی",
+    "popular_3": "صحن کی صفائی",
+    "default_ad_title": "خدمات کے پلیٹ فارم پر خوش آمدید",
+    "default_ad_description": "کوئی بھی مقامی خدمت آسانی اور تیزی سے طلب کریں"
   },
   "location": {
     "country": "ملک",
@@ -3226,5 +3231,38 @@
     "send": "منظوری کے لیے بھیجیں",
     "hint": "منظوری کے بعد پیشہ فہرست میں آئے گا، اور ہم آپ کو نتیجے سے آگاہ کریں گے۔",
     "cancel": "منسوخ کریں"
+  },
+  "notif_text": {
+    "new_offer_title": "نئی قیمت کی پیشکش",
+    "new_offer_body": "{{name}} نے {{price}} کی پیشکش بھیجی",
+    "offer_accepted_title": "آپ کی پیشکش قبول ہو گئی",
+    "offer_accepted_body": "گاہک نے آپ کی پیشکش قبول کر لی: {{title}}",
+    "offer_rejected_title": "آپ کی پیشکش مسترد ہو گئی",
+    "offer_rejected_body": "بدقسمتی سے، آپ کی پیشکش مسترد ہو گئی",
+    "request_contact_title": "درخواست کے بارے میں رابطہ",
+    "request_contact_body": "{{name}} نے «{{title}}» کے بارے میں آپ سے رابطہ کیا",
+    "request_reminder_title": "کیا آپ کو خدمت کرنے والا مل گیا؟",
+    "request_reminder_body": "آپ کی درخواست «{{title}}» ابھی کھلی ہے۔ اگر کسی سے بات طے ہو گئی ہے تو اسے بند کریں، یا یہ یاد دہانی روک دیں۔",
+    "request_completed_title": "درخواست مکمل ہو گئی",
+    "request_completed_body": "آپ کی درخواست مکمل ہو گئی: {{title}}",
+    "new_review_title": "نئی ریٹنگ",
+    "admin_assigned_title": "اسٹیٹس اپ ڈیٹ ہو گیا",
+    "dispute_opened_title": "تنازعہ کھولا گیا",
+    "dispute_resolved_title": "تنازعہ حل ہو گیا",
+    "dispute_status_title": "تنازعے کا اسٹیٹس اپ ڈیٹ ہو گیا",
+    "dispute_message_title": "تنازعہ میں نیا پیغام",
+    "subscription_activated_title": "آپ کی سبسکرپشن فعال ہو گئی",
+    "subscription_activated_body": "ہمارے پلیٹ فارم کی رکنیت لینے کا شکریہ",
+    "payment_success_title": "ادائیگی کامیابی سے ہو گئی",
+    "payment_success_body": "{{amount}} {{currency}} ادا کیے گئے",
+    "new_message_title": "نیا پیغام",
+    "attachment": "نیا منسلکہ",
+    "dispute_open": "کھلا",
+    "dispute_under_review": "زیر جائزہ",
+    "dispute_waiting_response": "جواب کے انتظار میں",
+    "dispute_escalated": "اضافہ شدہ",
+    "dispute_resolved": "حل شدہ",
+    "dispute_rejected": "مسترد",
+    "dispute_closed": "بند"
   }
 }

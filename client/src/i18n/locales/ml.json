@@ -240,7 +240,12 @@
     "pick_clear": "മായ്ക്കുക",
     "guest_none_requests": "ഈ തിരഞ്ഞെടുപ്പിന് ഇപ്പോൾ തുറന്ന അഭ്യർത്ഥനകളില്ല.",
     "guest_none_providers": "ഈ തിരഞ്ഞെടുപ്പിന് ഇപ്പോൾ സേവനദാതാക്കളില്ല.",
-    "guest_show_all": "എല്ലാം കാണിക്കുക"
+    "guest_show_all": "എല്ലാം കാണിക്കുക",
+    "popular_1": "പ്ലംബിംഗ്",
+    "popular_2": "ഇലക്ട്രിക്കൽ",
+    "popular_3": "മുറ്റം വൃത്തിയാക്കൽ",
+    "default_ad_title": "സേവന പ്ലാറ്റ്‌ഫോമിലേക്ക് സ്വാഗതം",
+    "default_ad_description": "ഏത് പ്രാദേശിക സേവനവും എളുപ്പത്തിലും വേഗത്തിലും ആവശ്യപ്പെടുക"
   },
   "location": {
     "country": "രാജ്യം",
@@ -3226,5 +3231,38 @@
     "send": "അനുമതിക്കായി അയയ്ക്കുക",
     "hint": "അംഗീകരിച്ച ശേഷം തൊഴിൽ പട്ടികയിൽ വരും, ഫലം ഞങ്ങൾ അറിയിക്കും.",
     "cancel": "റദ്ദാക്കുക"
+  },
+  "notif_text": {
+    "new_offer_title": "പുതിയ വില ഓഫർ",
+    "new_offer_body": "{{name}} {{price}} വിലയുള്ള ഒരു ഓഫർ അയച്ചു",
+    "offer_accepted_title": "നിങ്ങളുടെ ഓഫർ സ്വീകരിച്ചു",
+    "offer_accepted_body": "ഉപഭോക്താവ് നിങ്ങളുടെ ഓഫർ സ്വീകരിച്ചു: {{title}}",
+    "offer_rejected_title": "നിങ്ങളുടെ ഓഫർ നിരസിക്കപ്പെട്ടു",
+    "offer_rejected_body": "നിർഭാഗ്യവശാൽ, നിങ്ങളുടെ ഓഫർ നിരസിക്കപ്പെട്ടു",
+    "request_contact_title": "ഒരു അഭ്യർത്ഥനയെക്കുറിച്ച് പുതിയ ബന്ധപ്പെടൽ",
+    "request_contact_body": "«{{title}}» സംബന്ധിച്ച് {{name}} നിങ്ങളെ ബന്ധപ്പെടുന്നു",
+    "request_reminder_title": "നിങ്ങൾക്ക് സേവനം നൽകാൻ ആരെയെങ്കിലും കിട്ടിയോ?",
+    "request_reminder_body": "നിങ്ങളുടെ അഭ്യർത്ഥന «{{title}}» ഇപ്പോഴും തുറന്നിരിക്കുന്നു. ആരുമായെങ്കിലും ധാരണയായെങ്കിൽ അഭ്യർത്ഥന നിർത്തുക, അല്ലെങ്കിൽ ഈ ഓർമ്മപ്പെടുത്തൽ നിർത്തുക.",
+    "request_completed_title": "അഭ്യർത്ഥന പൂർത്തിയായി",
+    "request_completed_body": "നിങ്ങളുടെ അപേക്ഷ പൂരിപ്പിച്ചുഃ {{title}}",
+    "new_review_title": "പുതിയ റേറ്റിംഗ്",
+    "admin_assigned_title": "നില അപ്‌ഡേറ്റ് ചെയ്തു",
+    "dispute_opened_title": "തർക്കം തുറന്നു",
+    "dispute_resolved_title": "തർക്കം പരിഹരിക്കപ്പെട്ടു",
+    "dispute_status_title": "തർക്ക നില അപ്‌ഡേറ്റ് ചെയ്തു",
+    "dispute_message_title": "പുതിയ തർക്ക സന്ദേശം",
+    "subscription_activated_title": "നിങ്ങളുടെ സബ്‌സ്ക്രിപ്ഷൻ സജീവമാക്കി",
+    "subscription_activated_body": "ഞങ്ങളുടെ പ്ലാറ്റ്ഫോമിൽ സബ്സ്ക്രൈബുചെയ്തതിന് നന്ദി",
+    "payment_success_title": "പേയ്‌മെന്റ് വിജയകരമായി പൂർത്തിയായി",
+    "payment_success_body": "അടച്ചത് {{amount}} {{currency}}",
+    "new_message_title": "പുതിയ സന്ദേശം",
+    "attachment": "പുതിയ അറ്റാച്ച്മെന്റ്",
+    "dispute_open": "തുറന്നിരിക്കുന്നു",
+    "dispute_under_review": "പരിശോധനയിൽ",
+    "dispute_waiting_response": "മറുപടിക്കായി കാത്തിരിക്കുന്നു",
+    "dispute_escalated": "ഉയർന്ന തലത്തിലേക്ക് മാറ്റി",
+    "dispute_resolved": "പരിഹരിച്ചു",
+    "dispute_rejected": "നിരസിച്ചു",
+    "dispute_closed": "അടച്ചു"
   }
 }

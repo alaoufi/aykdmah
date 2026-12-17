@@ -1,33 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { isHiddenText } from '../../i18n';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import { useAuth } from '../../hooks/useAuth';
 import { canRequestService } from '../../utils/canRequest';
 import { IconPin, IconSearch, IconPlus } from '../common/Icons';
 import { readCatalogFilters, readRememberedCatalogSearch } from '../../utils/catalogFilters';
 
-const POPULAR_BY_LANG = {
-  ar: ['سباكة', 'كهرباء', 'غسيل الحوش'],
-  en: ['Plumbing', 'Electrical', 'Yard cleaning'],
-  ur: ['پلمبنگ', 'بجلی', 'صحن کی صفائی'],
-  bn: ['প্লাম্বিং', 'বৈদ্যুতিক কাজ', 'উঠান পরিষ্কার'],
-  hi: ['प्लंबिंग', 'बिजली का काम', 'आंगन की सफाई'],
-  ml: ['പ്ലംബിംഗ്', 'ഇലക്ട്രിക്കൽ', 'മുറ്റം വൃത്തിയാക്കൽ'],
-  fil: ['Tubero', 'Elektrisyan', 'Paglilinis ng bakuran'],
-  id: ['Ledeng', 'Listrik', 'Bersih halaman'],
-  ne: ['प्लम्बिङ', 'बिजुली काम', 'आँगन सफाइ'],
-  am: ['የቧንቧ ሥራ', 'የኤሌክትሪክ ሥራ', 'የግቢ ጽዳት'],
-  tr: ['Tesisat', 'Elektrik', 'Bahçe temizliği'],
-};
-
+// AYK-565: the quick-search words come from the language files (`home.popular_1..3`), so they are in «نصوص الموقع».
 export default function Hero() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { request: requestLocation, loading: locLoading, position } = useGeolocation();
   const { user } = useAuth();
   const lang = i18n.resolvedLanguage || 'ar';
-  const popular = POPULAR_BY_LANG[lang] || POPULAR_BY_LANG.ar;
+  const popular = [t('home.popular_1'), t('home.popular_2'), t('home.popular_3')].filter(word => word && !isHiddenText(word));
 
   const [query, setQuery] = useState('');
   // The region is the one registered on the account (edited from the top bar), so the

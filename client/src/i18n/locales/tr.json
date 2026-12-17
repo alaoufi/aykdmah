@@ -240,7 +240,12 @@
     "pick_clear": "Temizle",
     "guest_none_requests": "Bu seçim için şu an açık talep yok.",
     "guest_none_providers": "Bu seçim için şu an hizmet veren yok.",
-    "guest_show_all": "Tümünü göster"
+    "guest_show_all": "Tümünü göster",
+    "popular_1": "Tesisat",
+    "popular_2": "Elektrik",
+    "popular_3": "Bahçe temizliği",
+    "default_ad_title": "Hizmet platformuna hoş geldiniz",
+    "default_ad_description": "Her türlü yerel hizmeti hızlı ve kolayca isteyin"
   },
   "location": {
     "country": "Ülke",
@@ -3226,5 +3231,38 @@
     "send": "Onay için gönder",
     "hint": "Meslek onaylandıktan sonra listede görünür, sonucu size bildiririz.",
     "cancel": "İptal"
+  },
+  "notif_text": {
+    "new_offer_title": "Yeni fiyat teklifi",
+    "new_offer_body": "{{name}} {{price}} tutarında bir teklif verdi",
+    "offer_accepted_title": "Teklifiniz kabul edildi",
+    "offer_accepted_body": "Müşteri teklifinizi kabul etti: {{title}}",
+    "offer_rejected_title": "Teklifiniz reddedildi",
+    "offer_rejected_body": "Ne yazık ki teklifiniz reddedildi",
+    "request_contact_title": "Bir talep hakkında iletişim",
+    "request_contact_body": "{{name}}, \"{{title}}\" hakkında sizinle iletişime geçiyor",
+    "request_reminder_title": "Size hizmet verecek birini buldunuz mu?",
+    "request_reminder_body": "\"{{title}}\" talebiniz hâlâ açık. Biriyle anlaştıysanız talebi durdurun veya bu hatırlatmayı kapatın.",
+    "request_completed_title": "Talep tamamlandı",
+    "request_completed_body": "İsteğiniz tamamlandı: {{title}}",
+    "new_review_title": "Yeni değerlendirme",
+    "admin_assigned_title": "Durum güncellendi",
+    "dispute_opened_title": "Anlaşmazlık açıldı",
+    "dispute_resolved_title": "Anlaşmazlık çözüldü",
+    "dispute_status_title": "Anlaşmazlık durumu güncellendi",
+    "dispute_message_title": "Anlaşmazlıkta yeni mesaj",
+    "subscription_activated_title": "Aboneliğiniz etkinleştirildi",
+    "subscription_activated_body": "Platformumuza abone olduğunuz için teşekkür ederim",
+    "payment_success_title": "Ödeme başarıyla tamamlandı",
+    "payment_success_body": "Ödenmiş {{amount}} {{currency}}",
+    "new_message_title": "Yeni mesaj",
+    "attachment": "Yeni ek",
+    "dispute_open": "Açık",
+    "dispute_under_review": "İnceleniyor",
+    "dispute_waiting_response": "Yanıt bekleniyor",
+    "dispute_escalated": "Üst birime iletildi",
+    "dispute_resolved": "Çözüldü",
+    "dispute_rejected": "Reddedildi",
+    "dispute_closed": "Kapatıldı"
   }
 }

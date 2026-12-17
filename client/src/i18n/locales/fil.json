@@ -240,7 +240,12 @@
     "pick_clear": "I-clear",
     "guest_none_requests": "Walang bukas na request para sa piling ito ngayon.",
     "guest_none_providers": "Walang service provider para sa piling ito ngayon.",
-    "guest_show_all": "Ipakita lahat"
+    "guest_show_all": "Ipakita lahat",
+    "popular_1": "Tubero",
+    "popular_2": "Elektrisyan",
+    "popular_3": "Paglilinis ng bakuran",
+    "default_ad_title": "Maligayang pagdating sa platform ng mga serbisyo",
+    "default_ad_description": "Humiling ng anumang lokal na serbisyo nang mabilis at madali"
   },
   "location": {
     "country": "Bansa",
@@ -3226,5 +3231,38 @@
     "send": "Ipadala para sa pag-apruba",
     "hint": "Lalabas ang trabaho sa listahan kapag naaprubahan, at aabisuhan ka namin sa resulta.",
     "cancel": "Kanselahin"
+  },
+  "notif_text": {
+    "new_offer_title": "Bagong alok na presyo",
+    "new_offer_body": "Nagpadala si {{name}} ng alok na {{price}}",
+    "offer_accepted_title": "Tinanggap ang iyong alok",
+    "offer_accepted_body": "Tinanggap ng kliyente ang iyong alok sa: {{title}}",
+    "offer_rejected_title": "Tinanggihan ang iyong alok",
+    "offer_rejected_body": "Paumanhin, tinanggihan ang iyong alok",
+    "request_contact_title": "May nakikipag-ugnayan tungkol sa kahilingan",
+    "request_contact_body": "Nakikipag-ugnayan sa iyo si {{name}} tungkol sa «{{title}}»",
+    "request_reminder_title": "May nakita ka na bang magseserbisyo sa iyo?",
+    "request_reminder_body": "Bukas pa rin ang iyong kahilingang «{{title}}». Kung may nakasundo ka na, itigil ang kahilingan, o itigil ang paalalang ito.",
+    "request_completed_title": "Nakumpleto ang kahilingan",
+    "request_completed_body": "Ang iyong kahilingan ay nasusumpungan: {{title}}",
+    "new_review_title": "Bagong review",
+    "admin_assigned_title": "Na-update ang status",
+    "dispute_opened_title": "May binuksang dispute",
+    "dispute_resolved_title": "Naresolba na ang dispute",
+    "dispute_status_title": "Na-update ang status ng dispute",
+    "dispute_message_title": "Bagong mensahe sa dispute",
+    "subscription_activated_title": "Aktibo na ang iyong subscription",
+    "subscription_activated_body": "Salamat sa pag-subscribe sa aming platform",
+    "payment_success_title": "Matagumpay ang pagbabayad",
+    "payment_success_body": "Nagbabayad {{amount}} {{currency}}",
+    "new_message_title": "Bagong mensahe",
+    "attachment": "Bagong attachment",
+    "dispute_open": "Bukas",
+    "dispute_under_review": "Sinusuri",
+    "dispute_waiting_response": "Naghihintay ng sagot",
+    "dispute_escalated": "Iniakyat sa admin",
+    "dispute_resolved": "Nalutas",
+    "dispute_rejected": "Tinanggihan",
+    "dispute_closed": "Sarado"
   }
 }

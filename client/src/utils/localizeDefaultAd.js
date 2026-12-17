@@ -23,7 +23,9 @@ const fromMap = (map, code) => {
   return value && typeof value === 'object' && typeof value[code] === 'string' && value[code].trim() ? value[code] : '';
 };
 
-export function localizedDefaultAdCopy(ad, lang) {
+// AYK-565: `texts` is the app's translator; the welcome words then come from the language files
+// (`home.default_ad_title`, `home.default_ad_description`), so they are in «نصوص الموقع». The map above is the fallback.
+export function localizedDefaultAdCopy(ad, lang, texts) {
   // AYK-343: every ad's title and text are translated into the 11 languages on the server.
   const wanted = (lang || 'ar').toLowerCase().split(/[-_]/)[0];
   const copy = {
@@ -34,5 +36,7 @@ export function localizedDefaultAdCopy(ad, lang) {
       || ad.title !== DEFAULT_TITLE || ad.description !== DEFAULT_DESCRIPTION
       || ad.image || ad.link) return copy;
   const code = (lang || 'ar').toLowerCase().split(/[-_]/)[0];
-  return { ...(DEFAULT_COPY[code] || DEFAULT_COPY.ar) };
+  const copyOf = DEFAULT_COPY[code] || DEFAULT_COPY.ar;
+  const word = (key, fallback) => { const text = typeof texts === 'function' ? texts(key) : ''; return text && text !== key ? text : fallback; };
+  return { title: word('home.default_ad_title', copyOf.title), description: word('home.default_ad_description', copyOf.description) };
 }

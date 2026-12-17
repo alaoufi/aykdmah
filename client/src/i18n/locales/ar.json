@@ -240,7 +240,12 @@
     "pick_clear": "مسح الاختيار",
     "guest_none_requests": "لا توجد طلبات مفتوحة بهذا الاختيار حاليًا.",
     "guest_none_providers": "لا يوجد مقدمو خدمة بهذا الاختيار حاليًا.",
-    "guest_show_all": "اعرض الكل"
+    "guest_show_all": "اعرض الكل",
+    "popular_1": "سباكة",
+    "popular_2": "كهرباء",
+    "popular_3": "غسيل الحوش",
+    "default_ad_title": "مرحباً بك في منصة الخدمات",
+    "default_ad_description": "اطلب أي خدمة محلية بسهولة وسرعة"
   },
   "location": {
     "country": "الدولة",
@@ -3330,5 +3335,38 @@
     "send": "إرسال للموافقة",
     "hint": "تظهر المهنة في القائمة بعد موافقة الإدارة، وسنُشعرك بالنتيجة.",
     "cancel": "إلغاء"
+  },
+  "notif_text": {
+    "new_offer_title": "عرض سعر جديد",
+    "new_offer_body": "قدم {{name}} عرضاً بقيمة {{price}}",
+    "offer_accepted_title": "تم قبول عرضك",
+    "offer_accepted_body": "قبل طالب الخدمة عرضك على: {{title}}",
+    "offer_rejected_title": "تم رفض عرضك",
+    "offer_rejected_body": "للأسف، تم رفض عرضك",
+    "request_contact_title": "تواصل بخصوص طلب",
+    "request_contact_body": "{{name}} يتواصل معك بخصوص «{{title}}»",
+    "request_reminder_title": "هل وجدت من يخدمك؟",
+    "request_reminder_body": "طلبك «{{title}}» ما زال مفتوحًا. إن اتفقت مع أحد فأوقف الطلب، أو أوقف هذا التذكير.",
+    "request_completed_title": "اكتمل الطلب",
+    "request_completed_body": "تم إكمال طلبك: {{title}}",
+    "new_review_title": "تقييم جديد",
+    "admin_assigned_title": "تم تحديث الحالة",
+    "dispute_opened_title": "فُتح نزاع",
+    "dispute_resolved_title": "تم حل النزاع",
+    "dispute_status_title": "تحديث حالة النزاع",
+    "dispute_message_title": "رسالة جديدة في النزاع",
+    "subscription_activated_title": "تم تفعيل اشتراكك",
+    "subscription_activated_body": "شكراً لاشتراكك في منصتنا",
+    "payment_success_title": "تمت عملية الدفع بنجاح",
+    "payment_success_body": "تم دفع {{amount}} {{currency}}",
+    "new_message_title": "رسالة جديدة",
+    "attachment": "مرفق جديد",
+    "dispute_open": "مفتوح",
+    "dispute_under_review": "قيد المراجعة",
+    "dispute_waiting_response": "بانتظار رد",
+    "dispute_escalated": "تصعيد",
+    "dispute_resolved": "تم الحل",
+    "dispute_rejected": "مرفوض",
+    "dispute_closed": "مغلق"
   }
 }

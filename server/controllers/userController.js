@@ -42,7 +42,7 @@ const adminDetails = asyncHandler(async (req, res) => {
   if (!user) return notFound(res);
   const count = async (sql, params) => { try { return Number((await queryOne(sql, params))?.n) || 0; } catch (_) { return null; } };
   const isProvider = user.role === 'provider';
-  const provider = isProvider || Number(user.also_client) === 1 ? await providerProfessions.details(user.id) : { profile: null, professions: [], suggestions: [] };
+  const provider = isProvider || Number(user.also_client) === 1 ? await providerProfessions.details(user.id, req.lang) : { profile: null, professions: [], suggestions: [] };
   const activity = {
     requests: await count('SELECT COUNT(*) AS n FROM requests WHERE client_id = ? AND deleted_at IS NULL', [user.id]),
     offers: isProvider ? await count('SELECT COUNT(*) AS n FROM offers WHERE provider_id = ?', [user.id]) : null,
@@ -63,7 +63,7 @@ const setProfessions = asyncHandler(async (req, res) => {
   else await query('INSERT INTO provider_profiles (user_id, category_id, service_ids) VALUES (?, ?, ?)', [user.id, picked.category_id, JSON.stringify(picked.service_ids)]);
   await query(`INSERT INTO activity_logs (user_id, action, entity_type, entity_id, description, ip_address, user_agent) VALUES (?, 'user_professions_update', 'user', ?, ?, ?, ?)`,
     [req.user.id, user.id, `services: ${picked.service_ids.join(',')}`.slice(0, 250), req.ip || null, String(req.get('user-agent') || '').slice(0, 250) || null]).catch(() => {});
-  return success(res, await providerProfessions.details(user.id), req.t('settings_updated'));
+  return success(res, await providerProfessions.details(user.id, req.lang), req.t('settings_updated'));
 });
 
 const getOne = asyncHandler(async (req, res) => {

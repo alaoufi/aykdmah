@@ -14,7 +14,7 @@ const KEYS = ['notif_referral_reward_title', 'notif_referral_reward_body', 'noti
   'offer_data_invalid', 'offer_request_closed', 'offer_own_request', 'offer_provider_unavailable', 'offer_duplicate',
   'offer_quota_unavailable', 'offer_quota_reached', 'offer_request_full', 'offer_accept_unavailable', 'offer_accept_own',
   'offer_status_invalid', 'generic_error', 'item_not_found', 'unauthorized', 'chat_rate_limited', 'payment_unavailable',
-  'system_not_ready', 'email_otp_subject', 'email_otp_intro', 'email_otp_valid'];
+  'system_not_ready', 'email_otp_subject', 'email_otp_intro', 'email_otp_valid', 'default_request_title', 'no_profession'];
 const parts = text => (text.match(/\{\{\w+\}\}/g) || []).sort().join();
 
 test('every moved text exists in all eleven languages, with the same {{values}}', () => {

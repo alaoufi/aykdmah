@@ -240,7 +240,12 @@
     "pick_clear": "Clear",
     "guest_none_requests": "No open requests for this choice right now.",
     "guest_none_providers": "No service providers for this choice right now.",
-    "guest_show_all": "Show all"
+    "guest_show_all": "Show all",
+    "popular_1": "Plumbing",
+    "popular_2": "Electrical",
+    "popular_3": "Yard cleaning",
+    "default_ad_title": "Welcome to the services platform",
+    "default_ad_description": "Request any local service quickly and easily"
   },
   "location": {
     "country": "Country",
@@ -3226,5 +3231,38 @@
     "send": "Send for approval",
     "hint": "The profession appears in the list once approved, and we'll notify you of the result.",
     "cancel": "Cancel"
+  },
+  "notif_text": {
+    "new_offer_title": "New price offer",
+    "new_offer_body": "{{name}} sent an offer of {{price}}",
+    "offer_accepted_title": "Your offer was accepted",
+    "offer_accepted_body": "The client accepted your offer on: {{title}}",
+    "offer_rejected_title": "Your offer was rejected",
+    "offer_rejected_body": "Unfortunately, your offer was rejected",
+    "request_contact_title": "New contact about a request",
+    "request_contact_body": "{{name}} contacted you about \"{{title}}\"",
+    "request_reminder_title": "Have you found someone to help you?",
+    "request_reminder_body": "Your request \"{{title}}\" is still open. If you have agreed with someone, close it, or stop this reminder.",
+    "request_completed_title": "Request completed",
+    "request_completed_body": "Your request was completed: {{title}}",
+    "new_review_title": "New rating",
+    "admin_assigned_title": "Status updated",
+    "dispute_opened_title": "Dispute opened",
+    "dispute_resolved_title": "Dispute resolved",
+    "dispute_status_title": "Dispute status updated",
+    "dispute_message_title": "New message in the dispute",
+    "subscription_activated_title": "Your subscription is active",
+    "subscription_activated_body": "Thank you for subscribing to our platform",
+    "payment_success_title": "Payment successful",
+    "payment_success_body": "Paid {{amount}} {{currency}}",
+    "new_message_title": "New message",
+    "attachment": "New attachment",
+    "dispute_open": "Open",
+    "dispute_under_review": "Under review",
+    "dispute_waiting_response": "Waiting response",
+    "dispute_escalated": "Escalated",
+    "dispute_resolved": "Resolved",
+    "dispute_rejected": "Rejected",
+    "dispute_closed": "Closed"
   }
 }

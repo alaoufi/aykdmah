@@ -240,7 +240,12 @@
     "pick_clear": "हटाएँ",
     "guest_none_requests": "इस चयन के लिए अभी कोई खुला अनुरोध नहीं है।",
     "guest_none_providers": "इस चयन के लिए अभी कोई सेवा प्रदाता नहीं है।",
-    "guest_show_all": "सब दिखाएँ"
+    "guest_show_all": "सब दिखाएँ",
+    "popular_1": "प्लंबिंग",
+    "popular_2": "बिजली का काम",
+    "popular_3": "आंगन की सफाई",
+    "default_ad_title": "सेवा प्लेटफ़ॉर्म में आपका स्वागत है",
+    "default_ad_description": "कोई भी स्थानीय सेवा आसानी और तेज़ी से माँगें"
   },
   "location": {
     "country": "देश",
@@ -3226,5 +3231,38 @@
     "send": "मंज़ूरी के लिए भेजें",
     "hint": "मंज़ूरी के बाद पेशा सूची में दिखेगा, और हम आपको नतीजा बताएँगे।",
     "cancel": "रद्द करें"
+  },
+  "notif_text": {
+    "new_offer_title": "कीमत का नया ऑफ़र",
+    "new_offer_body": "{{name}} ने {{price}} का ऑफ़र भेजा",
+    "offer_accepted_title": "आपका ऑफ़र स्वीकार कर लिया गया",
+    "offer_accepted_body": "ग्राहक ने आपका ऑफ़र स्वीकार किया: {{title}}",
+    "offer_rejected_title": "आपका ऑफ़र अस्वीकार कर दिया गया",
+    "offer_rejected_body": "दुर्भाग्य से, आपका ऑफ़र अस्वीकार कर दिया गया",
+    "request_contact_title": "अनुरोध के बारे में संपर्क",
+    "request_contact_body": "{{name}} ने «{{title}}» के बारे में आपसे संपर्क किया",
+    "request_reminder_title": "क्या आपको सेवा देने वाला मिल गया?",
+    "request_reminder_body": "आपका अनुरोध «{{title}}» अभी खुला है। अगर किसी से बात तय हो गई है तो इसे बंद करें, या यह याद दिलाना बंद करें।",
+    "request_completed_title": "अनुरोध पूरा हो गया",
+    "request_completed_body": "आपका अनुरोध पूरा हो गया: {{title}}",
+    "new_review_title": "नई रेटिंग",
+    "admin_assigned_title": "स्थिति अपडेट हो गई",
+    "dispute_opened_title": "विवाद खोला गया",
+    "dispute_resolved_title": "विवाद हल हो गया",
+    "dispute_status_title": "विवाद की स्थिति अपडेट हो गई",
+    "dispute_message_title": "विवाद में नया संदेश",
+    "subscription_activated_title": "आपकी सदस्यता चालू हो गई",
+    "subscription_activated_body": "हमारे प्लेटफ़ॉर्म की सदस्यता लेने के लिए धन्यवाद",
+    "payment_success_title": "भुगतान सफल रहा",
+    "payment_success_body": "{{amount}} {{currency}} का भुगतान हुआ",
+    "new_message_title": "नया संदेश",
+    "attachment": "नया अटैचमेंट",
+    "dispute_open": "खुला",
+    "dispute_under_review": "समीक्षाधीन",
+    "dispute_waiting_response": "उत्तर की प्रतीक्षा",
+    "dispute_escalated": "बढ़ाया गया",
+    "dispute_resolved": "हल हो गया",
+    "dispute_rejected": "अस्वीकृत",
+    "dispute_closed": "बंद"
   }
 }

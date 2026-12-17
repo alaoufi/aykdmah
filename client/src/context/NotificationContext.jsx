@@ -3,7 +3,11 @@ import { useAuth } from './AuthContext';
 import { useSocket } from './SocketContext';
 import { listNotifications, markNotificationRead, markAllNotificationsRead, getChatUnread } from '../services/chatService';
 import { useTranslation } from 'react-i18next';
-import { localizedNotification } from '../data/notificationLabels';
+import { localizedNotification, setNotificationTranslator } from '../data/notificationLabels';
+import i18n from '../i18n';
+
+// AYK-565: the notification words come from the language files, so an edit in «نصوص الموقع» shows.
+setNotificationTranslator((key, language, values) => (i18n.exists(key, { lng: language }) ? i18n.t(key, { lng: language, ...(values || {}) }) : ''));
 
 import { createPollingLoop } from '../utils/polling';
 import { chime } from '../utils/ringtone';
