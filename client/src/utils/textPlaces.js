@@ -2,14 +2,14 @@
 // instead of its internal English name. The place comes from the text's section; the kind of text (a title, a
 // button, a hint…) from the words of its name. Administration only, so Arabic and not in the language files.
 const SECTIONS = {
-  common: 'كلمات عامة تتكرر في كل الموقع (أزرار وكلمات قصيرة)',
+  common: 'كلمات عامة في كل الموقع',
   nav: 'القائمة الرئيسية وشريط التنقل',
   language: 'قائمة اختيار اللغة',
   theme: 'قائمة اختيار المظهر والألوان',
   home: 'الصفحة الرئيسية',
-  location: 'حقول المكان (الدولة والمنطقة والمدينة والحي)',
+  location: 'حقول المكان',
   auth: 'الدخول وإنشاء الحساب',
-  request: 'صفحات الطلب (إنشاء الطلب وتفاصيله وقائمة الطلبات)',
+  request: 'صفحات الطلب',
   offer: 'عروض الأسعار على الطلب',
   status: 'حالات الطلب والعرض',
   category: 'أسماء المهن الأساسية',
@@ -31,9 +31,9 @@ const SECTIONS = {
   badge: 'صفحة الشارات',
   policy: 'سياسة الخصوصية والشروط',
   geo: 'أسماء الدول',
-  meta: 'وصف الموقع في محركات البحث وعند المشاركة',
+  meta: 'وصف الموقع في محركات البحث',
   help: 'دليل الاستخدام',
-  request_location: 'موقع تنفيذ الخدمة داخل نموذج الطلب',
+  request_location: 'موقع التنفيذ في نموذج الطلب',
   map: 'الخريطة',
   calls: 'المكالمات الصوتية والمرئية',
   wallet: 'المحفظة والكوبون',
@@ -43,22 +43,22 @@ const SECTIONS = {
   brand: 'اسم الموقع ورقم الحساب',
   marketing: 'صفحة الإحصائيات والتسويق',
   push: 'تفعيل تنبيهات المكالمات على الجهاز',
-  for_you: 'قسم «لك» في الرئيسية (حسب منطقتك)',
+  for_you: 'قسم «لك» في الرئيسية',
   market: 'قسم «سوقك في نطاقك»',
   work: 'صفحة «إعدادات عملي» لمقدم الخدمة',
   requester: 'لوحة طالب الخدمة ودليل مقدمي الخدمة',
   subrules: 'قواعد الاشتراك الشهري',
   support: 'الدعم الفني والشكاوى',
-  permissions: 'أذونات الجهاز (الميكروفون والتنبيهات والموقع)',
+  permissions: 'أذونات الجهاز',
   app_update: 'نافذة «تحديث التطبيق مطلوب»',
   update: 'رسالة اكتمال التحديث',
   tone: 'مستوى صوت التنبيهات',
-  manage: 'تبويبات الإدارة في قوائم العضو (النشطة والأرشيف)',
+  manage: 'تبويبا النشطة والأرشيف',
   directory: 'دليلي (الأسماء المحفوظة)',
   account_delete: 'حذف الحساب',
   dialog: 'نوافذ التنبيه والتأكيد',
   join: 'صفحة الانضمام والتسجيل السريع',
-  problem: 'نافذة «لم يكتمل الإجراء» (السبب والحل)',
+  problem: 'نافذة «لم يكتمل الإجراء»',
   backups_report: 'تقرير النسخ الاحتياطية',
   signup_guide: 'دليل التسجيل',
   share_provider: 'مشاركة صفحة مقدم الخدمة',
@@ -68,19 +68,19 @@ const SECTIONS = {
   share: 'نافذة المشاركة',
   ads: 'الإعلانات',
   ad_image: 'تنبيه مقاس صورة الإعلان',
-  contact_privacy: 'خصوصية التواصل (ما يظهر من بياناتك)',
+  contact_privacy: 'خصوصية التواصل',
   understand: 'مربع «اكتب طلبك بلهجتك»',
   contact_intro: 'تعريف الطرف الآخر عند التواصل',
   profession_suggest: 'اقتراح مهنة غير مدرجة',
-  app: 'إشعارات تطبيق الجوال (المكالمات والرسائل)',
+  app: 'إشعارات تطبيق الجوال',
 };
 
 // The server's own texts (`server.<name>`): what kind of message it is, from the first word of its name.
 const SERVER_KINDS = [
-  [/^notif_/, 'إشعار يصل العضو (في قائمة الإشعارات وعلى الهاتف)'],
+  [/^notif_/, 'إشعار يصل العضو'],
   [/^push_/, 'إشعار على الهاتف'],
   [/^flow_|^request_flow/, 'رسائل متابعة الطلب بعد الاتفاق'],
-  [/^deny_/, 'رسالة رفض عند محاولة إجراء غير مسموح'],
+  [/^deny_/, 'رسالة رفض'],
   [/^ad_/, 'رسائل الإعلانات'],
   [/^request_/, 'رسائل الطلبات'],
   [/^account_|^role_|^password_|^phone_|^user_/, 'رسائل الحساب والدخول'],
@@ -97,24 +97,24 @@ const SERVER_KINDS = [
   [/^sub_|^subscription_/, 'رسائل الاشتراك'],
   [/^warranty_/, 'رسائل الضمان'],
   [/^translation_/, 'رسائل الترجمة'],
-  [/^too_|^busy_/, 'رسالة عند كثرة المحاولات أو ضغط الموقع'],
+  [/^too_|^busy_/, 'رسالة كثرة المحاولات'],
 ];
 
 // The kind of text, from the words of its name (the last ones win: «…_title», «…_hint», «…_ph»).
 const KINDS = [
-  [/(^|_)(ph|placeholder)$/, 'نص داخل الحقل قبل الكتابة'],
+  [/(^|_)(ph|placeholder)$/, 'نص داخل الحقل'],
   [/(^|_)(title|heading|headline(_\d+)?)$/, 'عنوان'],
   [/(^|_)(subtitle|tagline|intro|desc|description|body|text|explainer)$/, 'نص شرح'],
-  [/(^|_)(hint|help|note|tip|info)$/, 'تلميح تحت الحقل أو العنوان'],
+  [/(^|_)(hint|help|note|tip|info)$/, 'تلميح'],
   [/(^|_)(btn|button|cta|action|submit|save|send|cancel|confirm|retry|open|close|add|edit|delete|remove)$/, 'زر'],
   [/(^|_)(label|name)$/, 'اسم حقل'],
-  [/(^|_)(empty|none|no_results|not_found)$/, 'رسالة عند عدم وجود شيء يُعرض'],
+  [/(^|_)(empty|none|no_results|not_found)$/, 'رسالة القائمة الفارغة'],
   [/(^|_)(error|failed|invalid|required|wrong|denied|blocked)$/, 'رسالة خطأ'],
   [/(^|_)(done|saved|success|sent|updated|deleted|copied|added)$/, 'رسالة نجاح'],
   [/(^|_)(confirm_.*|.*_confirm|warning|warn)$/, 'رسالة تأكيد أو تحذير'],
   [/(^|_)(tab|nav|menu|link)$/, 'عنصر في قائمة أو تبويب'],
   [/(^|_)(badge|chip|pill|status|state)$/, 'شارة أو حالة'],
-  [/(^|_)(aria|alt|sr)(_|$)/, 'نص لقارئ الشاشة (لا يظهر على الشاشة)'],
+  [/(^|_)(aria|alt|sr)(_|$)/, 'نص لقارئ الشاشة'],
 ];
 
 function kindOf(name) {
@@ -128,8 +128,8 @@ export function textPlace(key) {
   const section = parts[0];
   const name = parts[parts.length - 1] || '';
   if (section === 'server') {
-    const kind = SERVER_KINDS.find(([pattern]) => pattern.test(name))?.[1] || 'رسالة يردّ بها الموقع بعد إجراء (نجاح أو خطأ)';
-    return `رسائل وإشعارات الموقع · ${kind}`;
+    const kind = SERVER_KINDS.find(([pattern]) => pattern.test(name))?.[1] || 'رسالة بعد إجراء';
+    return `رسائل الموقع · ${kind}`;
   }
   const place = SECTIONS[section] || 'نص في الموقع';
   const kind = kindOf(name);

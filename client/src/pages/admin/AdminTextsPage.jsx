@@ -274,7 +274,7 @@ function TextRow({ lang, textKey, original, edited, hidden = false, onSave, onRe
     <div className={`px-2 py-1 ${hidden ? 'bg-slate-100' : edited !== undefined ? 'bg-amber-50/60' : ''}`} data-testid="text-row" data-hidden={hidden ? 'true' : 'false'}>
       <div className="flex flex-wrap items-center gap-1.5 text-[10px] leading-tight mb-0.5">
         {/* AYK-563 (the owner: «فقط النص المعروض وتعريف بمكانه»): where the text shows, in Arabic; the internal name is not shown. */}
-        <span className="text-fg-subtle font-semibold" data-testid="text-place" data-key={textKey}>📍 {textPlace(textKey)}</span>
+        <span className="flex-1 min-w-0 truncate text-fg-subtle font-semibold" title={textPlace(textKey)} data-testid="text-place" data-key={textKey}>📍 {textPlace(textKey)}</span>
         {hidden && <span className="shrink-0 whitespace-nowrap px-1.5 rounded-pill bg-slate-300 text-slate-800 font-bold" data-testid="text-hidden-badge">مخفي من الموقع</span>}
         {edited !== undefined && <span className="shrink-0 px-1.5 rounded-pill bg-amber-100 text-amber-800 font-bold">{t('admin.texts.edited')}</span>}
         {edited !== undefined && <span dir={dir} className="text-fg-muted truncate" title={original}>· {t('admin.texts.original')}: {original}</span>}
