@@ -381,7 +381,8 @@ export default function ChatPage() {
       sentTone();
       setNudgeNote(result?.reached === false ? t('chat.nudge_unreachable', { name: otherParticipant?.full_name || '' }) : t('chat.nudge_sent'));
     }
-    catch (err) { setNudgeNote(err?.response?.data?.message || t('chat.nudge_failed')); }
+    // AYK-564: the server's reason only when it is in the reader's language (apiError); never a raw message.
+    catch (err) { setNudgeNote(err?.response?.data?.localized ? apiError(err) : t('chat.nudge_failed')); }
   };
   // Sending is instant (AYK-231): the bubble shows at once with a clock, becomes ✓ when the server
   // has it, and offers «إعادة الإرسال» if it could not be sent. The box is free for the next one.
@@ -419,7 +420,7 @@ export default function ChatPage() {
       setConversations(rows => updateConversationList(rows, msg, { activeId: conversationId, myId: user?.id }) || rows);
     } catch (err) {
       if (scopeRef.current !== scope) return;
-      const reason = err?.response?.data?.message || (navigator.onLine === false ? t('chat.offline_hint') : t('errors.generic'));
+      const reason = err?.response ? apiError(err) : (navigator.onLine === false ? t('chat.offline_hint') : t('errors.generic'));
       setMessages(prev => prev.map(m => m.client_id === clientId && isTemporary(m) ? { ...m, status: 'failed', error: reason } : m));
     }
   };

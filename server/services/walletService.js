@@ -163,9 +163,9 @@ async function settleCountRewards(referrerId) {
     return due;
   });
   if (paidFor > 0) {
-    notificationService.notifyUser(Number(referrerId), {
-      type: 'referral_commission', title: 'أُضيفت مكافأة تسويق إلى رصيدك',
-      body: `أُضيف ${toSar(cfg.countAmount * paidFor)} ريال إلى رصيدك عن ${paidFor} من مقدمي الخدمة سجّلوا بكودك`, link: '/wallet',
+    notificationService.notifyUserText(Number(referrerId), {
+      type: 'referral_commission', titleKey: 'notif_referral_reward_title', bodyKey: 'notif_referral_reward_body',
+      vars: { amount: toSar(cfg.countAmount * paidFor), count: paidFor }, link: '/wallet',
     }).catch(() => {});
   }
   return paidFor;
@@ -215,9 +215,9 @@ async function awardReferralIn(conn, payment) {
 
 async function notifyCommission(reward) {
   if (!reward) return;
-  notificationService.notifyUser(reward.referrerId, {
-    type: 'referral_commission', title: 'أُضيفت عمولة إلى رصيدك',
-    body: `أُضيف ${reward.amount} ريال إلى رصيدك من كودك`, link: '/wallet',
+  notificationService.notifyUserText(reward.referrerId, {
+    type: 'referral_commission', titleKey: 'notif_commission_title', bodyKey: 'notif_commission_body',
+    vars: { amount: reward.amount }, link: '/wallet',
   }).catch(() => {});
 }
 
@@ -291,11 +291,11 @@ async function processWithdrawal(admin, id, { action, note, transfer_reference }
       [action === 'paid' ? 'completed' : 'cancelled', row.wallet_transaction_id]);
     return row;
   });
-  notificationService.notifyUser(result.user_id, {
+  notificationService.notifyUserText(result.user_id, {
     type: 'withdrawal_' + action,
-    title: action === 'paid' ? 'تم تحويل طلب السحب' : 'رُفض طلب السحب',
-    body: action === 'paid' ? `حُوّل ${result.amount} ريال إلى حسابك البنكي` : 'أُعيد المبلغ إلى رصيدك',
-    link: '/wallet',
+    titleKey: action === 'paid' ? 'notif_withdrawal_paid_title' : 'notif_withdrawal_rejected_title',
+    bodyKey: action === 'paid' ? 'notif_withdrawal_paid_body' : 'notif_withdrawal_rejected_body',
+    vars: { amount: result.amount }, link: '/wallet',
   }).catch(() => {});
   return { id: result.id, status: action };
 }
@@ -353,9 +353,10 @@ async function giftSubscription(user, { recipient, plan_id, password }) {
     await Subscription.activateSubscription(subscriptionId, { paymentId: payments.insertId, conn });
     return { subscriptionId };
   });
-  notificationService.notifyUser(target.id, {
-    type: 'gift_subscription', title: 'وصلك اشتراك مدفوع',
-    body: `دفع ${user.full_name || 'مستخدم'} اشتراكك (${plan.name_ar})`, link: '/provider/subscription',
+  notificationService.notifyUserText(target.id, {
+    type: 'gift_subscription', titleKey: 'notif_gift_subscription_title', bodyKey: 'notif_gift_subscription_body',
+    vars: lang => ({ name: user.full_name || require('../utils/i18n').translate(lang, 'notif_someone'), plan: plan[`name_${lang}`] || plan.name_ar }),
+    link: '/provider/subscription',
   }).catch(() => {});
   return { recipient: target, plan, subscription_id: outcome.subscriptionId, amount: toSar(halalas) };
 }
@@ -489,9 +490,9 @@ async function adminCashPayout(admin, userId, { amount, note }) {
     const id = await insertTx(conn, { userId: users[0].id, halalas: -halalas, type: 'cash_payout', note: reason.slice(0, 500), createdBy: admin.id });
     return { id, user_id: users[0].id, amount: toSar(halalas) };
   });
-  notificationService.notifyUser(result.user_id, {
-    type: 'withdrawal_paid', title: 'سُلّمت لك عمولتك نقدًا',
-    body: `سُجّل تسليم ${result.amount} ريال نقدًا وخُصم من رصيدك`, link: '/wallet',
+  notificationService.notifyUserText(result.user_id, {
+    type: 'withdrawal_paid', titleKey: 'notif_cash_payout_title', bodyKey: 'notif_cash_payout_body',
+    vars: { amount: result.amount }, link: '/wallet',
   }).catch(() => {});
   return result;
 }

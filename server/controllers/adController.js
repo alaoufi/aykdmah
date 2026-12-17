@@ -534,8 +534,8 @@ const adminWaive = financeHandler(async (req, res) => {
     if (result.error === 'not_found') return notFound(res);
     return error(res, req.t('ad_wrong_state'), 409);
   }
-  require('../services/notificationService').notifyUser(result.ad.user_id, {
-    type: 'ad_fee_waived', title: 'أُعفي إعلانك من الرسوم', body: result.ad.title, link: '/promote',
+  require('../services/notificationService').notifyUserText(result.ad.user_id, {
+    type: 'ad_fee_waived', titleKey: 'notif_ad_fee_waived_title', body: result.ad.title, link: '/promote',
   }).catch(() => {});
   return success(res, result.ad, req.t('updated'));
 });
@@ -549,10 +549,9 @@ const adminMessage = financeHandler(async (req, res) => {
   if (!Ad.MESSAGE_CATEGORIES.includes(category) || !message || message.length > 2000) return error(res, req.t('invalid_data'), 400);
   await Ad.addAdminMessage(ad.id, req.user.id, category, message);
   if (ad.user_id) contentTranslation.readerLang(ad.user_id, 'ar').then(lang => contentTranslation.prepare(message, lang)).catch(() => {});
-  const titles = { financial: 'ملاحظة مالية على إعلانك', administrative: 'ملاحظة إدارية على إعلانك', legal: 'ملاحظة قانونية على إعلانك' };
   if (ad.user_id) {
-    require('../services/notificationService').notifyUser(ad.user_id, {
-      type: 'ad_admin_message', title: titles[category], body: `${ad.title}: ${message}`.slice(0, 500), link: '/promote', data: { ad_id: ad.id },
+    require('../services/notificationService').notifyUserText(ad.user_id, {
+      type: 'ad_admin_message', titleKey: `notif_ad_note_${category}_title`, body: `${ad.title}: ${message}`.slice(0, 500), link: '/promote', data: { ad_id: ad.id },
     }).catch(() => {});
   }
   const [withMessages] = await Ad.withAdminMessages([ad]);

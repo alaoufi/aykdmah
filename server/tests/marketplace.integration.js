@@ -103,7 +103,13 @@ if (!databaseName) {
     const offers = await api(`/offers/request/${request.id}`, { token: customer.token });
     assert.ok(offers.data.some(item => Number(item.id) === Number(offer.id)));
     await api(`/offers/${offer.id}/accept`, { method: 'PUT', token: customer.token });
-    await assert.rejects(Offer.acceptOffer(offer.id), /لم يعد/);
+    // AYK-564: the refusal is a key of the server texts; the member reads it in their own language.
+    await assert.rejects(Offer.acceptOffer(offer.id), /offer_accept_unavailable/);
+    const again = await fetch(`${base}/offers/${offer.id}/accept`, { method: 'PUT', headers: { Authorization: `Bearer ${customer.token}`, 'Accept-Language': 'en' } });
+    const refusal = await again.json();
+    assert.equal(again.status, 409);
+    assert.match(refusal.message, /no longer/); // the route's own check answers first, in the reader's language too
+    assert.equal(refusal.localized, true);
     const assigned = (await api(`/requests/${request.id}`, { token: customer.token })).data;
     assert.equal(assigned.status, 'assigned');
     assert.equal(Number(assigned.assigned_provider_id), Number(provider.user.id));

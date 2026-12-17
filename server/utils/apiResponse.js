@@ -8,21 +8,22 @@ function created(res, data = null, message = 'تم الإنشاء بنجاح') {
   return success(res, data, message, 201);
 }
 
-function error(res, message = 'حدث خطأ', status = 400, errors = null) {
+// AYK-564: the default refusals are keys of utils/i18n MESSAGES, translated into the reader's language on the way out.
+function error(res, message = 'generic_error', status = 400, errors = null) {
   const body = { success: false, message };
   if (errors) body.errors = errors;
   return res.status(status).json(body);
 }
 
-function notFound(res, message = 'العنصر غير موجود') {
+function notFound(res, message = 'item_not_found') {
   return error(res, message, 404);
 }
 
-function unauthorized(res, message = 'غير مصرح') {
+function unauthorized(res, message = 'unauthorized') {
   return error(res, message, 401);
 }
 
-function forbidden(res, message = 'لا تملك صلاحية للوصول') {
+function forbidden(res, message = 'forbidden') {
   return error(res, message, 403);
 }
 

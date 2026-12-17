@@ -11,7 +11,8 @@ const featuredPlanSql = `EXISTS (SELECT 1 FROM subscriptions entitlement_sub JOI
 const OFFER_STATUSES = ['pending', 'accepted', 'rejected', 'withdrawn'];
 
 function invalid(field) {
-  throw new ApiError(`بيانات العرض غير صحيحة: ${field}`, 422);
+  // AYK-564: a key of utils/i18n MESSAGES (translated for the reader); the price keeps its own message in the site.
+  throw new ApiError(field === 'price' ? `بيانات العرض غير صحيحة: ${field}` : 'offer_data_invalid', 422);
 }
 
 function positiveId(value, field) {
@@ -86,13 +87,13 @@ async function create(data) {
   return transaction(async (conn) => {
     const [[request]] = await conn.query('SELECT id, client_id, status, deleted_at FROM requests WHERE id = ? FOR UPDATE', [request_id]);
     if (!request || request.deleted_at) throw new ApiError('الطلب غير موجود', 404);
-    if (request.status !== 'open') throw new ApiError('الطلب لم يعد متاحًا للعروض', 409);
-    if (request.client_id === provider_id) throw new ApiError('لا يمكنك تقديم عرض على طلبك', 403);
+    if (request.status !== 'open') throw new ApiError('offer_request_closed', 409);
+    if (request.client_id === provider_id) throw new ApiError('offer_own_request', 403);
     // The provider lock also serializes submissions to different requests so
     // one monthly quota slot cannot be consumed by two concurrent offers.
     const [[provider]] = await conn.query('SELECT id, role, is_active, is_blocked, deleted_at FROM users WHERE id = ? FOR UPDATE', [provider_id]);
     if (!provider || provider.role !== 'provider' || !provider.is_active || provider.is_blocked || provider.deleted_at) {
-      throw new ApiError('حساب مقدم الخدمة غير متاح', 403);
+      throw new ApiError('offer_provider_unavailable', 403);
     }
     await assertMarketplaceWriteAccess(provider_id, { query: async (sql, params) => (await conn.query(sql, params))[0] });
     const [[existing]] = await conn.query('SELECT id, status FROM offers WHERE request_id = ? AND provider_id = ?', [request_id, provider_id]);
@@ -103,26 +104,26 @@ async function create(data) {
       await conn.query("UPDATE offers SET status = 'pending' WHERE id = ?", [existing.id]);
       return existing.id;
     }
-    if (existing) throw new ApiError('تم تقديم عرض على هذا الطلب مسبقًا', 409);
+    if (existing) throw new ApiError('offer_duplicate', 409);
     const [[entitlement]] = await conn.query(`SELECT p.max_offers_per_month FROM subscriptions s
       JOIN subscription_plans p ON p.id = s.plan_id
       WHERE s.user_id = ? AND ${Subscription.validEntitlementSql('s', 'p')}
       ORDER BY s.created_at DESC, s.id DESC LIMIT 1 FOR SHARE OF s, p`, [provider_id]);
     if (!contact && entitlement?.max_offers_per_month != null) {
       const maximum = Number(entitlement.max_offers_per_month);
-      if (!Number.isSafeInteger(maximum) || maximum < 0) throw new ApiError('حد العروض الشهري غير متاح', 409);
+      if (!Number.isSafeInteger(maximum) || maximum < 0) throw new ApiError('offer_quota_unavailable', 409);
       // Count every submission, including rejected/withdrawn bids and bids on
       // deleted requests. Changing a bid's status cannot refill the quota.
       const [[usage]] = await conn.query(`SELECT COUNT(*) AS total FROM offers WHERE provider_id = ?
         AND created_at >= date_trunc('month', CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
         AND created_at < date_trunc('month', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') + INTERVAL '1 month'`, [provider_id]);
-      if (Number(usage.total) >= maximum) throw new ApiError('تم بلوغ الحد الشهري للعروض في باقتك', 409);
+      if (Number(usage.total) >= maximum) throw new ApiError('offer_quota_reached', 409);
     }
     const [[configuredMaximum]] = await conn.query("SELECT setting_value FROM settings WHERE setting_key = 'max_offers_per_request'");
     const configuredLimit = Number(configuredMaximum?.setting_value);
     const requestLimit = Number.isSafeInteger(configuredLimit) && configuredLimit > 0 ? configuredLimit : 20;
     const [[requestUsage]] = await conn.query('SELECT COUNT(*) AS total FROM offers WHERE request_id = ?', [request_id]);
-    if (Number(requestUsage.total) >= requestLimit) throw new ApiError('تم بلوغ الحد الأقصى للعروض على هذا الطلب', 409);
+    if (Number(requestUsage.total) >= requestLimit) throw new ApiError('offer_request_full', 409);
     const [result] = await conn.execute(
       `INSERT INTO offers (request_id, provider_id, price, message, estimated_duration, available_from, latitude, longitude, location_accuracy, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP AT TIME ZONE 'UTC')`,
@@ -242,22 +243,22 @@ async function transitionOffer(offerId, clientId, status) {
     if (!reference) throw new ApiError('العرض غير موجود', 404);
     const [[request]] = await conn.query('SELECT id, client_id, status, deleted_at FROM requests WHERE id = ? FOR UPDATE', [reference.request_id]);
     if (!request || request.deleted_at) throw new ApiError('الطلب غير موجود', 404);
-    if (hasActor && request.client_id !== clientId) throw new ApiError('لا تملك صلاحية للوصول', 403);
+    if (hasActor && request.client_id !== clientId) throw new ApiError('forbidden', 403);
     const [[offer]] = await conn.query('SELECT * FROM offers WHERE id = ? FOR UPDATE', [offerId]);
     if (!offer) throw new ApiError('العرض غير موجود', 404);
     if (offer.request_id !== request.id || offer.status !== 'pending' || request.status !== 'open') {
-      throw new ApiError('الطلب أو العرض لم يعد متاحًا للقبول', 409);
+      throw new ApiError('offer_accept_unavailable', 409);
     }
     if (!hasActor) invalid('client_id');
     if (status === 'rejected') {
       await conn.execute("UPDATE offers SET status = 'rejected', rejected_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'", [offerId]);
       return { ...offer, status: 'rejected' };
     }
-    if (offer.provider_id === request.client_id) throw new ApiError('لا يمكنك قبول عرضك', 403);
+    if (offer.provider_id === request.client_id) throw new ApiError('offer_accept_own', 403);
     const [parties] = await conn.query('SELECT id, role, is_active, is_blocked, deleted_at FROM users WHERE id IN (?, ?) ORDER BY id FOR SHARE', [clientId, offer.provider_id]);
     const provider = parties.find(user => user.id === offer.provider_id);
     if (!provider || provider.role !== 'provider' || !provider.is_active || provider.is_blocked || provider.deleted_at) {
-      throw new ApiError('حساب مقدم الخدمة غير متاح', 409);
+      throw new ApiError('offer_provider_unavailable', 409);
     }
     const policyQuery = async (sql, params) => (await conn.query(sql, params))[0];
     await assertMarketplaceWriteAccess(clientId, { query: policyQuery });
@@ -288,7 +289,7 @@ async function rejectOffer(offerId, clientId) {
 }
 
 async function updateStatus(id, status, clientId) {
-  if (status !== 'rejected') throw new ApiError('حالة العرض غير صحيحة', 422);
+  if (status !== 'rejected') throw new ApiError('offer_status_invalid', 422);
   return rejectOffer(id, clientId);
 }
 

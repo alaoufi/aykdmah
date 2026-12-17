@@ -89,16 +89,16 @@ async function startOtp({ user, method, identifier, ip = null, locale = 'ar' }) 
   const message = method === 'email'
     ? `${code}` // long-form HTML built below
     : await require('../utils/otpMessage').otpSmsText(code, locale);
-  const subject = 'AY KHIDMA — Verification code';
+  // AYK-564: the email in the reader's language, from the texts of utils/i18n.
+  const { translate: say } = require('../utils/i18n');
+  const subject = say(locale, 'email_otp_subject');
   const html = `
-    <div style="font-family:Cairo,system-ui,sans-serif;direction:${locale==='ar'?'rtl':'ltr'};max-width:480px;margin:auto;padding:24px">
+    <div style="font-family:Cairo,system-ui,sans-serif;direction:${['ar', 'ur'].includes(locale) ? 'rtl' : 'ltr'};max-width:480px;margin:auto;padding:24px">
       <h2 style="margin:0 0 12px">AY KHIDMA</h2>
-      <p>${locale==='ar' ? 'رمز التحقق الخاص بك:' : 'Your verification code:'}</p>
+      <p>${say(locale, 'email_otp_intro')}</p>
       <div style="font-size:32px;font-weight:800;letter-spacing:6px;background:#f3e7d2;padding:16px;border-radius:12px;text-align:center;color:#876239">${code}</div>
       <p style="color:#64748b;font-size:13px;margin-top:16px">
-        ${locale==='ar'
-          ? `صالح لمدة ${policy.otp_ttl_minutes} دقائق. إذا لم تطلب هذا الرمز، تجاهل هذه الرسالة.`
-          : `Valid for ${policy.otp_ttl_minutes} minutes. If you did not request this code, please ignore this email.`}
+        ${say(locale, 'email_otp_valid', { minutes: policy.otp_ttl_minutes })}
       </p>
     </div>`;
 
