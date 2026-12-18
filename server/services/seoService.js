@@ -87,13 +87,23 @@ async function loadCatalog() {
 const warm = () => renewCatalog().catch(() => null);
 
 async function loadCatalogNow() {
-  const [categories, services, regions, cities, districts, settings] = await Promise.all([
+  const [categories, services, regions, cities, districts, settings, served] = await Promise.all([
     Category.findAll(true), Service.findAll({ activeOnly: true }),
     query('SELECT id, name_ar, name_translations FROM regions ORDER BY id').catch(() => []),
     query(`SELECT c.id, c.name_ar, c.name_en, c.name_translations, COALESCE(c.region_id, g.region_id) AS region_id
       FROM cities c LEFT JOIN governorates g ON g.id = c.governorate_id WHERE c.is_active = 1`).catch(() => []),
     query('SELECT city_id, name_ar, name_translations FROM districts WHERE is_active = 1 ORDER BY id').catch(() => []),
     query(`SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('google_site_verification', 'bing_site_verification', 'google_play_url', 'app_store_url')`).catch(() => []),
+    // AYK-570: the professions each city really has: a visible provider of that profession works there (their own city,
+    // the city they cover, or a neighbourhood they cover).
+    query(`SELECT DISTINCT cat.id AS category_id, cov.city_id
+      FROM users u JOIN provider_profiles pp ON pp.user_id = u.id
+      CROSS JOIN LATERAL (SELECT COALESCE(pp.coverage_city_id, u.city_id) AS city_id
+        UNION SELECT d.city_id FROM provider_coverage_districts pcd JOIN districts d ON d.id = pcd.district_id WHERE pcd.user_id = u.id) cov
+      JOIN categories cat ON cat.id = pp.category_id
+        OR EXISTS (SELECT 1 FROM services sv WHERE sv.category_id = cat.id AND pp.service_ids @> to_jsonb(sv.id))
+      WHERE u.role = 'provider' AND u.is_active = 1 AND u.is_blocked = 0 AND u.deleted_at IS NULL AND u.hidden_at IS NULL
+        AND cov.city_id IS NOT NULL`).catch(() => []),
   ]);
   const regionName = name => String(name).replace(/^(منطقة|المنطقة)\s+/, '').replace(/^ال(شرقية)$/, 'المنطقة الشرقية');
   const byCity = new Map();
@@ -106,6 +116,7 @@ async function loadCatalogNow() {
   const setting = key => String(settings.find(row => row.setting_key === key)?.setting_value || '').replace(/^"|"$/g, '').trim();
   const data = {
     categories, services, cities: cityRows,
+    covered: new Set(served.map(row => `${Number(row.category_id)}:${Number(row.city_id)}`)),
     regions: regions.map(r => regionName(r.name_ar)),
     regionRows: [...regionById.values()],
     verification: { google: setting('google_site_verification'), bing: setting('bing_site_verification') },
@@ -124,11 +135,16 @@ const list = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
 // The profession as people search for it: in Arabic the words they type (SEARCH_WORDS), elsewhere its translated name.
 const wordsIn = (category, lang) => (lang === 'ar' ? wordsFor(category) : { person: named(category, lang), alt: [] });
 const brandIn = lang => say(lang, 'seo_brand');
+// AYK-570 (the owner: «نعم» to keeping only the cities with providers): a profession-in-a-city page is offered to search engines
+// only when a provider of that profession works in that city. The others still open for a visitor, kept out of search
+// (noindex, not in the sitemap, not linked): thousands of near-empty pages make search engines rank the whole site lower.
+const isCovered = (data, category, city) => Boolean(data.covered?.has(`${Number(category.id)}:${Number(city.id)}`));
+const coveredCities = (data, category) => (data.cities || []).filter(city => isCovered(data, category, city));
 
-function homePage({ categories, services, regionRows = [], cities = [] }, lang = 'ar') {
+function homePage(data, lang = 'ar') {
+  const { categories, services, regionRows = [], cities = [] } = data;
   const byCategory = categories.map(c => `<h2>${link(`/services/category/${c.slug}`, `${c.icon || ''} ${named(c, lang)}`, lang)}</h2>`
     + list(services.filter(s => Number(s.category_id) === Number(c.id)).map(s => link(`/services/${s.id}`, named(s, lang), lang))));
-  const popular = lang === 'ar' ? categories.filter(c => SEARCH_WORDS[c.slug]) : categories.slice(0, 8);
   return {
     title: say(lang, 'seo_home_title'),
     description: say(lang, 'seo_home_desc'),
@@ -140,7 +156,7 @@ function homePage({ categories, services, regionRows = [], cities = [] }, lang =
 <p>${esc(say(lang, 'seo_home_intro'))} ${esc(regionRows.map(r => named(r, lang)).join(sep(lang)))}.</p>
 <p>${esc(say(lang, 'seo_home_join'))} ${link('/register?role=provider', say(lang, 'seo_link_join'), lang)}</p>
 ${byCategory.join('\n')}
-${cities.length ? `<h2>${esc(say(lang, 'seo_home_cities'))}</h2>${cities.slice(0, 12).map(city => `<h3>${esc(named(city, lang))}</h3>${list(popular.map(c => link(`/services/category/${c.slug}/${city.slug}`, say(lang, 'seo_in_city', { what: wordsIn(c, lang).person, city: named(city, lang) }), lang)))}`).join('\n')}` : ''}
+${cities.some(city => categories.some(c => isCovered(data, c, city))) ? `<h2>${esc(say(lang, 'seo_home_cities'))}</h2>${cities.filter(city => categories.some(c => isCovered(data, c, city))).slice(0, 12).map(city => `<h3>${esc(named(city, lang))}</h3>${list(categories.filter(c => isCovered(data, c, city)).map(c => link(`/services/category/${c.slug}/${city.slug}`, say(lang, 'seo_in_city', { what: wordsIn(c, lang).person, city: named(city, lang) }), lang)))}`).join('\n')}` : ''}
 <p>${link('/services', say(lang, 'seo_link_services'), lang)} · ${link('/providers/map', say(lang, 'seo_link_map'), lang)} · ${link('/guide', say(lang, 'seo_link_guide'), lang)} · ${link('/register?role=provider', say(lang, 'seo_link_join'), lang)}</p>`,
   };
 }
@@ -157,18 +173,19 @@ function servicesPage({ categories, services }, lang = 'ar') {
   };
 }
 
-function categoryPage({ categories, services, cities = [] }, slug, lang = 'ar') {
+function categoryPage(data, slug, lang = 'ar') {
+  const { categories, services } = data;
   const category = categories.find(c => c.slug === slug);
   if (!category) return null;
   const items = services.filter(s => Number(s.category_id) === Number(category.id));
   const path = `/services/category/${category.slug}`;
   const words = wordsIn(category, lang);
   const name = named(category, lang);
-  const topCities = cities.slice(0, 30);
+  const topCities = coveredCities(data, category).slice(0, 30);
   const who = lang === 'ar' ? `${words.person}${words.alt.length ? ` و${words.alt.slice(0, 2).join(' و')}` : ''}` : name;
   return {
     title: lang === 'ar' ? `${words.person} في السعودية | ${category.name_ar} — اطلب عروض أسعار | ${NAME}` : say(lang, 'seo_category_title', { name }),
-    description: say(lang, 'seo_category_desc', { name: who, list: items.slice(0, 6).map(s => named(s, lang)).join(sep(lang)), cities: topCities.slice(0, 5).map(c => named(c, lang)).join(sep(lang)) }),
+    description: say(lang, 'seo_category_desc', { name: who, list: items.slice(0, 6).map(s => named(s, lang)).join(sep(lang)), cities: (topCities.length ? topCities : (data.cities || [])).slice(0, 5).map(c => named(c, lang)).join(sep(lang)) }),
     path,
     keywords: [words.person, name, ...words.alt, ...items.map(s => named(s, lang)), ...topCities.slice(0, 10).map(c => say(lang, 'seo_in_city', { what: words.person, city: named(c, lang) }))],
     ld: [breadcrumbs([{ name: brandIn(lang), path: '/' }, { name: say(lang, 'seo_services_h1'), path: '/services' }, { name, path }], lang),
@@ -183,7 +200,8 @@ ${topCities.length ? `<h2>${esc(say(lang, 'seo_by_city', { name: words.person })
 
 // One page per profession and city (AYK-239): «سباك في الرياض», with the city's own
 // neighbourhoods and the same profession in the nearby cities.
-function cityCategoryPage({ categories, services, cities }, slug, cityPart, lang = 'ar') {
+function cityCategoryPage(data, slug, cityPart, lang = 'ar') {
+  const { categories, services, cities } = data;
   const category = categories.find(c => c.slug === slug);
   const cityId = Number(String(cityPart).split('-')[0]);
   const city = cities.find(c => Number(c.id) === cityId);
@@ -194,8 +212,8 @@ function cityCategoryPage({ categories, services, cities }, slug, cityPart, lang
   const items = services.filter(s => Number(s.category_id) === Number(category.id));
   const base = `/services/category/${category.slug}`;
   const path = `${base}/${city.slug}`;
-  const nearby = cities.filter(c => c.id !== city.id && c.region === city.region).slice(0, 8);
-  const others = categories.filter(c => c.id !== category.id).slice(0, 8);
+  const nearby = cities.filter(c => c.id !== city.id && c.region === city.region && isCovered(data, category, c)).slice(0, 8);
+  const others = categories.filter(c => c.id !== category.id && isCovered(data, c, city)).slice(0, 8);
   const districts = (city.districtRows || []).map(d => named(d, lang));
   const inCity = what => say(lang, 'seo_in_city', { what, city: cityName });
   return {
@@ -203,7 +221,7 @@ function cityCategoryPage({ categories, services, cities }, slug, cityPart, lang
       ? `${words.person} في ${city.name_ar} | ${[words.alt[0], words.alt[2]].filter(Boolean).join(' و') || category.name_ar} — ${NAME}`
       : `${inCity(name)} | ${brandIn(lang)}`,
     description: say(lang, 'seo_city_desc', { name: words.person, city: cityName, districts: districts.slice(0, 8).join(sep(lang)) }),
-    path,
+    path, noindex: !isCovered(data, category, city),
     keywords: [...[words.person, ...words.alt, name].map(inCity), ...items.map(s => inCity(named(s, lang))), ...districts.slice(0, 8).map(d => `${words.person} ${d}`)],
     ld: [breadcrumbs([{ name: brandIn(lang), path: '/' }, { name, path: base }, { name: inCity(words.person), path }], lang),
       { '@context': 'https://schema.org', '@type': 'Service', name: inCity(words.person), serviceType: name,
@@ -211,7 +229,7 @@ function cityCategoryPage({ categories, services, cities }, slug, cityPart, lang
         areaServed: { '@type': 'City', name: cityName, containedInPlace: { '@type': 'Country', name: say(lang, 'seo_country') } } }],
     body: `<h1>${esc(inCity(words.person))}</h1>
 <p>${esc(say(lang, 'seo_city_intro', { name: lang === 'ar' ? [words.person, ...words.alt].join(' أو ') : name, city: city.regionRow && lang === 'ar' ? `${city.name_ar} (${city.region})` : cityName }))}</p>
-<h2>${esc(inCity(name))}</h2>${list(items.map(s => link(`/services/${s.id}`, inCity(named(s, lang)), lang)))}
+${items.length ? `<h2>${esc(inCity(name))}</h2>${list(items.map(s => link(`/services/${s.id}`, inCity(named(s, lang)), lang)))}` : ''}
 <h2>${esc(say(lang, 'seo_city_districts', { city: cityName }))}</h2><p>${esc(districts.slice(0, 40).join(sep(lang)))}</p>
 ${nearby.length ? `<h2>${esc(say(lang, 'seo_city_nearby', { name: words.person }))}</h2>${list(nearby.map(c => link(`${base}/${c.slug}`, say(lang, 'seo_in_city', { what: words.person, city: named(c, lang) }), lang)))}` : ''}
 ${others.length ? `<h2>${esc(say(lang, 'seo_city_others', { city: cityName }))}</h2>${list(others.map(c => link(`/services/category/${c.slug}/${city.slug}`, inCity(wordsIn(c, lang).person), lang)))}` : ''}
@@ -350,7 +368,8 @@ function render(page) {
 }
 
 async function sitemap() {
-  const { categories, services, cities } = await loadCatalog();
+  const data = await loadCatalog();
+  const { categories, services, cities } = data;
   // AYK-569: each page with its copy in every language listed beside it (hreflang). The profession-by-city pages
   // are listed in Arabic only (35 × 114 cities in eleven languages would be tens of thousands of near-identical pages);
   // their other languages are reached from the links of the profession pages. No «lastmod»: a date that is always
@@ -361,7 +380,7 @@ async function sitemap() {
     ...services.map(s => [`/services/${s.id}`, '0.8', 'weekly']),
   ];
   const arabicOnly = [
-    ...categories.flatMap(c => cities.map(city => [`/services/category/${c.slug}/${city.slug}`, '0.7', 'weekly'])),
+    ...categories.flatMap(c => coveredCities(data, c).map(city => [`/services/category/${c.slug}/${city.slug}`, '0.7', 'weekly'])),
     ['/privacy', '0.2', 'yearly'], ['/terms', '0.2', 'yearly'],
   ];
   const others = p => `${LANGS.map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${esc(SITE + withLang(p, code))}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${esc(SITE + p)}"/>`;

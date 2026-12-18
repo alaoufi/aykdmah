@@ -293,11 +293,28 @@ if (!databaseName) {
     const city = await db.queryOne(`SELECT c.id, c.name_ar FROM cities c WHERE c.is_active = 1
       AND (SELECT COUNT(*) FROM districts d WHERE d.city_id = c.id AND d.is_active = 1) >= 3 ORDER BY c.id LIMIT 1`);
     if (city) {
+      // AYK-570: with no provider of the profession in the city, the page opens but is kept out of search.
       const local = await page(`/services/category/${category.slug}/${city.id}-any-name`);
       assert.equal(local.status, 200);
       assert.ok(local.html.includes(city.name_ar), 'the city is named');
       assert.match(local.html, /"@type":"City"/);
-      assert.ok(xml.includes(`/services/category/${category.slug}/${city.id}-`), 'the sitemap lists the city page');
+      const seo = require('../services/seoService');
+      const coveredBefore = (await seo.sitemap()).includes(`/services/category/${category.slug}/${city.id}-`);
+      if (!coveredBefore) {
+        assert.match(local.html, /<meta name="robots" content="noindex" \/>/, 'an empty city page is not offered to search engines');
+        assert.ok(!xml.includes(`/services/category/${category.slug}/${city.id}-`), 'nor listed in the sitemap');
+      }
+      // a provider of that profession working in that city: the page is offered and listed
+      const cat0 = await db.queryOne('SELECT id FROM categories WHERE slug = ?', [category.slug]);
+      const worker = (await db.query("INSERT INTO users (full_name, email, password_hash, role, city_id, is_active) VALUES ('فني اختبار', ?, 'unused', 'provider', ?, 1)",
+        [`cover-${crypto.randomBytes(4).toString('hex')}@ayk-test.local`, city.id])).insertId;
+      await db.query('INSERT INTO provider_profiles (user_id, category_id) VALUES (?, ?)', [worker, cat0.id]);
+      await seo.warm();
+      const served = await page(`/services/category/${category.slug}/${city.id}-any-name`);
+      assert.ok(!/<meta name="robots" content="noindex"/.test(served.html), 'now offered to search engines');
+      assert.ok((await seo.sitemap()).includes(`/services/category/${category.slug}/${city.id}-`), 'and listed in the sitemap');
+      await db.query('DELETE FROM users WHERE id = ?', [worker]);
+      await seo.warm();
     }
     assert.equal((await page(`/services/category/${category.slug}/999999999-nowhere`)).status, 404);
     // AYK-569: every page has its copy in each language, linked to the others, and the sitemap lists them.
