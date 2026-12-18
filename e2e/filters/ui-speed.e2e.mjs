@@ -107,7 +107,7 @@ for (const viewport of wanted) {
   const label = `UI sbc badge ${viewport}`;
   const pages = [
     [null, ['/', '/services', '/guide']],
-    [fixtures.clients[1].token, ['/', '/my-requests', '/profile']],
+    [fixtures.clients[1].token, ['/', '/client', '/profile']],
     [fixtures.providers[1].token, ['/provider', '/provider/tasks', '/provider/clients', '/provider/services']],
   ];
   for (const [token, routes] of pages) {
