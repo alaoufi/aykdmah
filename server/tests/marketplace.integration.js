@@ -260,7 +260,7 @@ if (!databaseName) {
   });
   test('search-engine pages carry their own title, canonical, structured data and text; the sitemap lists them', async () => {
     const shell = require('path').join(require('os').tmpdir(), `ayk-seo-${crypto.randomBytes(4).toString('hex')}.html`);
-    require('fs').writeFileSync(shell, '<!doctype html><html><head><meta name="description" content="x" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><title>x</title></head><body><div id="root"></div></body></html>');
+    require('fs').writeFileSync(shell, '<!doctype html><html lang="ar" dir="rtl"><head><meta name="description" content="x" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><title>x</title></head><body><div id="root"></div></body></html>');
     process.env.SEO_INDEX_HTML = shell;
     const service = await db.queryOne('SELECT id, name_ar FROM services WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 1');
     const category = await db.queryOne('SELECT slug, name_ar FROM categories WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 1');
@@ -300,6 +300,26 @@ if (!databaseName) {
       assert.ok(xml.includes(`/services/category/${category.slug}/${city.id}-`), 'the sitemap lists the city page');
     }
     assert.equal((await page(`/services/category/${category.slug}/999999999-nowhere`)).status, 404);
+    // AYK-569: every page has its copy in each language, linked to the others, and the sitemap lists them.
+    const english = await page(`/services/${service.id}?lang=en`);
+    assert.equal(english.status, 200);
+    assert.match(english.html, /<html[^>]* lang="en" dir="ltr">/);
+    assert.match(english.html, /technicians near you in Saudi Arabia \| Ay Khidma<\/title>/);
+    assert.ok(english.html.includes(`<link rel="canonical" href="https://aykdmh.sa/services/${service.id}?lang=en" />`));
+    assert.ok(english.html.includes('<meta name="ayk-seo" content="en" />'));
+    const urdu = await page('/?lang=ur');
+    assert.match(urdu.html, /<html[^>]* lang="ur" dir="rtl">/);
+    assert.ok(urdu.html.includes('سعودی عرب میں گھر کی مرمت'), 'the Urdu title');
+    assert.ok(urdu.html.includes('href="/services?lang=ur"'), 'its links stay in Urdu');
+    for (const code of ['ar', 'en', 'ur', 'bn', 'hi', 'ml', 'fil', 'id', 'ne', 'am', 'tr']) {
+      assert.ok(home.html.includes(`hreflang="${code}" href="https://aykdmh.sa/${code === 'ar' ? '' : `?lang=${code}`}"`), `home links its ${code} copy`);
+    }
+    assert.ok(home.html.includes('hreflang="x-default" href="https://aykdmh.sa/"'));
+    assert.match((await page('/?lang=xx')).html, /<html[^>]* lang="ar" dir="rtl">/, 'an unknown language is Arabic');
+    assert.match((await page('/guide?lang=am')).html, /<html[^>]* lang="am" dir="ltr">/);
+    assert.ok(xml.includes(`<loc>https://aykdmh.sa/services/${service.id}?lang=tr</loc>`), 'the sitemap lists the Turkish copy');
+    assert.ok(xml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"') && xml.includes('hreflang="x-default"'));
+    assert.ok(!xml.includes('<lastmod>'), 'no date that is always today');
     // A provider's shared link (AYK-312): the preview names them, and the page is kept out of search.
     const cat = await db.queryOne('SELECT id, name_ar FROM categories WHERE is_active = 1 ORDER BY id LIMIT 1');
     const shared = (await db.query("INSERT INTO users (full_name, email, password_hash, role) VALUES ('مصطفى', ?, 'unused', 'provider')",
