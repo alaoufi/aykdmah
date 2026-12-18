@@ -372,6 +372,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @supports (height: 100dvh) {
   .mobile-bottom-nav { top: var(--mobile-nav-viewport-bottom, 100dvh); }
 }
+/* AYK-567: the footer was drawn near the top and then pushed down when the page's content arrived (a jump of
+   0.2 to 0.7, docs/SPEED_REVIEW.md). The content area keeps one screen of height from the start. */
+.site-main { min-height: 100vh; min-height: 100svh; }
 .site-footer { padding-bottom: 48px; }
 /* AYK-226: the footer takes the template's own button colour, darker, so it matches every
    template (it was the fixed navy brand-slate, which clashed with brown buttons). */

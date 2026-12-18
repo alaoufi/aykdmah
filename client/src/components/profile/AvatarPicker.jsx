@@ -3,9 +3,23 @@ import { useTranslation } from 'react-i18next';
 import Avatar from '../common/Avatar';
 import api, { apiError } from '../../services/api';
 import { askConfirm } from '../common/AppDialog';
+import { readImage, fitImage } from '../../utils/adImageSize';
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 3.5 * 1024 * 1024;
+// AYK-567: a photo is shown small (40 to about 130 px), so it is made 400×400 on the phone before it is sent.
+// The home page was downloading 3.1 MB of four photos shown at 40×40 (docs/SPEED_REVIEW.md).
+const PHOTO = { width: 400, height: 400 };
+async function smaller(file) {
+  let read;
+  try {
+    read = await readImage(file);
+    if (read.width <= PHOTO.width && read.height <= PHOTO.height && file.size <= 150 * 1024) return file;
+    const fitted = await fitImage(read.img, PHOTO, 'center', file.name || 'photo.jpg');
+    return fitted && fitted.type === 'image/jpeg' && fitted.size > 1000 && fitted.size < file.size ? fitted : file;
+  } catch (_) { return file; } // a photo the browser cannot draw is sent as it is; the server checks it
+  finally { if (read?.url) URL.revokeObjectURL(read.url); }
+}
 
 // The person's own photo in "My profile" (AYK-161): tap to choose one from the phone or take
 // one, see it at once, or remove it. A refused file says why, in red.
@@ -19,11 +33,12 @@ export default function AvatarPicker({ user, onChanged }) {
     if (!file) return;
     setError('');
     if (!TYPES.includes(file.type)) { setError(t('profile.photo_bad_type')); return; }
-    if (file.size > MAX_BYTES) { setError(t('profile.photo_too_big', { size: (file.size / 1048576).toFixed(1) })); return; }
     setBusy(true);
     try {
+      const photo = await smaller(file);
+      if (photo.size > MAX_BYTES) { setError(t('profile.photo_too_big', { size: (photo.size / 1048576).toFixed(1) })); return; }
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', photo);
       await api.post('/users/me/avatar', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       await onChanged?.();
     } catch (err) { setError(apiError(err)); }

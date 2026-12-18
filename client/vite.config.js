@@ -83,7 +83,9 @@ export default defineConfig(({ mode }) => {
             '**/{am,bn,fil,hi,id,ml,ne,tr,ur}-*.js', 'guide/signup/**',
             // AYK-316: on a weak connection the first open was slow while the worker downloaded 3.2 MB.
             // The admin pages, the map library and English are fetched when used and kept then.
-            '**/Admin*', '**/leaflet-vendor-*', '**/en-*.js'],
+            '**/Admin*', '**/leaflet-vendor-*', '**/en-*.js',
+            // AYK-567: the PDF export of the admin dashboard (about 227 KB gzipped) was saved on every phone.
+            '**/jspdf*', '**/html2canvas*', '**/index.es-*', '**/purify*'],
           // Incoming-call notifications (AYK-008).
           importScripts: ['push-sw.js'],
           // The main bundle passed the 2 MiB default; it must stay in the offline cache.

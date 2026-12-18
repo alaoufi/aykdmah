@@ -149,6 +149,8 @@ for (const viewport of wanted) {
     check(`UI admin ${kind} ${viewport}: a new region clears the city`, (await page.getByTestId('filter-city').inputValue()) === '', await page.getByTestId('filter-city').inputValue());
     // back to all
     await page.getByTestId('filter-region').selectOption(''); await page.getByTestId('filter-category').selectOption(''); await settle(page, 500);
+    // Two changes one after the other: the page ends on the last one, but its answer can take longer than the pause on a busy machine.
+    { const want = await sqlTotal(); for (let i = 0; i < 20 && total() !== want; i += 1) await settle(page, 300); }
     check(`UI admin ${kind} ${viewport}: back to «all» = the unfiltered total`, total() === await sqlTotal(), `ui ${total()} db ${await sqlTotal()}`);
 
     // quick changes with a slow older answer: the screen and the last request agree with the last choice
