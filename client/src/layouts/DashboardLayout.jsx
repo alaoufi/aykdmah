@@ -7,6 +7,7 @@ import Sidebar from '../components/layout/Sidebar';
 import BottomNav from '../components/layout/BottomNav';
 import Footer from '../components/layout/Footer';
 import BackButton from '../components/common/BackButton';
+import SbcVerified from '../components/common/SbcVerified';
 import { useAuth } from '../hooks/useAuth';
 
 export default function DashboardLayout({ sidebarItems }) {
@@ -31,6 +32,9 @@ export default function DashboardLayout({ sidebarItems }) {
       </div>
       <Footer />
       <BottomNav />
+      {/* AYK-571 (the owner: «الرئيسية مختفية وبعض الصفحات مثل أعمالي وعملائي السابقون»): the Saudi Business Center badge on the
+          provider's pages too, as on every other page of the site (MainLayout). */}
+      <SbcVerified />
       <style>{`
         .dashboard-wrap { display: flex; min-height: calc(100vh - var(--header-h)); }
         .dashboard-main { flex: 1; padding: 24px 0; }

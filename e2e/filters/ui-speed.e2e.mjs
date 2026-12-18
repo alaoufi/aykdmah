@@ -102,6 +102,28 @@ for (const viewport of wanted) {
   check(`${label}: no page errors`, admin.errors.length === 0, admin.errors.slice(0, 2).join(' | '));
   await admin.context().close();
 }
+// ---- AYK-571: the Saudi Business Center badge on every page: the guest's and member's pages and the provider's ----
+for (const viewport of wanted) {
+  const label = `UI sbc badge ${viewport}`;
+  const pages = [
+    [null, ['/', '/services', '/guide']],
+    [fixtures.clients[1].token, ['/', '/my-requests', '/profile']],
+    [fixtures.providers[1].token, ['/provider', '/provider/tasks', '/provider/clients', '/provider/services']],
+  ];
+  for (const [token, routes] of pages) {
+    const page = await openAs({ token, viewport });
+    for (const route of routes) {
+      await goto(page, route);
+      await page.getByTestId('sbc-badge').waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+      const box = await page.getByTestId('sbc-badge').boundingBox().catch(() => null);
+      const size = page.viewportSize();
+      const onTop = box ? await page.evaluate(({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest('[data-testid="sbc-badge"]')), { x: box.x + box.width / 2, y: box.y + box.height / 2 }) : false;
+      check(`${label} ${token ? 'member' : 'guest'} ${route}: the badge is on screen and not covered`, Boolean(box) && box.y >= 0 && box.y + box.height <= size.height && box.x >= 0 && box.x + box.width <= size.width && onTop, JSON.stringify(box));
+    }
+    check(`${label}: no page errors`, page.errors.length === 0, page.errors.slice(0, 2).join(' | '));
+    await page.context().close();
+  }
+}
 await close();
 saveReport('ui-speed');
 process.exit(summary('UI speed').length ? 1 : 0);
