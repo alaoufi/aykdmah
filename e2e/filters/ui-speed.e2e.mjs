@@ -63,6 +63,45 @@ for (const viewport of wanted) {
     await guest.context().close();
   }
 }
+// ---- AYK-568: the photos saved before AYK-567 made small from the administration ----
+{
+  const viewport = wanted[0];
+  const label = `UI avatar shrink ${viewport}`;
+  const owner = fixtures.providers[3];
+  // a large photo saved as before (a real 1600×1600 picture, stored at full size)
+  const maker = await openAs({ viewport });
+  await goto(maker, '/');
+  const png = Buffer.from((await maker.evaluate(() => {
+    const canvas = document.createElement('canvas'); canvas.width = 1600; canvas.height = 1600;
+    const ctx = canvas.getContext('2d'); const image = ctx.createImageData(1600, 1600);
+    for (let i = 0; i < image.data.length; i += 4) { image.data[i] = (i * 3) % 255; image.data[i + 1] = Math.floor(Math.random() * 255); image.data[i + 2] = (i * 11) % 253; image.data[i + 3] = 255; }
+    ctx.putImageData(image, 0, 0);
+    return canvas.toDataURL('image/png');
+  })).split(',')[1], 'base64');
+  await maker.context().close();
+  const id = (await sql('SELECT gen_random_uuid()::text AS id'))[0].id;
+  await sql("INSERT INTO uploaded_media (id, owner_id, scope, scope_id, filename, mime, size, data) VALUES ($1, $2, 'avatars', $3, 'camera.png', 'image/png', $4, $5)", [id, owner.id, owner.id, png.length, png]);
+  await sql('UPDATE users SET avatar = $1 WHERE id = $2', [`/api/media/${id}`, owner.id]);
+
+  const admin = await openAs({ adminToken: fixtures.adminToken, viewport });
+  await goto(admin, '/admin/maintenance');
+  await admin.getByTestId('avatar-shrink-count').waitFor({ timeout: 30000 });
+  const before = Number(await admin.getByTestId('avatar-shrink-count').getAttribute('data-count'));
+  check(`${label}: the large photo is counted (${before})`, before >= 1, String(before));
+  await admin.getByTestId('avatar-shrink-run').click();
+  await admin.getByRole('button', { name: /تأكيد|موافق|نعم/ }).last().click();
+  await admin.waitForFunction(() => { const p = document.querySelector('[data-testid="avatar-shrink-progress"]'); return p && Number(p.dataset.done) + Number(p.dataset.failed) >= 1 && !document.querySelector('[data-testid="avatar-shrink-run"][disabled]'); }, null, { timeout: 60000 });
+  await settle(admin, 1200);
+  const now = (await sql('SELECT u.avatar, m.size, m.mime FROM users u JOIN uploaded_media m ON u.avatar = \'/api/media/\' || m.id::text WHERE u.id = $1', [owner.id]))[0];
+  check(`${label}: the account now points to a new, small photo (${Math.round(Number(now?.size) / 1024)} KB)`, now && now.avatar !== `/api/media/${id}` && Number(now.size) < 200 * 1024 && now.mime === 'image/jpeg', JSON.stringify(now));
+  check(`${label}: the old file is kept`, (await sql('SELECT id FROM uploaded_media WHERE id = $1', [id])).length === 1, '');
+  const failed = Number(await admin.getByTestId('avatar-shrink-progress').getAttribute('data-failed'));
+  check(`${label}: no photo failed`, failed === 0, (await admin.getByTestId('avatar-shrink-progress').innerText()).slice(0, 300));
+  const after = Number(await admin.getByTestId('avatar-shrink-count').getAttribute('data-count').catch(() => '0'));
+  check(`${label}: the list is now empty (${after})`, after === 0, String(after));
+  check(`${label}: no page errors`, admin.errors.length === 0, admin.errors.slice(0, 2).join(' | '));
+  await admin.context().close();
+}
 await close();
 saveReport('ui-speed');
 process.exit(summary('UI speed').length ? 1 : 0);
