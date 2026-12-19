@@ -57,7 +57,7 @@ for (const viewport of wanted) {
     const seen = []; let pages = 0;
     for (;;) {
       const shown = await pageIds(); seen.push(...shown); pages += 1;
-      const next = page.getByRole('button', { name: '›' });
+      const next = page.getByRole('button', { name: AR.common.next });
       if (await next.isDisabled() || pages >= 8) break;
       await next.click(); await settle(page);
     }
