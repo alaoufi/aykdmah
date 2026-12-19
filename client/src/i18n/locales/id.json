@@ -245,7 +245,11 @@
     "popular_2": "Listrik",
     "popular_3": "Bersih halaman",
     "default_ad_title": "Selamat datang di platform layanan",
-    "default_ad_description": "Minta layanan lokal apa pun dengan cepat dan mudah"
+    "default_ad_description": "Minta layanan lokal apa pun dengan cepat dan mudah",
+    "requests_similar_title": "Permintaan serupa milik Anda",
+    "requests_similar_area_title": "Permintaan serupa di area Anda",
+    "board_none_now": "Belum ada permintaan yang cocok.",
+    "recent_none_all": "Belum ada kesepakatan di periode ini. Coba periode lebih panjang."
   },
   "location": {
     "country": "Negara",
@@ -2668,7 +2672,10 @@
     "city_none_now": "Tidak ada yang tersedia sekarang di lingkungan Anda maupun di {{city}}.",
     "request_and_we_alert": "Pasang permintaan Anda, dan kami akan memberi tahu penyedia layanan begitu mereka tersedia.",
     "city_box_title": "Semua yang melayani {{city}} ({{count}})",
-    "city_box_hint": "Salah satu dari mereka mungkin bersedia melayani lingkungan Anda. Hubungi langsung."
+    "city_box_hint": "Salah satu dari mereka mungkin bersedia melayani lingkungan Anda. Hubungi langsung.",
+    "providers_all_title": "Semua penyedia jasa",
+    "providers_similar_title": "Penyedia jasa untuk kebutuhan Anda",
+    "providers_similar_area_title": "Penyedia jasa untuk kebutuhan Anda di area Anda"
   },
   "market": {
     "title": "Pasar Anda di wilayah Anda",
@@ -2792,7 +2799,8 @@
     "details_label": "Detail permintaan",
     "details_ph": "Tulis kebutuhan Anda secara rinci: masalahnya, ukuran, waktu yang cocok…",
     "details_hint": "Diterjemahkan otomatis ke bahasa penyedia layanan saat ia membuka permintaan.",
-    "publish_note": "Tidak perlu menulis semua detail sekarang: jelaskan saat berkomunikasi dengan penyedia layanan, rekam dengan suara, atau tulis di «Detail permintaan»."
+    "publish_note": "Tidak perlu menulis semua detail sekarang: jelaskan saat berkomunikasi dengan penyedia layanan, rekam dengan suara, atau tulis di «Detail permintaan».",
+    "stat_total_plain": "Penyedia jasa: {{count}}"
   },
   "subrules": {
     "title": "Di mana langganan bulanan berlaku",

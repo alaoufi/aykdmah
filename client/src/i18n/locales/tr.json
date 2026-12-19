@@ -245,7 +245,11 @@
     "popular_2": "Elektrik",
     "popular_3": "Bahçe temizliği",
     "default_ad_title": "Hizmet platformuna hoş geldiniz",
-    "default_ad_description": "Her türlü yerel hizmeti hızlı ve kolayca isteyin"
+    "default_ad_description": "Her türlü yerel hizmeti hızlı ve kolayca isteyin",
+    "requests_similar_title": "Sizinkine benzer talepler",
+    "requests_similar_area_title": "Bölgenizde sizinkine benzer talepler",
+    "board_none_now": "Şu an eşleşen talep yok.",
+    "recent_none_all": "Bu dönemde henüz anlaşma yok. Daha uzun bir dönem deneyin."
   },
   "location": {
     "country": "Ülke",
@@ -2668,7 +2672,10 @@
     "city_none_now": "Şu an ne mahallenizde ne de {{city}} şehrinde müsait kimse yok.",
     "request_and_we_alert": "Talebinizi yayınlayın, hizmet verenler müsait olur olmaz haber vereceğiz.",
     "city_box_title": "{{city}} şehrinde hizmet veren herkes ({{count}})",
-    "city_box_hint": "Biri mahallenize hizmet vermeyi kabul edebilir, doğrudan iletişime geçin."
+    "city_box_hint": "Biri mahallenize hizmet vermeyi kabul edebilir, doğrudan iletişime geçin.",
+    "providers_all_title": "Tüm hizmet verenler",
+    "providers_similar_title": "İhtiyacınıza uygun hizmet verenler",
+    "providers_similar_area_title": "Bölgenizde ihtiyacınıza uygun hizmet verenler"
   },
   "market": {
     "title": "Bölgenizdeki pazar",
@@ -2792,7 +2799,8 @@
     "details_label": "Talep ayrıntıları",
     "details_ph": "İhtiyacınızı ayrıntılı yazın: sorun, ölçü, uygun zaman…",
     "details_hint": "Hizmet veren talebi açtığında otomatik olarak onun diline çevrilir.",
-    "publish_note": "Tüm ayrıntıları şimdi yazmanız gerekmez: hizmet verenle iletişimde anlatabilir, sesinizle kaydedebilir ya da «Talep ayrıntıları»na yazabilirsiniz."
+    "publish_note": "Tüm ayrıntıları şimdi yazmanız gerekmez: hizmet verenle iletişimde anlatabilir, sesinizle kaydedebilir ya da «Talep ayrıntıları»na yazabilirsiniz.",
+    "stat_total_plain": "Hizmet veren: {{count}}"
   },
   "subrules": {
     "title": "Aylık aboneliğin uygulandığı yerler",

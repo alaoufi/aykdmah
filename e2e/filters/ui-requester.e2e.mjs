@@ -2,6 +2,11 @@
 // and the chat list (active / archive, pages, search), in the browser on three screen sizes.
 import { fixtures, connect, check, summary, saveReport, api, qs } from './lib.mjs';
 import { wanted, openAs, goto, settle, requestIdsIn, providerIdsIn, close } from './lib-ui.mjs';
+import { readFileSync } from 'node:fs';
+import { boardTitleKey } from '../../client/src/utils/boardFilterState.js';
+
+const AR = JSON.parse(readFileSync(new URL('../../client/src/i18n/locales/ar.json', import.meta.url), 'utf8'));
+const tr = key => key.split('.').reduce((o, k) => o?.[k], AR);
 
 const sql = await connect();
 const clients = [fixtures.clients[1], fixtures.clients[5]];
@@ -31,6 +36,9 @@ for (const viewport of wanted) {
       const shown = await providerIdsIn(page, '[data-testid="providers-for-me"]');
       const subset = shown.every(id => all.includes(id));
       check(`UI requester ${client.id} ${viewport} providers prof=${combo[0]} area=${combo[1]}: only providers the server lists for that choice`, subset && (all.length === 0 || shown.length > 0), `shown ${shown.length} server ${all.length} url=${url}`);
+      const pTitle = (await page.getByTestId('providers-title').first().innerText()).replace('👷', '').trim();
+      const pKey = r.data?.board?.fallback || (!combo[0] && !combo[1]) ? 'for_you.providers_all_title' : combo[0] && combo[1] ? 'for_you.providers_similar_area_title' : combo[0] ? 'for_you.providers_similar_title' : 'for_you.providers_title';
+      check(`UI requester ${client.id} ${viewport} providers prof=${combo[0]} area=${combo[1]}: the heading is «${tr(pKey)}»`, pTitle === tr(pKey), `shown «${pTitle}»`);
       // the cards say whether they match; a provider flagged «in my profession» must really cover one of the professions asked for
     }
     await page.getByTestId('home-tab-requests').click(); await settle(page);
@@ -42,6 +50,10 @@ for (const viewport of wanted) {
       const shown = await requestIdsIn(page, '[data-testid="work-requests"]');
       const fallback = await page.getByTestId('board-fallback').count();
       check(`UI requester ${client.id} ${viewport} requests prof=${combo[0]} area=${combo[1]}: the server's board for that choice`, JSON.stringify(shown) === JSON.stringify(want), `shown ${shown.length} want ${want.length} fallback=${fallback}`);
+      // AYK-572: the heading names what the ticked boxes show («مشابه لطلبي» / «منطقتي»).
+      const key = boardTitleKey({ prof: combo[0], area: combo[1] }, false, Boolean(r.meta?.board?.fallback));
+      const title = (await page.getByTestId('work-requests-title').first().innerText()).replace('📨', '').trim();
+      check(`UI requester ${client.id} ${viewport} requests prof=${combo[0]} area=${combo[1]}: the heading is «${tr(key)}»`, title === tr(key), `shown «${title}»`);
     }
     // AYK-510 (the owner: «هذي مكررة، أبقِ الي فوق»): the three buttons are drawn once, above the requests; the «done lately» block has none of its own.
     check(`UI requester ${client.id} ${viewport}: the filter buttons appear once (none inside «done lately»)`, (await page.getByTestId('home-filter-prof').count()) === 1 && (await page.getByTestId('recent-filter-prof').count()) === 0, `home ${await page.getByTestId('home-filter-prof').count()} recent ${await page.getByTestId('recent-filter-prof').count()}`);

@@ -245,7 +245,11 @@
     "popular_2": "Elektrisyan",
     "popular_3": "Paglilinis ng bakuran",
     "default_ad_title": "Maligayang pagdating sa platform ng mga serbisyo",
-    "default_ad_description": "Humiling ng anumang lokal na serbisyo nang mabilis at madali"
+    "default_ad_description": "Humiling ng anumang lokal na serbisyo nang mabilis at madali",
+    "requests_similar_title": "Mga request na katulad ng sa iyo",
+    "requests_similar_area_title": "Mga request na katulad ng sa iyo sa inyong lugar",
+    "board_none_now": "Walang tugmang request ngayon.",
+    "recent_none_all": "Wala pang kasunduan sa panahong ito. Subukan ang mas mahabang panahon."
   },
   "location": {
     "country": "Bansa",
@@ -2668,7 +2672,10 @@
     "city_none_now": "Walang available ngayon sa iyong distrito o sa {{city}}.",
     "request_and_we_alert": "I-post ang iyong kahilingan, at aabisuhan namin ang mga provider kapag available na sila.",
     "city_box_title": "Lahat ng nagseserbisyo sa {{city}} ({{count}})",
-    "city_box_hint": "Maaaring pumayag ang isa sa kanila na magserbisyo sa iyong distrito. Kontakin siya nang direkta."
+    "city_box_hint": "Maaaring pumayag ang isa sa kanila na magserbisyo sa iyong distrito. Kontakin siya nang direkta.",
+    "providers_all_title": "Lahat ng service provider",
+    "providers_similar_title": "Mga provider para sa kailangan mo",
+    "providers_similar_area_title": "Mga provider para sa kailangan mo sa inyong lugar"
   },
   "market": {
     "title": "Ang merkado mo sa iyong lugar",
@@ -2792,7 +2799,8 @@
     "details_label": "Detalye ng kahilingan",
     "details_ph": "Ilarawan ang kailangan mo: ang problema, sukat, angkop na oras…",
     "details_hint": "Awtomatiko itong isasalin sa wika ng provider kapag binuksan niya ang kahilingan.",
-    "publish_note": "Hindi kailangang isulat ang lahat ng detalye ngayon: puwede mo itong ipaliwanag kapag kausap mo na ang provider, i-record gamit ang boses, o isulat sa «Detalye ng kahilingan»."
+    "publish_note": "Hindi kailangang isulat ang lahat ng detalye ngayon: puwede mo itong ipaliwanag kapag kausap mo na ang provider, i-record gamit ang boses, o isulat sa «Detalye ng kahilingan».",
+    "stat_total_plain": "Mga provider: {{count}}"
   },
   "subrules": {
     "title": "Saan ipinapatupad ang buwanang subscription",

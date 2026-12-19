@@ -75,6 +75,14 @@ export function AreaLine({ area, browsing, onPick }) {
 // AYK-397: `scope` widens the circle from the home's bar: 'area' (default), 'city', 'region', 'all'.
 // AYK-440: `board` ({ prof, area }) — the home board: every provider, ranked by the server (my area and
 // requested professions first), filtered only by the buttons chosen above.
+// AYK-572: on the home board the heading follows the ticked boxes («طلبي»/«منطقتي»), and the count
+// says «near you» only where the list is the requester's own area.
+function providersTitleKey(on, fallback) {
+  if (fallback || (!on.prof && !on.area)) return 'for_you.providers_all_title';
+  if (on.prof && on.area) return 'for_you.providers_similar_area_title';
+  return on.prof ? 'for_you.providers_similar_title' : 'for_you.providers_title';
+}
+
 export default function MatchingProviders({ categoryId: fixedCategory = '', serviceId = '', showChips: showChipsProp = true, title, fixedArea = null, onContact = null, scope = 'area', board = null, onMeta = null }) {
   const showChips = showChipsProp && !board;
   const { t, i18n } = useTranslation();
@@ -145,7 +153,7 @@ export default function MatchingProviders({ categoryId: fixedCategory = '', serv
   return (
     <div data-testid="providers-for-me">
       <div className="mb-3">
-        <h2 className="text-xl md:text-2xl font-extrabold text-fg m-0">👷 {title || t('for_you.providers_title')}</h2>
+        <h2 className="text-xl md:text-2xl font-extrabold text-fg m-0" data-testid="providers-title">👷 {title || t(board ? providersTitleKey(board, result?.board?.fallback) : scope === 'all' ? 'for_you.providers_all_title' : 'for_you.providers_title')}</h2>
         {!fixedArea && !board && scope === 'area' && <div className="mt-1"><AreaLine area={result?.area} browsing={Boolean(browse)} onPick={pick} /></div>}
       </div>
       {!onContact && showChips && <div className="flex gap-2 my-2" role="tablist">{[[true,'chat.requested_professions'],[false,'requester.all_professions']].map(([value,key]) => <button key={key} data-testid={value ? 'requested-professions' : 'all-professions'} type="button" role="tab" aria-selected={matching === value} className="btn btn-outline btn-sm" onClick={() => {setMatching(value);setCategoryId('');}}>{t(key)}</button>)}</div>}
@@ -158,7 +166,7 @@ export default function MatchingProviders({ categoryId: fixedCategory = '', serv
       </select>}
       {(result?.area || scope === 'all' || board) && result?.providers?.length > 0 && <div className="flex flex-wrap gap-2 mb-3" role="tablist" data-testid="providers-stats">
         <button type="button" role="tab" aria-selected={!onlyPresent} className="btn btn-outline btn-sm" data-testid="show-all-providers"
-          onClick={() => setOnlyPresent(false)}>👷 {t('requester.stat_total', { count: result.providers.length })}</button>
+          onClick={() => setOnlyPresent(false)}>👷 {t(board || scope === 'all' ? 'requester.stat_total_plain' : 'requester.stat_total', { count: result.providers.length })}</button>
         {showAvailable && <button type="button" role="tab" aria-selected={onlyPresent} className="btn btn-outline btn-sm" data-testid="show-present-providers"
           onClick={() => setOnlyPresent(true)}>🟢 {t('requester.stat_available', { count: availableCount })}</button>}
       </div>}

@@ -21,6 +21,7 @@ import BoardEmpty from '../../components/home/BoardEmpty';
 import RequestAlertPrompt from '../../components/provider/RequestAlertPrompt';
 import BoardFilters from '../../components/home/BoardFilters';
 import { boardKey, recall, keep, narrow } from '../../utils/boardCache';
+import { boardTitleKey } from '../../utils/boardFilterState.js';
 import { providerName } from '../../utils/providerName';
 
 export default function ProviderDashboardPage() {
@@ -40,7 +41,6 @@ export default function ProviderDashboardPage() {
   const restricted = settings.marketplace_restrict_views === true || settings.marketplace_restrict_views === 'true';
   const [filters, setFilters] = useState({ prof: false, area: false });
   const board = restricted ? { prof: true, area: true } : filters;
-  const unrestricted = !board.prof && !board.area;
   // AYK-401: the provider's own details edited here, in the dashboard.
   const [infoMsg, setInfoMsg] = useState('');
   const [infoErr, setInfoErr] = useState('');
@@ -67,7 +67,7 @@ export default function ProviderDashboardPage() {
     if (known && shown.current) { setNearby(known.data); setBoardMeta(known.meta || {}); }
     Promise.all([
       listNearbyRequests(params).then(r => { keep(key, { data: r.data || [], meta: r.meta?.board || {} }); return r; }),
-      listMyOffers({ limit: 5 }).then(r => r.data || []),
+      listMyOffers({ limit: 5, scope: 'active' }).then(r => r.data || []),
     ])
       .then(([n, o]) => { if (current) { setNearby(n.data || []); setBoardMeta(n.meta?.board || {}); setOffers(o); } })
       .catch(() => { if (current) setError(true); })
@@ -94,17 +94,18 @@ export default function ProviderDashboardPage() {
 
       <div className="card mb-4" data-testid="work-requests">
         <div className="flex justify-between items-center gap-2 flex-wrap mb-3">
-          <h3 style={{ margin: 0 }}>📨 {t(unrestricted ? 'work.all_open_title' : 'work.requests_title')}</h3>
-          <Link to="/opportunities" className="text-[13px] font-semibold">{t('work.see_all')}</Link>
+          {/* AYK-572: the heading says exactly what the ticked boxes show; «عرض الكل» opens the same list. */}
+          <h3 style={{ margin: 0 }} data-testid="work-requests-title">📨 {t(boardTitleKey(board, true, boardMeta.fallback))}</h3>
+          <Link to={board.prof && board.area ? '/opportunities' : '/opportunities?all=1'} className="text-[13px] font-semibold" data-testid="work-see-all">{t('work.see_all')}</Link>
         </div>
         <BoardFilters value={filters} onChange={setFilters} asProvider restricted={restricted} meta={boardMeta} />
         <div className="mb-3" />
         <RequestAlertPrompt noneForMe={!nearby.some(r => r.board_profession && r.board_area)} />
         {boardMeta.fallback && <p className="text-[12.5px] rounded-card bg-amber-50 text-amber-900 px-3 py-2 mb-2" role="status" data-testid="board-fallback">💡 {t('home.board_fallback')}</p>}
         {nearby.length === 0
-          ? (restricted ? <EmptyState title={t('home.board_none_filtered')} /> : <BoardEmpty who="provider" />)
+          ? (restricted ? <EmptyState title={t('work.no_requests')} /> : <BoardEmpty who="provider" />)
           : <div className="grid grid-2">{nearby.map(r => <RequestCard key={r.id} request={r} />)}</div>}
-        <RecentActivity asProvider className="mt-3" />
+        <RecentActivity asProvider board={board} className="mt-3" />
       </div>
 
 

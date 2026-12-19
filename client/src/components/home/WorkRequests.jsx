@@ -7,6 +7,7 @@ import useLiveRefresh from '../../hooks/useLiveRefresh';
 import RecentActivity from './RecentActivity';
 import { boardKey, recall, keep, narrow } from '../../utils/boardCache';
 import BoardEmpty from './BoardEmpty';
+import { boardTitleKey } from '../../utils/boardFilterState.js';
 import RequestAlertPrompt from '../provider/RequestAlertPrompt';
 
 // AYK-333 (the owner): a service provider sees, on their first page, the requesters' requests in
@@ -43,7 +44,7 @@ export default function WorkRequests({ className = '', scope = 'area', asProvide
   return (
     <div className={`card tone-provider p-4 ${className}`} data-testid="work-requests">
       <div className="flex justify-between items-center gap-2 flex-wrap mb-3">
-        <h2 className="text-lg font-extrabold text-fg m-0">📨 {t(board ? (board.prof && board.area ? (asProvider ? 'work.requests_title' : 'home.requests_around_title') : board.prof ? (asProvider ? 'work.requests_title_profession' : 'home.requests_around_title') : board.area ? 'work.requests_title_area' : 'work.all_open_title') : scope === 'open' ? 'work.all_open_title' : asProvider ? 'work.requests_title' : 'home.requests_around_title')}</h2>
+        <h2 className="text-lg font-extrabold text-fg m-0" data-testid="work-requests-title">📨 {t(board ? boardTitleKey(board, asProvider, meta.fallback) : scope === 'open' ? 'work.all_open_title' : asProvider ? 'work.requests_title' : 'home.requests_around_title')}</h2>
         {/* AYK-572: «عرض الكل» opens the same list as this section: all open requests, or those of the chosen profession and area. */}
         {asProvider && <Link to={board && !(board.prof && board.area) ? '/opportunities?all=1' : '/opportunities'} className="text-[13px] font-semibold" data-testid="work-see-all">{t('work.see_all')}</Link>}
       </div>
@@ -52,7 +53,7 @@ export default function WorkRequests({ className = '', scope = 'area', asProvide
       {meta.fallback && <p className="text-[12.5px] rounded-card bg-amber-50 text-amber-900 px-3 py-2 mb-2" role="status" data-testid="board-fallback">💡 {t('home.board_fallback')}</p>}
       {rows.length === 0
         ? (board && !meta.restricted ? <BoardEmpty who={asProvider ? 'provider' : 'requester'} />
-          : <p className="text-[13.5px] text-fg-muted m-0">{t(board ? (board.prof || board.area ? 'home.board_none_filtered' : 'home.no_requests_anywhere') : scope === 'all' || scope === 'open' ? 'home.no_requests_anywhere' : scope === 'area' && asProvider ? 'work.no_requests' : 'home.no_requests_widen')}</p>)
+          : <p className="text-[13.5px] text-fg-muted m-0">{t(board ? (meta.restricted ? (asProvider ? 'work.no_requests' : 'home.board_none_now') : board.prof || board.area ? 'home.board_none_filtered' : 'home.no_requests_anywhere') : scope === 'all' || scope === 'open' ? 'home.no_requests_anywhere' : scope === 'area' && asProvider ? 'work.no_requests' : 'home.no_requests_widen')}</p>)
         : <div className="grid grid-2">{rows.map(request => <RequestCard key={request.id} request={request} />)}</div>}
       {board && <RecentActivity asProvider={asProvider} board={board} className="mt-3" />}
     </div>

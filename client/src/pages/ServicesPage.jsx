@@ -81,7 +81,7 @@ export default function ServicesPage() {
   return (
     <div className="container page">
       {/* AYK-572 (the owner: «في عرض الكل والعنوان في مهنتك ونطاقك هناك تناقض»): the title says which tab is shown. */}
-      <h2 className="mb-4" data-testid="browse-title">{isProvider ? t(matching ? 'work.requests_title' : 'work.all_open_title') : t('nav.services')}</h2>
+      <h2 className="mb-4" data-testid="browse-title">{t(matching ? 'work.requests_title' : 'work.all_open_title')}</h2>
       <AdSlot placement="search" className="mb-4" />
       {error && <ProblemNotice error={t('errors.generic')} />}
 
@@ -114,7 +114,7 @@ export default function ServicesPage() {
 
       <div className="flex items-center gap-3 mb-3"><button type="button" disabled={loading || page === 1} onClick={() => setParam('page',String(page-1))}>‹</button><span>{page}</span><button type="button" disabled={loading || !hasNext} onClick={() => setParam('page',String(page+1))}>›</button></div>
       {loading ? <LoadingState /> :
-       requests.length === 0 ? <EmptyState title={isProvider ? t('work.no_requests') : t('common.none')} /> :
+       requests.length === 0 ? <EmptyState title={t(matching ? 'work.no_requests' : categoryId || cityId || serviceId ? 'home.board_none_now' : 'home.no_requests_anywhere')} /> :
        <div className="grid grid-2">{requests.map(r => <RequestCard key={r.id} request={r} />)}</div>}
     </div>
   );

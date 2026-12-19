@@ -245,7 +245,11 @@
     "popular_2": "Electrical",
     "popular_3": "Yard cleaning",
     "default_ad_title": "Welcome to the services platform",
-    "default_ad_description": "Request any local service quickly and easily"
+    "default_ad_description": "Request any local service quickly and easily",
+    "requests_similar_title": "Requests like yours",
+    "requests_similar_area_title": "Requests like yours in your area",
+    "board_none_now": "No matching requests right now.",
+    "recent_none_all": "No agreements in this period yet. Try a longer period."
   },
   "location": {
     "country": "Country",
@@ -2668,7 +2672,10 @@
     "city_none_now": "Nobody is available now in your district or in {{city}}.",
     "request_and_we_alert": "Post your request and we will alert providers as soon as they are available.",
     "city_box_title": "Everyone serving {{city}} ({{count}})",
-    "city_box_hint": "One of them may agree to serve your district. Contact them directly."
+    "city_box_hint": "One of them may agree to serve your district. Contact them directly.",
+    "providers_all_title": "All service providers",
+    "providers_similar_title": "Providers for what you need",
+    "providers_similar_area_title": "Providers for what you need, in your area"
   },
   "market": {
     "title": "Your market in your area",
@@ -2792,7 +2799,8 @@
     "details_label": "Request details",
     "details_ph": "Describe what you need: the problem, size, a suitable time…",
     "details_hint": "Translated automatically into the provider’s language when they open the request.",
-    "publish_note": "You don’t have to write every detail now: explain them when you talk with the provider, record them by voice, or write them in “Request details”."
+    "publish_note": "You don’t have to write every detail now: explain them when you talk with the provider, record them by voice, or write them in “Request details”.",
+    "stat_total_plain": "Providers: {{count}}"
   },
   "subrules": {
     "title": "Where the monthly subscription applies",

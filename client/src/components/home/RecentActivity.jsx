@@ -53,7 +53,7 @@ export default function RecentActivity({ asProvider = false, className = '', boa
       </div>
       {user && !board && <div className="mb-2"><BoardFilters size="sm" testId="recent" value={filters} onChange={setFilters} asProvider={asProvider} restricted={restricted} meta={meta} /></div>}
       {rows === null ? <div className="h-10 rounded-card bg-surface-alt animate-pulse" />
-        : !rows.length ? <p className="text-[12.5px] text-fg-muted m-0 py-1" data-testid="recent-none">{t('home.recent_none')}</p>
+        : !rows.length ? <p className="text-[12.5px] text-fg-muted m-0 py-1" data-testid="recent-none">{t((on.prof || on.area) && !restricted ? 'home.recent_none' : 'home.recent_none_all')}</p>
           : (
             <ul className="list-none p-0 m-0 divide-y divide-border">
               {rows.map(row => {
