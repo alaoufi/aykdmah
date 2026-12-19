@@ -37,7 +37,8 @@
     "kilometer_short": "km",
     "scroll_left": "Mag-scroll pakaliwa",
     "scroll_right": "Mag-scroll pakanan",
-    "more_info": "Paliwanag"
+    "more_info": "Paliwanag",
+    "page_n": "Pahina {{page}}"
   },
   "nav": {
     "home": "Home",
@@ -478,7 +479,7 @@
     "contact_owner": "Kontakin ang may-ari ng kahilingan",
     "contact_hint": "Walang alok na presyo dito: kontakin ang may-ari ng kahilingan at magkasundo kayo sa presyo at oras sa chat.",
     "join_reminder": "Magrehistro sa amin para makuha ang mga benepisyo ng Ay Khidma",
-    "matching_title": "Mga provider na malapit sa iyo na available ngayon",
+    "matching_title": "Mga provider malapit sa request mo na available ngayon",
     "contacts_title": "Mga provider na nakausap mo",
     "agreed": "Nagkasundo",
     "manage_title": "Pamahalaan ang kahilingang ito",
@@ -786,7 +787,9 @@
     "delete_for_me_body": "Sa screen mo lang aalisin ang mensahe. Makikita pa rin ito ng kabilang panig, at itinatago ito ng administrasyon kung may alitan.",
     "message_was_deleted": "Binura ang mensaheng ito",
     "you_deleted_message": "Binura mo ang mensaheng ito",
-    "delete_choice_body": "“Burahin para sa lahat”: aalisin sa iyo at sa kabilang panig, at “Binura ang mensaheng ito” ang matitira.\n“Burahin para sa akin”: sa screen mo lang.\nSa parehong paraan, itinatago ito ng administrasyon kung may alitan."
+    "delete_choice_body": "“Burahin para sa lahat”: aalisin sa iyo at sa kabilang panig, at “Binura ang mensaheng ito” ang matitira.\n“Burahin para sa akin”: sa screen mo lang.\nSa parehong paraan, itinatago ito ng administrasyon kung may alitan.",
+    "search_none": "Walang resulta sa iyong hinanap.",
+    "pick_conversation": "Pumili ng usapan sa listahan."
   },
   "tracking": {
     "title": "Live tracking",
@@ -1058,7 +1061,9 @@
     "lots_messages": "{{count}} bagong mensahe",
     "pair_new": "2 bagong notification",
     "few_new": "{{count}} bagong notification",
-    "lots_new": "{{count}} bagong notification"
+    "lots_new": "{{count}} bagong notification",
+    "mark_read_action": "Markahang nabasa",
+    "unread_count": "Hindi pa nababasa: {{count}}"
   },
   "admin": {
     "panel": "Admin panel",
@@ -2173,7 +2178,9 @@
     "mobile_provider": "Pumupunta sa lokasyon ng kliyente",
     "show_location": "Ipakita ang lokasyon",
     "location_private": "Pribado ang eksaktong lokasyon ng provider. Ipapakita ito pagkatanggap ng kahilingan, ayon sa pahintulot sa pagbabahagi.",
-    "nav_link": "Mapa"
+    "nav_link": "Mapa",
+    "no_providers_available": "Walang available ngayon sa saklaw na ito. I-off ang «Available ngayon» para makita ang lahat.",
+    "no_providers_category": "Walang provider sa propesyong ito sa saklaw na ito. Subukan ang mas malawak na saklaw o lahat ng propesyon."
   },
   "calls": {
     "title": "Tawag",
@@ -2487,8 +2494,9 @@
     "failed": "Hindi magawa ang transaksyon. Subukan ulit."
   },
   "opportunities": {
-    "matching": "Tugma sa akin",
-    "all": "Lahat ng kahilingan"
+    "matching": "Propesyon at lugar ko",
+    "all": "Lahat ng kahilingan",
+    "chosen_filter": "Ayon sa pinili mo: {{names}}"
   },
   "availability": {
     "title": "Availability at oras ng trabaho",
@@ -2675,20 +2683,24 @@
     "city_box_hint": "Maaaring pumayag ang isa sa kanila na magserbisyo sa iyong distrito. Kontakin siya nang direkta.",
     "providers_all_title": "Lahat ng service provider",
     "providers_similar_title": "Mga provider para sa kailangan mo",
-    "providers_similar_area_title": "Mga provider para sa kailangan mo sa inyong lugar"
+    "providers_similar_area_title": "Mga provider para sa kailangan mo sa inyong lugar",
+    "none_available_now": "Walang available ngayon. Ipakita ang lahat at mag-message sa gusto mo; sasagot sila kapag bakante na.",
+    "show_all_providers": "Ipakita ang lahat"
   },
   "market": {
     "title": "Ang merkado mo sa iyong lugar",
     "hint": "Mga numero ng mga distritong sakop mo ({{count}}) sa iyong mga trabaho",
     "requesters_in_area": "kliyenteng naka-register sa saklaw mo",
-    "open_now": "bukas na kahilingan ngayon sa iyong trabaho",
+    "open_now": "bukas na request ngayon sa iyong propesyon at lugar",
     "requesters_30d": "kliyente sa iyong trabaho sa huling 30 araw",
     "competitors": "ibang provider sa iyong trabaho at saklaw",
     "open_now_short": "Bukas ngayon",
     "requests_30d_short": "Mga kahilingan (30 araw)",
     "competitors_short": "Mga kakumpitensya",
     "setup_hint": "Kumpletuhin sa profile ang iyong trabaho at ang mga distritong sakop mo para makita ang mga numero ng merkado mo.",
-    "requesters_note": "Bilang ng mga kliyenteng naka-register sa mga distritong sakop mo. Hindi namin ipinapakita ang kanilang pangalan para sa kanilang privacy, at darating sa iyo ang kanilang kahilingan sa «Mga trabaho para sa akin» kapag na-post nila ito."
+    "requesters_note": "Bilang ng mga kliyenteng naka-register sa mga distritong sakop mo. Hindi namin ipinapakita ang kanilang pangalan para sa kanilang privacy, at darating sa iyo ang kanilang kahilingan sa «Mga trabaho para sa akin» kapag na-post nila ito.",
+    "hint_city": "Mga numero ng iyong lungsod sa iyong mga trabaho",
+    "requesters_30d_note": "Mga taong humingi ng serbisyo sa iyong propesyon sa inyong lugar sa nakaraang 30 araw, anuman ang status ng request. Nasa «Mga trabaho para sa akin» ang mga bukas pa."
   },
   "work": {
     "title": "Mga setting ng trabaho ko",
@@ -2742,7 +2754,8 @@
     "alerts_stop": "Itigil ang paalala",
     "requests_title_profession": "Mga kahilingan sa propesyon mo",
     "requests_title_area": "Mga kahilingan sa lugar mo",
-    "requests_count": "Mga kahilingan: {{count}}"
+    "requests_count": "Mga kahilingan: {{count}}",
+    "previous_clients_none_found": "Walang kliyenteng tugma sa hinanap mo."
   },
   "requester": {
     "all_professions": "Lahat ng trabaho",

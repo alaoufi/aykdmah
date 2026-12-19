@@ -9,8 +9,10 @@ import Footer from '../components/layout/Footer';
 import BackButton from '../components/common/BackButton';
 import SbcVerified from '../components/common/SbcVerified';
 import { useAuth } from '../hooks/useAuth';
+import usePageTitle from '../hooks/usePageTitle';
 
 export default function DashboardLayout({ sidebarItems }) {
+  usePageTitle('main.dashboard-main');
   const { user } = useAuth();
   // AYK-422 (the owner: «في لوحة مقدم الخدمة اجعل الخط غامق ليكون أكثر وضوحًا»): the provider's
   // dashboard — its tabs and every page in it — is in bold, darker text.

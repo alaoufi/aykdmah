@@ -37,7 +37,8 @@
     "kilometer_short": "km",
     "scroll_left": "Gulir ke kiri",
     "scroll_right": "Gulir ke kanan",
-    "more_info": "Penjelasan"
+    "more_info": "Penjelasan",
+    "page_n": "Halaman {{page}}"
   },
   "nav": {
     "home": "Beranda",
@@ -478,7 +479,7 @@
     "contact_owner": "Hubungi pemilik permintaan",
     "contact_hint": "Tidak ada penawaran harga di sini: hubungi pemilik permintaan dan sepakati harga serta waktu di chat.",
     "join_reminder": "Daftar bersama kami untuk menikmati manfaat Ay Khidma",
-    "matching_title": "Penyedia layanan di dekat Anda yang sedang bekerja",
+    "matching_title": "Penyedia jasa di dekat permintaan Anda yang sedang bekerja",
     "contacts_title": "Penyedia layanan yang sudah Anda hubungi",
     "agreed": "Sudah sepakat",
     "manage_title": "Kelola permintaan ini",
@@ -786,7 +787,9 @@
     "delete_for_me_body": "Pesan hanya dihapus dari layar Anda. Pihak lain tetap melihatnya, dan administrasi menyimpannya jika terjadi sengketa.",
     "message_was_deleted": "Pesan ini telah dihapus",
     "you_deleted_message": "Anda menghapus pesan ini",
-    "delete_choice_body": "“Hapus untuk semua”: dihapus untuk Anda dan pihak lain, tersisa “Pesan ini telah dihapus”.\n“Hapus untuk saya”: hanya dari layar Anda.\nKeduanya tetap disimpan administrasi jika terjadi sengketa."
+    "delete_choice_body": "“Hapus untuk semua”: dihapus untuk Anda dan pihak lain, tersisa “Pesan ini telah dihapus”.\n“Hapus untuk saya”: hanya dari layar Anda.\nKeduanya tetap disimpan administrasi jika terjadi sengketa.",
+    "search_none": "Tidak ada hasil untuk pencarian Anda.",
+    "pick_conversation": "Pilih percakapan dari daftar."
   },
   "tracking": {
     "title": "Pelacakan langsung",
@@ -1058,7 +1061,9 @@
     "lots_messages": "{{count}} pesan baru",
     "pair_new": "2 notifikasi baru",
     "few_new": "{{count}} notifikasi baru",
-    "lots_new": "{{count}} notifikasi baru"
+    "lots_new": "{{count}} notifikasi baru",
+    "mark_read_action": "Tandai sudah dibaca",
+    "unread_count": "Belum dibaca: {{count}}"
   },
   "admin": {
     "panel": "Panel Admin",
@@ -2173,7 +2178,9 @@
     "mobile_provider": "Datang ke lokasi pelanggan",
     "show_location": "Tampilkan lokasi",
     "location_private": "Lokasi tepat penyedia layanan bersifat pribadi. Lokasi ditampilkan setelah permintaan diterima, sesuai izin berbagi.",
-    "nav_link": "Peta"
+    "nav_link": "Peta",
+    "no_providers_available": "Tidak ada yang tersedia di jangkauan ini. Matikan «Tersedia sekarang» untuk melihat semua.",
+    "no_providers_category": "Tidak ada penyedia jasa profesi ini di jangkauan ini. Coba jangkauan lebih luas atau semua profesi."
   },
   "calls": {
     "title": "Panggilan",
@@ -2487,8 +2494,9 @@
     "failed": "Operasi gagal. Silakan coba lagi."
   },
   "opportunities": {
-    "matching": "Yang cocok untuk saya",
-    "all": "Semua permintaan"
+    "matching": "Profesi & wilayah saya",
+    "all": "Semua permintaan",
+    "chosen_filter": "Sesuai pilihan Anda: {{names}}"
   },
   "availability": {
     "title": "Ketersediaan dan jam kerja",
@@ -2675,20 +2683,24 @@
     "city_box_hint": "Salah satu dari mereka mungkin bersedia melayani lingkungan Anda. Hubungi langsung.",
     "providers_all_title": "Semua penyedia jasa",
     "providers_similar_title": "Penyedia jasa untuk kebutuhan Anda",
-    "providers_similar_area_title": "Penyedia jasa untuk kebutuhan Anda di area Anda"
+    "providers_similar_area_title": "Penyedia jasa untuk kebutuhan Anda di area Anda",
+    "none_available_now": "Belum ada yang tersedia. Tampilkan semua dan kirim pesan ke siapa saja; mereka akan membalas saat senggang.",
+    "show_all_providers": "Tampilkan semua"
   },
   "market": {
     "title": "Pasar Anda di wilayah Anda",
     "hint": "Angka untuk lingkungan yang Anda layani ({{count}}) di profesi Anda",
     "requesters_in_area": "pencari layanan terdaftar di wilayah Anda",
-    "open_now": "permintaan terbuka sekarang di profesi Anda",
+    "open_now": "permintaan terbuka sekarang di profesi dan wilayah Anda",
     "requesters_30d": "pencari layanan di profesi Anda, 30 hari terakhir",
     "competitors": "penyedia layanan lain di profesi dan wilayah Anda",
     "open_now_short": "Terbuka sekarang",
     "requests_30d_short": "Permintaan (30 hari)",
     "competitors_short": "Kompetitor",
     "setup_hint": "Lengkapi profesi dan lingkungan yang Anda layani di profil untuk melihat angka pasar Anda.",
-    "requesters_note": "Jumlah pencari layanan yang terdaftar di lingkungan yang Anda layani. Nama mereka tidak ditampilkan demi privasi, dan permintaan mereka langsung sampai ke Anda di «Permintaan profesi saya» begitu dipasang."
+    "requesters_note": "Jumlah pencari layanan yang terdaftar di lingkungan yang Anda layani. Nama mereka tidak ditampilkan demi privasi, dan permintaan mereka langsung sampai ke Anda di «Permintaan profesi saya» begitu dipasang.",
+    "hint_city": "Angka kota Anda di profesi Anda",
+    "requesters_30d_note": "Orang yang meminta jasa profesi Anda di area Anda dalam 30 hari terakhir, apa pun status permintaannya. Yang masih terbuka ada di «Permintaan profesi saya»."
   },
   "work": {
     "title": "Pengaturan kerja saya",
@@ -2742,7 +2754,8 @@
     "alerts_stop": "Hentikan pengingat",
     "requests_title_profession": "Permintaan di profesi Anda",
     "requests_title_area": "Permintaan di wilayah Anda",
-    "requests_count": "Permintaan: {{count}}"
+    "requests_count": "Permintaan: {{count}}",
+    "previous_clients_none_found": "Tidak ada klien yang cocok."
   },
   "requester": {
     "all_professions": "Semua profesi",

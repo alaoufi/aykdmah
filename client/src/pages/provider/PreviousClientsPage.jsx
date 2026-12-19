@@ -50,7 +50,7 @@ export default function PreviousClientsPage() {
           placeholder={t('work.previous_clients_search')} aria-label={t('work.previous_clients_search')} data-testid="previous-clients-search" />
       )}
       {rows.length === 0 ? <EmptyState title={t('work.previous_clients_empty')} />
-        : shown.length === 0 ? <EmptyState title={t('catalog.no_results')} />
+        : shown.length === 0 ? <EmptyState title={t('work.previous_clients_none_found')} />
           : (
             <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none p-0 m-0">
               {shown.map(row => {

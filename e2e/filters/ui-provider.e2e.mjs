@@ -70,6 +70,15 @@ for (const viewport of wanted) {
     const counterBox = page.getByTestId('opportunities-total');
     const counter = (await counterBox.count()) ? Number(((await counterBox.first().innerText()).match(/\d+/) || [-1])[0]) : -1;
     check(`UI provider ${provider.id} ${viewport} /opportunities (matching): the title is «${AR.work.requests_title}»`, (await page.getByTestId('browse-title').innerText()).trim() === AR.work.requests_title);
+    // AYK-572: the browser tab names the page; the footer offers a signed-in provider no «إنشاء حساب», and a provider-only
+    // account no «اطلب الآن» (those pages send it to its dashboard).
+    await page.waitForTimeout(700);
+    const tabTitle = await page.title();
+    check(`UI provider ${provider.id} ${viewport} /opportunities: the browser tab is «${AR.work.requests_title} — ${AR.common.brand}»`, tabTitle === `${AR.work.requests_title} — ${AR.common.brand}`, `title «${tabTitle}»`);
+    const alsoClient = Number((await sql("SELECT COALESCE(also_client, 0) AS c FROM users WHERE id = $1", [provider.id]))[0]?.c) === 1;
+    const orderLinks = await page.locator('footer a[href="/requests/new"]').count();
+    const registerLinks = await page.locator('footer a[href^="/register"]').count();
+    check(`UI provider ${provider.id} ${viewport} footer: «اطلب الآن» ${alsoClient ? 'shown' : 'hidden'} and no «إنشاء حساب»`, (orderLinks > 0) === alsoClient && registerLinks === 0, `order=${orderLinks} register=${registerLinks} alsoClient=${alsoClient}`);
     check(`UI provider ${provider.id} ${viewport} /opportunities: the counter shows the real total`, counter === total, `counter ${counter} total ${total} pages ${pages}`);
     // all tab: the three selects; a hidden filter must not narrow the matching tab
     await page.getByTestId('browse-all').click(); await settle(page);

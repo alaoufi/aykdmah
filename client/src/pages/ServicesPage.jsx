@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { listCategories, listServices, listCities } from '../services/serviceService';
+import { listCategories, listServices, listCities, listRegions } from '../services/serviceService';
 import { listNearbyRequests } from '../services/requestService';
 import RequestCard from '../components/requests/RequestCard';
 import { LoadingState, EmptyState } from '../components/common/Spinner';
 import { localizedName } from '../utils/localize';
+import usePublicSettings from '../hooks/usePublicSettings';
 import { useAuth } from '../hooks/useAuth';
 import useLiveRefresh from '../hooks/useLiveRefresh';
 import AdSlot from '../components/ads/AdSlot';
@@ -30,11 +31,23 @@ export default function ServicesPage() {
   const isProvider = user?.role === 'provider';
   const canRequest = !isProvider || Number(user?.also_client) === 1;
   // A provider-only account sees its own professions and districts only (AYK-040).
-  const matching = isProvider && params.get('all') !== '1';
+  // AYK-572: with the administration's «تقييد العرض» on, the provider has the matching list only (no «كل الطلبات» tab).
+  const { settings } = usePublicSettings();
+  const restricted = settings.marketplace_restrict_views === true || settings.marketplace_restrict_views === 'true';
+  const matching = isProvider && (restricted || params.get('all') !== '1');
 
   const categoryId = params.get('category') || '';
   const cityId = params.get('city') || '';
   const serviceId = params.get('service') || '';
+  // AYK-572: from the visitors' home: several professions and regions chosen there («عرض الكل»).
+  const pick = key => (/^\d+(,\d+)*$/.test(params.get(key) || '') ? params.get(key) : '');
+  const categoryIds = pick('category_ids'), regionIds = pick('region_ids');
+  const [regions, setRegions] = useState([]);
+  useEffect(() => { if (regionIds && !regions.length) listRegions().then(rows => setRegions(rows || [])).catch(() => {}); }, [regionIds]);
+  const chosen = [
+    ...regions.filter(row => regionIds.split(',').includes(String(row.id))),
+    ...categories.filter(row => categoryIds.split(',').includes(String(row.id))),
+  ].map(row => localizedName(row, i18n.resolvedLanguage)).join(' · ');
 
   useEffect(() => {
     listCategories().then(setCategories).catch(() => {});
@@ -61,13 +74,15 @@ export default function ServicesPage() {
       if (categoryId) q.category_id = categoryId;
       if (serviceId) q.service_id = serviceId;
       if (cityId) q.city_id = cityId;
+      if (categoryIds && !categoryId) q.category_ids = categoryIds;
+      if (regionIds && !cityId) q.region_ids = regionIds;
     }
     listNearbyRequests(q)
       .then(res => { if (current) {setRequests(res.data || []);setHasNext(Boolean(res.meta?.pagination?.hasNext));setTotal(Number(res.meta?.pagination?.total) || 0);} })
       .catch(() => { if (current) { setRequests([]); setError(true); } })
       .finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
-  }, [categoryId, serviceId, cityId, matching, tick, page]);
+  }, [categoryId, serviceId, cityId, categoryIds, regionIds, matching, tick, page]);
 
   const setParam = (key, value) => {
     const next = new URLSearchParams(params);
@@ -85,13 +100,19 @@ export default function ServicesPage() {
       <AdSlot placement="search" className="mb-4" />
       {error && <ProblemNotice error={t('errors.generic')} />}
 
-      {isProvider && <div className="flex gap-1.5 mb-3" role="tablist">
+      {isProvider && !restricted && <div className="flex gap-1.5 mb-3" role="tablist">
         {[['1', 'opportunities.matching'], ['', 'opportunities.all']].map(([value, label]) => {
           const active = (value === '1') === matching;
           return <button key={label} data-testid={value === '1' ? 'browse-matching' : 'browse-all'} type="button" role="tab" aria-selected={active} onClick={() => setParam('all', value === '1' ? '' : '1')}
             className={`px-3 py-1.5 rounded-pill text-[13px] font-semibold border ${active ? 'border-primary bg-primary-soft' : 'border-border bg-surface-alt'}`}>{t(label)}</button>;
         })}
       </div>}
+      {!matching && (categoryIds || regionIds) && !categoryId && !cityId && chosen && (
+        <p className="card text-[13px] mb-3 flex flex-wrap items-center gap-2" role="status" data-testid="opportunities-chosen">
+          <span>🔎 {t('opportunities.chosen_filter', { names: chosen })}</span>
+          <button type="button" className="text-primary font-semibold underline bg-transparent border-0 p-0 cursor-pointer" onClick={() => { const next = new URLSearchParams(params); next.delete('category_ids'); next.delete('region_ids'); next.delete('page'); setParams(next); }}>{t('home.view_all')}</button>
+        </p>
+      )}
       {!matching && <div className="filters grid grid-3 mb-4">
         <select className="select" value={categoryId} onChange={(e) => setParam('category', e.target.value)}>
           <option value="">{t('common.all')}</option>
@@ -112,7 +133,7 @@ export default function ServicesPage() {
         {canRequest && <Link to="/requests/new" className="btn btn-primary btn-sm">➕ {t('home.new_request')}</Link>}
       </div>
 
-      <div className="flex items-center gap-3 mb-3"><button type="button" disabled={loading || page === 1} onClick={() => setParam('page',String(page-1))}>‹</button><span>{page}</span><button type="button" disabled={loading || !hasNext} onClick={() => setParam('page',String(page+1))}>›</button></div>
+      <div className="flex items-center gap-3 mb-3"><button aria-label={t('common.previous')} type="button" disabled={loading || page === 1} onClick={() => setParam('page',String(page-1))}>‹</button><span aria-label={t('common.page_n', { page })}>{page}</span><button aria-label={t('common.next')} type="button" disabled={loading || !hasNext} onClick={() => setParam('page',String(page+1))}>›</button></div>
       {loading ? <LoadingState /> :
        requests.length === 0 ? <EmptyState title={t(matching ? 'work.no_requests' : categoryId || cityId || serviceId ? 'home.board_none_now' : 'home.no_requests_anywhere')} /> :
        <div className="grid grid-2">{requests.map(r => <RequestCard key={r.id} request={r} />)}</div>}

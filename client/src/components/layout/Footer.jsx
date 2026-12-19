@@ -7,10 +7,16 @@ import VisitorCounter from './VisitorCounter';
 import MemberCounts from './MemberCounts';
 import SupportWhatsApp from '../support/SupportWhatsApp';
 import { isHiddenText } from '../../i18n';
+import { useAuth } from '../../hooks/useAuth';
+import { canRequestService } from '../../utils/canRequest';
 
 export default function Footer() {
   const { t } = useTranslation();
   const { settings } = usePublicSettings();
+  const { user } = useAuth();
+  // AYK-572: a provider-only account is sent from the requester's pages to its dashboard, so the footer
+  // offers it the dashboard as home and no «اطلب الآن»; «إنشاء حساب» is for visitors only.
+  const requester = !user || canRequestService(user);
   const year = new Date().getFullYear();
   // AYK-560: the visitors switch (visitors_public) hides the group too, for everyone, as the owner expects of it.
   const showStats = footerStatsOn(settings) && ![false, 'false', 0, '0'].includes(settings?.visitors_public ?? true);
@@ -22,10 +28,10 @@ export default function Footer() {
     {
       title: t('footer.links'),
       links: [
-        { to: '/', label: t('nav.home') },
-        { to: '/services', label: t('nav.services') },
+        { to: requester ? '/' : '/provider', label: t('nav.home') },
+        ...(requester ? [{ to: '/services', label: t('nav.services') }] : []),
         { to: '/providers/map', label: t('map.nav_link') },
-        { to: '/requests/new', label: t('nav.order_now') },
+        ...(requester ? [{ to: '/requests/new', label: t('nav.order_now') }] : []),
         { to: '/chat', label: t('nav.chat') },
         { to: '/profile', label: t('nav.profile') },
       ],
@@ -33,7 +39,7 @@ export default function Footer() {
     {
       title: t('auth.role_provider'),
       links: [
-        { to: '/register?role=provider', label: t('nav.register') },
+        ...(user ? [] : [{ to: '/register?role=provider', label: t('nav.register') }]),
         ...(subscriptionsOn(settings) ? [{ to: '/provider/subscription', label: t('nav.subscription') }] : []),
       ],
     },
@@ -55,7 +61,7 @@ export default function Footer() {
         {/* AYK-341 (the owner): no logo here (it is in the bar at the top), the app downloads instead,
             and the links in columns side by side with the lines close together. */}
         <div className="grid grid-cols-3 md:grid-cols-12 gap-x-4 gap-y-6 md:gap-10">
-          {cols.map((c, i) => (
+          {cols.filter(c => c.links.length).map((c, i) => (
             <div key={i} className="md:col-span-2 min-w-0">
               <div className="text-white font-bold text-[14px] mb-2">{c.title}</div>
               <ul className="flex flex-col gap-1">

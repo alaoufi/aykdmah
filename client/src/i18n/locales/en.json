@@ -37,7 +37,8 @@
     "kilometer_short": "km",
     "scroll_left": "Scroll left",
     "scroll_right": "Scroll right",
-    "more_info": "More info"
+    "more_info": "More info",
+    "page_n": "Page {{page}}"
   },
   "nav": {
     "home": "Home",
@@ -478,7 +479,7 @@
     "contact_owner": "Contact the requester",
     "contact_hint": "No price offers here: contact the requester and agree on the price and time in the chat.",
     "join_reminder": "Register with us to enjoy the benefits of Ay Khidma",
-    "matching_title": "Providers near you working now",
+    "matching_title": "Providers near your request, working now",
     "contacts_title": "Providers you are talking to",
     "agreed": "Agreed",
     "manage_title": "Manage this request",
@@ -786,7 +787,9 @@
     "delete_for_me_body": "The message is removed from your screen only. The other person still sees it, and the administration keeps it in case of a dispute.",
     "message_was_deleted": "This message was deleted",
     "you_deleted_message": "You deleted this message",
-    "delete_choice_body": "“Delete for everyone”: removed for you and the other person, leaving “This message was deleted”.\n“Delete for me”: from your screen only.\nEither way, the administration keeps it in case of a dispute."
+    "delete_choice_body": "“Delete for everyone”: removed for you and the other person, leaving “This message was deleted”.\n“Delete for me”: from your screen only.\nEither way, the administration keeps it in case of a dispute.",
+    "search_none": "No results for your search.",
+    "pick_conversation": "Pick a conversation from the list."
   },
   "tracking": {
     "title": "Live tracking",
@@ -1058,7 +1061,9 @@
     "lots_messages": "{{count}} new messages",
     "pair_new": "2 new notifications",
     "few_new": "{{count}} new notifications",
-    "lots_new": "{{count}} new notifications"
+    "lots_new": "{{count}} new notifications",
+    "mark_read_action": "Mark as read",
+    "unread_count": "Unread: {{count}}"
   },
   "admin": {
     "panel": "Admin Panel",
@@ -2173,7 +2178,9 @@
     "mobile_provider": "Travels to the client",
     "show_location": "Show location",
     "location_private": "The provider's exact location is private. It is shared after a request is accepted, according to sharing permissions.",
-    "nav_link": "Map"
+    "nav_link": "Map",
+    "no_providers_available": "No one is available now in this range. Turn off «Available now» to see everyone.",
+    "no_providers_category": "No providers in this profession within this range. Try a wider range or all professions."
   },
   "calls": {
     "title": "Call",
@@ -2487,8 +2494,9 @@
     "failed": "The operation failed. Please try again."
   },
   "opportunities": {
-    "matching": "Matches for me",
-    "all": "All requests"
+    "matching": "My profession & area",
+    "all": "All requests",
+    "chosen_filter": "Based on your choice: {{names}}"
   },
   "availability": {
     "title": "Availability and working hours",
@@ -2675,20 +2683,24 @@
     "city_box_hint": "One of them may agree to serve your district. Contact them directly.",
     "providers_all_title": "All service providers",
     "providers_similar_title": "Providers for what you need",
-    "providers_similar_area_title": "Providers for what you need, in your area"
+    "providers_similar_area_title": "Providers for what you need, in your area",
+    "none_available_now": "No one is available right now. Show everyone and message who you like; they’ll reply when free.",
+    "show_all_providers": "Show everyone"
   },
   "market": {
     "title": "Your market in your area",
     "hint": "Numbers for the neighborhoods you cover ({{count}}) in your professions",
     "requesters_in_area": "registered clients in your area",
-    "open_now": "open requests now in your profession",
+    "open_now": "open requests now in your profession and area",
     "requesters_30d": "clients in your profession, last 30 days",
     "competitors": "other providers in your profession and area",
     "open_now_short": "Open now",
     "requests_30d_short": "Requests (30 days)",
     "competitors_short": "Competitors",
     "setup_hint": "Complete your profession and the neighborhoods you cover in your profile to see your market.",
-    "requesters_note": "Clients registered in the neighborhoods you cover. Their names are not shown, for their privacy; their requests reach you in “Jobs for me” as soon as they are posted."
+    "requesters_note": "Clients registered in the neighborhoods you cover. Their names are not shown, for their privacy; their requests reach you in “Jobs for me” as soon as they are posted.",
+    "hint_city": "Numbers for your city in your professions",
+    "requesters_30d_note": "People who asked for your profession in your area in the last 30 days, whatever their request’s status. The open ones are in «Jobs for me»."
   },
   "work": {
     "title": "My work settings",
@@ -2742,7 +2754,8 @@
     "alerts_stop": "Turn notices off",
     "requests_title_profession": "Requests in your profession",
     "requests_title_area": "Requests in your area",
-    "requests_count": "Requests: {{count}}"
+    "requests_count": "Requests: {{count}}",
+    "previous_clients_none_found": "No client matches your search."
   },
   "requester": {
     "all_professions": "All professions",

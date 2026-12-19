@@ -7,8 +7,10 @@ import Footer from '../components/layout/Footer';
 import BottomNav from '../components/layout/BottomNav';
 import BackButton from '../components/common/BackButton';
 import SbcVerified from '../components/common/SbcVerified';
+import usePageTitle from '../hooks/usePageTitle';
 
 export default function MainLayout() {
+  usePageTitle('main.site-main');
   // AYK-471: the floating «متجر موثّق», except in the chats, where it would cover the typing box.
   // AYK-476 (the owner: «احذف الدعم الفني الواتس اب العائمة، ويُكتفى باللي بالفوتر»): no floating WhatsApp.
   const { pathname } = useLocation();

@@ -596,10 +596,10 @@ export default function ChatPage() {
           </div>
           <input data-testid="chat-list-search" type="search" className={`input mt-2 ${listError ? 'border-danger text-danger' : ''}`} aria-invalid={listError} aria-describedby={listError ? 'chat-list-search-error' : undefined} maxLength={200} aria-label={t('chat.search_chats')} placeholder={t('chat.search_chats')} value={listQuery} onChange={e => {setListQuery(e.target.value);setListPage(1);}} />
           {listReady && listError && <p id="chat-list-search-error" role="alert" className="text-xs text-danger">{t('errors.generic')}</p>}
-          <div className="flex gap-3 items-center mt-1"><button type="button" disabled={listPage === 1 || loadingList} onClick={() => setListPage(p => p - 1)}>‹</button><span>{listPage}</span><button data-testid="chat-list-next" type="button" disabled={!listHasNext || loadingList} onClick={() => setListPage(p => p + 1)}>›</button></div>
+          <div className="flex gap-3 items-center mt-1"><button aria-label={t('common.previous')} type="button" disabled={listPage === 1 || loadingList} onClick={() => setListPage(p => p - 1)}>‹</button><span aria-label={t('common.page_n', { page: listPage })}>{listPage}</span><button aria-label={t('common.next')} data-testid="chat-list-next" type="button" disabled={!listHasNext || loadingList} onClick={() => setListPage(p => p + 1)}>›</button></div>
         </div>
         {loadingList || !listReady ? <LoadingState /> :
-         conversations.filter(c => archived(c) === showArchive).length === 0 ? <EmptyState title={t(showArchive ? 'requester.chat_archive_empty' : 'chat.no_conversations')} /> :
+         conversations.filter(c => archived(c) === showArchive).length === 0 ? <EmptyState title={t(searchTerm ? 'chat.search_none' : showArchive ? 'requester.chat_archive_empty' : 'chat.no_conversations')} /> :
          (
           <div className="conv-list">
             {!showArchive && <div className="px-3 pt-2"><AdSlot placement="chat_sidebar" /></div>}
@@ -652,7 +652,8 @@ export default function ChatPage() {
           <div className="empty-state" style={{ flex: 1 }}>
             <div style={{ fontSize: 48 }}>💬</div>
             <h3>{t('chat.title')}</h3>
-            <p>{t('chat.no_conversations')}</p>
+            {/* AYK-572: with conversations in the list beside it, the empty pane asks to pick one. */}
+            <p>{t(conversations.length ? 'chat.pick_conversation' : 'chat.no_conversations')}</p>
           </div>
         ) : loadingMsgs || (!activeReady && !currentMessageError) ? (
           <LoadingState />

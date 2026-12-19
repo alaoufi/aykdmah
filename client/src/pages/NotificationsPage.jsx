@@ -30,7 +30,7 @@ export default function NotificationsPage() {
                   ? t('notification.messages_from', { name: localizedNotification(n, i18n.language).title })
                   : localizedNotification(n, i18n.language).title}</strong>
                 {/* AYK-363: one entry per conversation, like WhatsApp; the number of unread messages in it. */}
-                {n.group_unread > 1 && <span className="notif-count" data-testid="notif-count">{n.group_unread}</span>}
+                {n.group_unread > 1 && <span className="notif-count" data-testid="notif-count" aria-label={t('notification.unread_count', { count: n.group_unread })} title={t('notification.unread_count', { count: n.group_unread })}>{n.group_unread}</span>}
                 {n.body && <p className="text-sm text-secondary" style={{ margin: 0 }}>{localizedNotification(n, i18n.language).body}</p>}
                 <div className="text-xs text-muted">{formatRelativeTime(n.created_at)}</div>
               </div>
@@ -44,7 +44,7 @@ export default function NotificationsPage() {
                 </Link>
               )}
               {!n.is_read && (
-                <button className="btn btn-sm btn-ghost" onClick={() => markRead(n.id).catch(() => {})} aria-label={t('notification.marked_read')}>✓</button>
+                <button className="btn btn-sm btn-ghost" onClick={() => markRead(n.id).catch(() => {})} aria-label={t('notification.mark_read_action')} title={t('notification.mark_read_action')}>✓</button>
               )}
             </div>
           ))}

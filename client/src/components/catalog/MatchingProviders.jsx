@@ -180,7 +180,13 @@ export default function MatchingProviders({ categoryId: fixedCategory = '', serv
                 </p>
               )}
               {board && result?.board?.fallback && <p className="text-[12.5px] rounded-card bg-amber-50 text-amber-900 px-3 py-2 mb-3" role="status" data-testid="board-fallback">💡 {t('home.board_fallback_providers')}</p>}
-              {listed.length === 0 && board && !result?.board?.restricted && !onlyPresent ? <BoardEmpty kind="providers" /> : listed.length === 0 ? (
+              {listed.length === 0 && board && !result?.board?.restricted && !onlyPresent ? <BoardEmpty kind="providers" /> : listed.length === 0 && onlyPresent ? (
+                // AYK-572: «متاح الآن» chosen and nobody is available: say that, not «nobody registered».
+                <div className="card text-[14px]" data-testid="none-available">
+                  <p className="text-fg-muted m-0 mb-3">{t('for_you.none_available_now')}</p>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setOnlyPresent(false)}>👷 {t('for_you.show_all_providers')}</button>
+                </div>
+              ) : listed.length === 0 ? (
                 <div className="card text-[14px]">
                   <p className="text-fg-muted m-0 mb-3">{t(cityList === null ? 'for_you.providers_empty' : 'for_you.request_and_we_alert')}</p>
                   {!onContact && <Link to="/requests/new" className="btn btn-primary">{t('home.new_request')}</Link>}

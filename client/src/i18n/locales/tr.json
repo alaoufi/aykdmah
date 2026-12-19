@@ -37,7 +37,8 @@
     "kilometer_short": "km",
     "scroll_left": "Sola kaydır",
     "scroll_right": "Sağa kaydır",
-    "more_info": "Açıklama"
+    "more_info": "Açıklama",
+    "page_n": "Sayfa {{page}}"
   },
   "nav": {
     "home": "Ana sayfa",
@@ -478,7 +479,7 @@
     "contact_owner": "Talep sahibiyle iletişime geç",
     "contact_hint": "Burada fiyat teklifi yok: talep sahibiyle iletişime geçin, fiyat ve randevuda sohbetten anlaşın.",
     "join_reminder": "Ay Khidma avantajlarından yararlanmak için bizimle kayıt olun",
-    "matching_title": "Yakınınızda şu an çalışan hizmet verenler",
+    "matching_title": "Talebinize yakın, şu an çalışan hizmet verenler",
     "contacts_title": "İletişime geçtiğiniz hizmet verenler",
     "agreed": "Anlaştık",
     "manage_title": "Bu talebi yönet",
@@ -786,7 +787,9 @@
     "delete_for_me_body": "Mesaj yalnızca sizin ekranınızdan kaldırılır. Karşı taraf görmeye devam eder ve yönetim anlaşmazlık durumu için saklar.",
     "message_was_deleted": "Bu mesaj silindi",
     "you_deleted_message": "Bu mesajı sildiniz",
-    "delete_choice_body": "“Herkesten sil”: sizden ve karşı taraftan kaldırılır, yerinde “Bu mesaj silindi” kalır.\n“Benden sil”: yalnızca sizin ekranınızdan.\nHer iki durumda da yönetim anlaşmazlık için saklar."
+    "delete_choice_body": "“Herkesten sil”: sizden ve karşı taraftan kaldırılır, yerinde “Bu mesaj silindi” kalır.\n“Benden sil”: yalnızca sizin ekranınızdan.\nHer iki durumda da yönetim anlaşmazlık için saklar.",
+    "search_none": "Aramanız için sonuç yok.",
+    "pick_conversation": "Listeden bir sohbet seçin."
   },
   "tracking": {
     "title": "Canlı izleme",
@@ -1058,7 +1061,9 @@
     "lots_messages": "{{count}} yeni mesaj",
     "pair_new": "2 yeni bildirim",
     "few_new": "{{count}} yeni bildirim",
-    "lots_new": "{{count}} yeni bildirim"
+    "lots_new": "{{count}} yeni bildirim",
+    "mark_read_action": "Okundu olarak işaretle",
+    "unread_count": "Okunmamış: {{count}}"
   },
   "admin": {
     "panel": "Yönetim paneli",
@@ -2173,7 +2178,9 @@
     "mobile_provider": "Müşterinin konumuna gider",
     "show_location": "Konumu göster",
     "location_private": "Hizmet verenin tam konumu gizlidir. Talep kabul edildikten sonra paylaşım izinlerine göre görünür.",
-    "nav_link": "Harita"
+    "nav_link": "Harita",
+    "no_providers_available": "Bu alanda şu an müsait kimse yok. Herkesi görmek için «Şimdi müsait»i kapatın.",
+    "no_providers_category": "Bu alanda bu meslekte hizmet veren yok. Daha geniş bir alan ya da tüm meslekleri deneyin."
   },
   "calls": {
     "title": "Arama",
@@ -2487,8 +2494,9 @@
     "failed": "İşlem tamamlanamadı. Tekrar deneyin."
   },
   "opportunities": {
-    "matching": "Bana uygun",
-    "all": "Tüm talepler"
+    "matching": "Mesleğim ve bölgem",
+    "all": "Tüm talepler",
+    "chosen_filter": "Seçiminize göre: {{names}}"
   },
   "availability": {
     "title": "Müsaitlik ve çalışma saatleri",
@@ -2675,20 +2683,24 @@
     "city_box_hint": "Biri mahallenize hizmet vermeyi kabul edebilir, doğrudan iletişime geçin.",
     "providers_all_title": "Tüm hizmet verenler",
     "providers_similar_title": "İhtiyacınıza uygun hizmet verenler",
-    "providers_similar_area_title": "Bölgenizde ihtiyacınıza uygun hizmet verenler"
+    "providers_similar_area_title": "Bölgenizde ihtiyacınıza uygun hizmet verenler",
+    "none_available_now": "Şu an müsait kimse yok. Herkesi görün ve dilediğinize yazın; müsait olunca yanıt verir.",
+    "show_all_providers": "Herkesi göster"
   },
   "market": {
     "title": "Bölgenizdeki pazar",
     "hint": "Mesleklerinizde, hizmet verdiğiniz mahallelerin ({{count}}) sayıları",
     "requesters_in_area": "Bölgenizde kayıtlı müşteri",
-    "open_now": "Mesleğinizde şu an açık talep",
+    "open_now": "mesleğinizde ve bölgenizde şu an açık talep",
     "requesters_30d": "Son 30 günde mesleğinizde hizmet isteyen müşteri",
     "competitors": "Mesleğinizde ve bölgenizde başka hizmet veren",
     "open_now_short": "Şu an açık",
     "requests_30d_short": "30 günlük talepler",
     "competitors_short": "Rakipler",
     "setup_hint": "Pazar sayılarınızı görmek için profilinizde mesleğinizi ve hizmet verdiğiniz mahalleleri tamamlayın.",
-    "requesters_note": "Hizmet verdiğiniz mahallelerde kayıtlı müşteri sayısı. Gizlilikleri için adlarını göstermeyiz; talepleri yayınlanır yayınlanmaz «Mesleğimin talepleri» bölümüne gelir."
+    "requesters_note": "Hizmet verdiğiniz mahallelerde kayıtlı müşteri sayısı. Gizlilikleri için adlarını göstermeyiz; talepleri yayınlanır yayınlanmaz «Mesleğimin talepleri» bölümüne gelir.",
+    "hint_city": "Mesleklerinizde şehrinizin sayıları",
+    "requesters_30d_note": "Son 30 günde bölgenizde mesleğinizden hizmet isteyenler, talebin durumu ne olursa olsun. Açık olanlar «Mesleğimin talepleri» bölümünde."
   },
   "work": {
     "title": "İş ayarlarım",
@@ -2742,7 +2754,8 @@
     "alerts_stop": "Hatırlatmayı durdur",
     "requests_title_profession": "Mesleğinizdeki talepler",
     "requests_title_area": "Bölgenizdeki talepler",
-    "requests_count": "Talepler: {{count}}"
+    "requests_count": "Talepler: {{count}}",
+    "previous_clients_none_found": "Aramanızla eşleşen müşteri yok."
   },
   "requester": {
     "all_professions": "Tüm meslekler",

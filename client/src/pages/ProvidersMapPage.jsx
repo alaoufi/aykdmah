@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MapContainer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet';
 import { icon } from 'leaflet';
@@ -57,7 +57,9 @@ export default function ProvidersMapPage() {
     ? { lat: Number(user.latitude), lon: Number(user.longitude) } : null;
   const [origin, setOrigin] = useState(saved);
   const [categories, setCategories] = useState([]);
-  const [categoryId, setCategoryId] = useState('');
+  // AYK-572: a link can open the map on one profession (from «سوقك في نطاقك»: «مقدم خدمة آخر في مهنتك»).
+  const [searchParams] = useSearchParams();
+  const [categoryId, setCategoryId] = useState(() => (/^\d+$/.test(searchParams.get('category') || '') ? searchParams.get('category') : ''));
   const [radiusKm, setRadiusKm] = useState(25);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [providers, setProviders] = useState([]);
@@ -156,7 +158,7 @@ export default function ProvidersMapPage() {
       </div>
 
       {origin && !loading && providers.length === 0 && !error && (
-        <div className="text-[13px] text-fg-muted">{t('map.no_providers')}</div>
+        <div className="text-[13px] text-fg-muted">{t(availableOnly ? 'map.no_providers_available' : categoryId ? 'map.no_providers_category' : 'map.no_providers')}</div>
       )}
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {providers.map(p => (

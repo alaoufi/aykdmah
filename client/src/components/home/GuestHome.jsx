@@ -19,6 +19,14 @@ import { providerName } from '../../utils/providerName';
 // المنطقة والمهنة، مقدم خدمة / طالب خدمة، ولا داعي لتصنيفات المهن»): two tabs at the top (service
 // providers / service requests), two drop-down lists (region, profession), and the chosen list only.
 const TAB_KEY = 'ayk_guest_tab';
+// AYK-572: «عرض الكل» keeps every choice made above (several professions, regions), so the full list is the same list.
+function guestAllLink(category, region) {
+  const q = new URLSearchParams({ all: '1' });
+  if (category) q.set('category_ids', category);
+  if (region) q.set('region_ids', region);
+  return `/opportunities?${q}`;
+}
+
 export default function GuestHome() {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage || 'ar';
@@ -105,7 +113,7 @@ export default function GuestHome() {
       {tab === 'requests' && <section data-testid="guest-requests">
         <div className="flex items-center justify-between mb-1.5">
           <h2 className="text-[16px] font-extrabold text-fg m-0">{t('home.guest_requests')}</h2>
-          <Link to={cats.length === 1 ? `/opportunities?category=${cats[0]}` : '/opportunities'} className="text-primary font-semibold text-[13px]">{t('home.view_all')}</Link>
+          <Link to={guestAllLink(category, region)} data-testid="guest-see-all" className="text-primary font-semibold text-[13px]">{t('home.view_all')}</Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5" aria-busy={requests === null}>
           {requests === null ? Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-20 rounded-card bg-surface-alt animate-pulse" />)

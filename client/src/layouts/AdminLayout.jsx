@@ -12,6 +12,7 @@ import { AdminBackProvider, AdminBackButton } from '../components/admin/AdminBac
 
 import { NAV_GROUPS } from './adminNav';
 import { applyMenuLayout, useMenuLayout } from './menuLayout';
+import usePageTitle from '../hooks/usePageTitle';
 
 // The menu item a page belongs to (its longest matching address), or null for pages outside the menu.
 export function findCurrentItem(pathname) {
@@ -216,5 +217,6 @@ function AdminLayoutFrame() {
 }
 
 export default function AdminLayout() {
+  usePageTitle('main.admin-workspace');
   return <AdminBackProvider><AdminLayoutFrame /></AdminBackProvider>;
 }

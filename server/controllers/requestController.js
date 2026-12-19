@@ -148,6 +148,10 @@ const getNearby = asyncHandler(async (req, res) => {
       pagination: { page, limit, total: Number(board.total), totalPages: Math.ceil(Number(board.total) / limit), hasNext: page * limit < Number(board.total) },
       board: { restricted, fallback, has_profession: board.has_profession, has_area: board.has_area, my_requests: board.my_requests, my_interests: board.my_interests } });
   }
+  // AYK-572: the administration's «تقييد العرض» holds on the «كل الطلبات» list too: a provider sees
+  // only their profession and area there, as on the board.
+  const lockedToMine = req.user?.role === 'provider' && await restrictedViews();
+  const matchingMe = (req.query.matching === '1' || lockedToMine) && req.user?.role === 'provider';
   const { items, total } = await Request.findNearby({
     latitude,
     longitude,
@@ -159,10 +163,10 @@ const getNearby = asyncHandler(async (req, res) => {
     serviceId: service_id,
     status: status || 'open',
     page, limit,
-    providerId: req.query.matching === '1' && req.user?.role === 'provider' ? req.user.id : null,
+    providerId: matchingMe ? req.user.id : null,
     // AYK-397: the home's «وسّع الدائرة».
     scope: req.query.scope ? String(req.query.scope) : null,
-    viewerId: req.query.scope && !(req.query.matching === '1' && req.user?.role === 'provider') ? req.user?.id || null : null,
+    viewerId: req.query.scope && !matchingMe ? req.user?.id || null : null,
   });
   // Each request already in the reader's language when it was translated (AYK-231).
   const categories = await providerCategoryIds(req);
