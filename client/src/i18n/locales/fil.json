@@ -2732,7 +2732,10 @@
     "alerts_ask": "Gusto mo bang paalalahanan kapag may dumating na request na bagay sa iyo?",
     "alerts_yes": "Oo, paalalahanan mo ako",
     "alerts_on": "Naka-on ang paalala: makakatanggap ka ng abiso agad kapag may request sa propesyon at lugar mo, kahit labas ng oras ng trabaho, kasama kung paano kontakin ang may-ari.",
-    "alerts_stop": "Itigil ang paalala"
+    "alerts_stop": "Itigil ang paalala",
+    "requests_title_profession": "Mga kahilingan sa propesyon mo",
+    "requests_title_area": "Mga kahilingan sa lugar mo",
+    "requests_count": "Mga kahilingan: {{count}}"
   },
   "requester": {
     "all_professions": "Lahat ng trabaho",

@@ -80,7 +80,8 @@ export default function ServicesPage() {
 
   return (
     <div className="container page">
-      <h2 className="mb-4">{isProvider ? t('work.requests_title') : t('nav.services')}</h2>
+      {/* AYK-572 (the owner: «في عرض الكل والعنوان في مهنتك ونطاقك هناك تناقض»): the title says which tab is shown. */}
+      <h2 className="mb-4" data-testid="browse-title">{isProvider ? t(matching ? 'work.requests_title' : 'work.all_open_title') : t('nav.services')}</h2>
       <AdSlot placement="search" className="mb-4" />
       {error && <ProblemNotice error={t('errors.generic')} />}
 
@@ -107,7 +108,7 @@ export default function ServicesPage() {
       </div>}
 
       <div className="flex justify-between items-center mb-3">
-        <div className="text-secondary" data-testid="opportunities-total">{total ?? requests.length}</div>
+        <div className="text-secondary" data-testid="opportunities-total">{t('work.requests_count', { count: total ?? requests.length })}</div>
         {canRequest && <Link to="/requests/new" className="btn btn-primary btn-sm">➕ {t('home.new_request')}</Link>}
       </div>
 

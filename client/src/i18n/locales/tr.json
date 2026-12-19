@@ -2732,7 +2732,10 @@
     "alerts_ask": "Size uygun bir talep geldiğinde hatırlatılmak ister misiniz?",
     "alerts_yes": "Evet, hatırlat",
     "alerts_on": "Hatırlatma açık: mesleğinizde ve bölgenizde bir talep gelir gelmez, çalışma saatleriniz dışında bile, sahibine nasıl ulaşacağınızla birlikte bildirim alırsınız.",
-    "alerts_stop": "Hatırlatmayı durdur"
+    "alerts_stop": "Hatırlatmayı durdur",
+    "requests_title_profession": "Mesleğinizdeki talepler",
+    "requests_title_area": "Bölgenizdeki talepler",
+    "requests_count": "Talepler: {{count}}"
   },
   "requester": {
     "all_professions": "Tüm meslekler",

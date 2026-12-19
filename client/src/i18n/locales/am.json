@@ -2732,7 +2732,10 @@
     "alerts_ask": "የሚስማማዎ ጥያቄ ሲመጣ እንድናስታውስዎ ይፈልጋሉ?",
     "alerts_yes": "አዎ፣ አስታውሱኝ",
     "alerts_on": "ማስታወሻ በርቷል፦ በሙያዎና በአካባቢዎ ጥያቄ እንደመጣ፣ ከሥራ ሰዓት ውጭም ቢሆን፣ ባለቤቱን የሚያገኙበት መንገድ ያለው ማሳወቂያ ይደርስዎታል።",
-    "alerts_stop": "ማስታወሻ አቁም"
+    "alerts_stop": "ማስታወሻ አቁም",
+    "requests_title_profession": "በሙያዎ ያሉ ጥያቄዎች",
+    "requests_title_area": "በአካባቢዎ ያሉ ጥያቄዎች",
+    "requests_count": "ጥያቄዎች፦ {{count}}"
   },
   "requester": {
     "all_professions": "ሁሉም ሙያዎች",

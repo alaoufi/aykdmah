@@ -85,7 +85,7 @@ export default function RequestCard({ request }) {
         .request-card { display: block; text-decoration: none; color: inherit; padding: 12px 14px; cursor: pointer; }
         .request-card .badge { padding: 2px 8px; font-size: 11px; }
         .request-card .chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 9999px;
-          background: rgb(var(--color-surface-alt, 241 245 249)); border: 1px solid rgb(var(--color-border, 226 232 240)); line-height: 1.5; white-space: nowrap; color: #334155; }
+          background: rgb(var(--color-surface-alt, 241 245 249)); border: 1px solid rgb(var(--color-border, 226 232 240)); line-height: 1.5; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: #334155; }
         .request-card .chip .chip-k { font-weight: 500; opacity: .8; }
         .request-card .chip b { font-weight: 800; }
         /* One colour for each kind (AYK-485). */

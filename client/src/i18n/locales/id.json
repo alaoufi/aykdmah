@@ -2732,7 +2732,10 @@
     "alerts_ask": "Ingin diingatkan saat ada permintaan yang cocok untuk Anda?",
     "alerts_yes": "Ya, ingatkan saya",
     "alerts_on": "Pengingat aktif: Anda mendapat notifikasi begitu ada permintaan di profesi dan wilayah Anda, bahkan di luar jam kerja, beserta cara menghubungi pemiliknya.",
-    "alerts_stop": "Hentikan pengingat"
+    "alerts_stop": "Hentikan pengingat",
+    "requests_title_profession": "Permintaan di profesi Anda",
+    "requests_title_area": "Permintaan di wilayah Anda",
+    "requests_count": "Permintaan: {{count}}"
   },
   "requester": {
     "all_professions": "Semua profesi",

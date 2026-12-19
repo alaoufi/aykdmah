@@ -43,8 +43,9 @@ export default function WorkRequests({ className = '', scope = 'area', asProvide
   return (
     <div className={`card tone-provider p-4 ${className}`} data-testid="work-requests">
       <div className="flex justify-between items-center gap-2 flex-wrap mb-3">
-        <h2 className="text-lg font-extrabold text-fg m-0">📨 {t(board ? (board.prof || board.area ? (asProvider ? 'work.requests_title' : 'home.requests_around_title') : 'work.all_open_title') : scope === 'open' ? 'work.all_open_title' : asProvider ? 'work.requests_title' : 'home.requests_around_title')}</h2>
-        {asProvider && <Link to="/opportunities" className="text-[13px] font-semibold">{t('work.see_all')}</Link>}
+        <h2 className="text-lg font-extrabold text-fg m-0">📨 {t(board ? (board.prof && board.area ? (asProvider ? 'work.requests_title' : 'home.requests_around_title') : board.prof ? (asProvider ? 'work.requests_title_profession' : 'home.requests_around_title') : board.area ? 'work.requests_title_area' : 'work.all_open_title') : scope === 'open' ? 'work.all_open_title' : asProvider ? 'work.requests_title' : 'home.requests_around_title')}</h2>
+        {/* AYK-572: «عرض الكل» opens the same list as this section: all open requests, or those of the chosen profession and area. */}
+        {asProvider && <Link to={board && !(board.prof && board.area) ? '/opportunities?all=1' : '/opportunities'} className="text-[13px] font-semibold" data-testid="work-see-all">{t('work.see_all')}</Link>}
       </div>
       {/* AYK-441: nothing for the buttons chosen, so the rest is shown, and it says so. */}
       {board && asProvider && <RequestAlertPrompt noneForMe={!rows.some(r => r.board_profession && r.board_area)} />}

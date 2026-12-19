@@ -2732,7 +2732,10 @@
     "alerts_ask": "Would you like a reminder when a request that suits you comes in?",
     "alerts_yes": "Yes, remind me",
     "alerts_on": "Notices on: every new request in your profession and coverage reaches you, in your language, with its link and how to reach the requester.",
-    "alerts_stop": "Turn notices off"
+    "alerts_stop": "Turn notices off",
+    "requests_title_profession": "Requests in your profession",
+    "requests_title_area": "Requests in your area",
+    "requests_count": "Requests: {{count}}"
   },
   "requester": {
     "all_professions": "All professions",
