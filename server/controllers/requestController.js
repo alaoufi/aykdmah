@@ -124,7 +124,7 @@ const getMy = asyncHandler(async (req, res) => {
 // buttons filter only if chosen. On: a provider sees their profession in their area, a requester
 // the providers of their area and requested professions (the buttons are then fixed on).
 async function restrictedViews() {
-  return Boolean(await require('../models/Setting').get('marketplace_restrict_views', false).catch(() => false));
+  return Boolean(await Promise.resolve(require('../models/Setting').get('marketplace_restrict_views', false)).catch(() => false));
 }
 
 const getNearby = asyncHandler(async (req, res) => {
