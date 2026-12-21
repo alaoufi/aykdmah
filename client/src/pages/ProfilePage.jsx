@@ -246,7 +246,7 @@ export default function ProfilePage() {
       return;
     }
     // AYK-573: nothing changed: nothing is sent, and the message says the account is as it was saved.
-    if (!locationEdited && !dirtyScalarKeys.current.size && !requiresComplete) {
+    if (!locationEdited && !dirtyScalarKeys.current.size) {
       flash(`✅ ${t('profile.nothing_to_save')}`);
       return;
     }
