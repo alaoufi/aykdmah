@@ -423,9 +423,9 @@
     "who_are_you": "Hizmet arayan mısınız, hizmet veren mi?",
     "provider_name_label": "Adınız",
     "provider_name_hint": "Yalnızca adınızı yazın. Mesleğinizi aşağıdaki listeden seçin.",
-    "own_profession_send": "Gönder",
     "own_profession_message": "Mesleğim listede yok, lütfen ekleyin: {{name}}",
-    "sms_otp": "Doğrulama kodunuz: {{code}}\nBu kodu kimseyle paylaşmayın\ntrbhh.sa"
+    "sms_otp": "Doğrulama kodunuz: {{code}}\nBu kodu kimseyle paylaşmayın\ntrbhh.sa",
+    "complete_registration": "Kaydı tamamla"
   },
   "request": {
     "create_title": "Yeni talep oluştur",

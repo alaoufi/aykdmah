@@ -19,6 +19,7 @@ import { apiError } from '../services/api';
 import { internalAuthReturn, authReturnTarget } from '../utils/authReturn';
 import ProblemNotice from '../components/common/ProblemNotice';
 import { keptInvite, forgetInvite } from '../utils/invite';
+import { flash } from '../components/common/Flash';
 
 export default function RegisterPage() {
   const { t, i18n } = useTranslation();
@@ -184,9 +185,11 @@ export default function RegisterPage() {
         }
       }
       try {
-        await changeAccountType({ role: 'provider', quick: true, full_name: providerName.trim(), service_ids: serviceIds, ...(own.length >= 2 ? { suggested_profession: own } : {}) });
+        await changeAccountType({ role: 'provider', quick: true, full_name: providerName.trim(), service_ids: serviceIds, ...(own.length >= 2 ? { suggested_profession: own } : {}) }, { quiet: true });
         // (the server keeps what was written as the account's request for a new profession, AYK-549)
         await refresh();
+        // AYK-575 (the owner: «والرسالة تكون واضحة: تم تسجيلك بنجاح»): said when the last step is saved.
+        flash(`✅ ${t('auth.registration_success')}`);
         navigate(authReturnTarget('provider', from), { replace: true });
       } catch (err) {
         setProviderError(apiError(err));
@@ -216,7 +219,7 @@ export default function RegisterPage() {
             value={inviteCode} onChange={e => { setInviteCode(e.target.value.toUpperCase()); setProviderError(''); }} data-testid="register-invite" />}
           {providerError && <ProblemNotice error={providerError} />}
           <Button type="button" block variant="primary" loading={saving} disabled={!canFinish} onClick={finishProvider} data-testid="register-provider-send">
-            {t('auth.own_profession_send')}
+            {t('auth.complete_registration')}
           </Button>
         </div>}
 

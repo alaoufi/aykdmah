@@ -403,7 +403,7 @@
     "terms_by_signup": "መለያ በመፍጠር በሚከተሉት ይስማማሉ፦",
     "admin_use_panel": "ይህ የአስተዳደር መለያ ነው፦ በ aykdmh.sa/admin ይግቡ። ጣቢያውን እንደ ተጠቃሚ ለመጠቀም በመደበኛ የተጠቃሚ መለያ ይግቡ።",
     "forgot_login_info": "የመግቢያ መረጃዎን ረሱ?",
-    "registration_success": "መለያው በተሳካ ሁኔታ ተፈጥሯል",
+    "registration_success": "በተሳካ ሁኔታ ተመዝግበዋል",
     "registration_login": "ለመግባት እዚህ ይጫኑ",
     "password_advice": "ለተሻለ ጥበቃ ቢያንስ 6 ቁምፊ ይጠቀሙ",
     "provider_extras": "የሥራ ሰዓትና የሥራ ቦታ (አማራጭ)",
@@ -423,9 +423,9 @@
     "who_are_you": "አገልግሎት ጠያቂ ነዎት ወይስ አገልግሎት ሰጪ?",
     "provider_name_label": "ስምዎ",
     "provider_name_hint": "ስምዎን ብቻ ይጻፉ፤ ሙያዎን ከታች ካለው ዝርዝር ይምረጡ።",
-    "own_profession_send": "ላክ",
     "own_profession_message": "ሙያዬ በዝርዝሩ ውስጥ የለም፣ እባክዎ ያክሉት፦ {{name}}",
-    "sms_otp": "የማረጋገጫ ኮድዎ፦ {{code}}\nይህን ኮድ ለማንም አያጋሩ\ntrbhh.sa"
+    "sms_otp": "የማረጋገጫ ኮድዎ፦ {{code}}\nይህን ኮድ ለማንም አያጋሩ\ntrbhh.sa",
+    "complete_registration": "ምዝገባውን ያጠናቅቁ"
   },
   "request": {
     "create_title": "አዲስ ጥያቄ ይፍጠሩ",

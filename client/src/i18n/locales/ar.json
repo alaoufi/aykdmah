@@ -403,7 +403,7 @@
     "terms_by_signup": "بإنشاء الحساب فإنك توافق على",
     "admin_use_panel": "هذا حساب إدارة: ادخل من aykdmh.sa/admin. ولاستخدام الموقع كمستخدم سجّل بحساب مستخدم عادي.",
     "forgot_login_info": "نسيت معلومات الدخول؟",
-    "registration_success": "لقد تم التسجيل بنجاح",
+    "registration_success": "تم تسجيلك بنجاح",
     "registration_login": "لتسجيل الدخول اضغط هنا",
     "password_advice": "الأفضل 6 خانات على الأقل لحماية أقوى",
     "provider_extras": "أوقات العمل ومكان الخدمة (اختياري)",
@@ -423,9 +423,9 @@
     "who_are_you": "هل أنت طالب خدمة أم مقدم خدمة؟",
     "provider_name_label": "اسمك",
     "provider_name_hint": "اكتب اسمك فقط، وتختار مهنتك من القائمة أدناه.",
-    "own_profession_send": "أرسل",
     "own_profession_message": "مهنتي غير موجودة في القائمة، أرجو إضافتها: {{name}}",
-    "sms_otp": "رمز التحقق الخاص بك هو: {{code}}\nلا تشارك الرمز مع شخص آخر\ntrbhh.sa"
+    "sms_otp": "رمز التحقق الخاص بك هو: {{code}}\nلا تشارك الرمز مع شخص آخر\ntrbhh.sa",
+    "complete_registration": "إتمام التسجيل"
   },
   "request": {
     "create_title": "إنشاء طلب جديد",

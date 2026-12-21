@@ -403,7 +403,7 @@
     "terms_by_signup": "Dengan membuat akun, Anda menyetujui",
     "admin_use_panel": "Ini akun admin: masuk di aykdmh.sa/admin. Untuk situs, gunakan akun pengguna biasa.",
     "forgot_login_info": "Lupa detail masuk?",
-    "registration_success": "Akun berhasil dibuat",
+    "registration_success": "Anda berhasil terdaftar",
     "registration_login": "Ketuk di sini untuk masuk",
     "password_advice": "Agar lebih aman, gunakan minimal 6 karakter",
     "provider_extras": "Jam kerja dan tempat kerja (opsional)",
@@ -423,9 +423,9 @@
     "who_are_you": "Apakah Anda pencari layanan atau penyedia layanan?",
     "provider_name_label": "Nama Anda",
     "provider_name_hint": "Tulis nama Anda saja. Pilih profesi Anda dari daftar di bawah.",
-    "own_profession_send": "Kirim",
     "own_profession_message": "Profesi saya tidak ada di daftar, mohon ditambahkan: {{name}}",
-    "sms_otp": "Kode verifikasi Anda: {{code}}\nJangan bagikan kode ini kepada siapa pun\ntrbhh.sa"
+    "sms_otp": "Kode verifikasi Anda: {{code}}\nJangan bagikan kode ini kepada siapa pun\ntrbhh.sa",
+    "complete_registration": "Selesaikan pendaftaran"
   },
   "request": {
     "create_title": "Buat permintaan baru",

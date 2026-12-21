@@ -69,7 +69,7 @@ try {
   await page.locator('input[autocomplete="new-password"]').fill('1234');
   await page.getByTestId('register-submit').click();
   const receipt = page.getByTestId('register-welcome'); await receipt.waitFor();
-  check(`${prefix}: registered receipt survives session remount`, (await receipt.textContent()).includes('لقد تم التسجيل بنجاح') && registrations === 1);
+  check(`${prefix}: registered receipt survives session remount`, (await receipt.textContent()).includes('تم تسجيلك بنجاح') && registrations === 1);
   check(`${prefix}: registration heading is in visible viewport`, await receipt.locator('h2').evaluate(el => { const r=el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
   await receipt.locator('a[href="/login"]').click();
   await page.waitForURL('**/login');

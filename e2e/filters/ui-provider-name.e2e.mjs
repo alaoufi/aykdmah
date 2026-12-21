@@ -122,7 +122,13 @@ for (const viewport of wanted) {
   await page.locator('#register-full-name').fill('');
   check(`${label}: a profession without the name is not enough`, await page.getByTestId('register-provider-send').isDisabled(), '');
   await page.locator('#register-full-name').fill('سعود المطيري'); await settle(page, 200);
-  await page.getByTestId('register-provider-send').click(); await settle(page, 2500);
+  // AYK-575 (the owner: «الصحيح اتمام التسجيل، والرسالة تم تسجيلك بنجاح»)
+  const buttonText = (await page.getByTestId('register-provider-send').innerText()).trim();
+  check(`${label}: the last button says «إتمام التسجيل»`, buttonText === 'إتمام التسجيل', `«${buttonText}»`);
+  await page.getByTestId('register-provider-send').click();
+  const done = (await page.getByTestId('flash').first().innerText({ timeout: 10000 }).catch(() => '')).trim();
+  check(`${label}: the message says «تم تسجيلك بنجاح»`, done.includes('تم تسجيلك بنجاح'), `«${done}»`);
+  await settle(page, 2000);
   const row = (await sql(`SELECT u.role, u.full_name, pp.business_name, pp.service_ids FROM users u LEFT JOIN provider_profiles pp ON pp.user_id = u.id WHERE u.phone LIKE $1`, [`%${number.slice(-9)}`]))[0];
   check(`${label}: the account is a provider named «سعود المطيري»`, row?.role === 'provider' && row?.full_name === 'سعود المطيري', JSON.stringify(row));
   check(`${label}: the profession is chosen apart from the name`, (row?.service_ids || []).length > 0 && !row?.business_name, JSON.stringify(row));

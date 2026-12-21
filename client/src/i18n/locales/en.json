@@ -403,7 +403,7 @@
     "terms_by_signup": "By creating an account you agree to the",
     "admin_use_panel": "This is an admin account: sign in at aykdmh.sa/admin. To use the site, sign in with a regular user account.",
     "forgot_login_info": "Forgot your sign-in details?",
-    "registration_success": "Account created successfully",
+    "registration_success": "You’re registered successfully",
     "registration_login": "Click here to sign in",
     "password_advice": "For better protection, use at least 6 characters",
     "provider_extras": "Working hours and service location (optional)",
@@ -423,9 +423,9 @@
     "who_are_you": "Are you a service requester or a service provider?",
     "provider_name_label": "Your name",
     "provider_name_hint": "Enter your name only. You’ll pick your profession from the list below.",
-    "own_profession_send": "Send",
     "own_profession_message": "My profession is not in the list, please add it: {{name}}",
-    "sms_otp": "Your verification code is: {{code}}\nDo not share this code with anyone\ntrbhh.sa"
+    "sms_otp": "Your verification code is: {{code}}\nDo not share this code with anyone\ntrbhh.sa",
+    "complete_registration": "Complete registration"
   },
   "request": {
     "create_title": "Create a new request",

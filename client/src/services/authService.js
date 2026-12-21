@@ -78,8 +78,8 @@ export async function updateProfile(payload, { saved = guessSaved(payload || {})
   return data.data;
 }
 
-export async function changeAccountType(payload) {
-  const { data } = await api.put('/users/me/role', payload);
+export async function changeAccountType(payload, { quiet = false } = {}) {
+  const { data } = await api.put('/users/me/role', payload, { quiet });
   return data.data;
 }
 
