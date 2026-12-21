@@ -3311,5 +3311,16 @@
     "provider": "የአገልግሎት መገለጫዎ",
     "request": "ጥያቄው",
     "photo": "ፎቶዎ"
+  },
+  "search": {
+    "placeholder": "ሙያ ይፈልጉ፦ የቧንቧ ሠራተኛ፣ ኤሌክትሪሻን፣ ጽዳት…",
+    "no_profession": "በዚህ ስም ሙያ የለም። ሌላ ቃል ይሞክሩ።",
+    "results_for": "የ«{{name}}» ውጤቶች",
+    "providers_title": "የ{{name}} አገልግሎት ሰጪዎች",
+    "requests_title": "በ{{name}} ክፍት ጥያቄዎች",
+    "no_providers": "እስካሁን የ{{name}} አገልግሎት ሰጪ የለም።",
+    "no_requests": "አሁን በ{{name}} ክፍት ጥያቄ የለም።",
+    "pick_profession": "ከ«{{q}}» ጋር የሚዛመዱ ሙያዎች፦ አንዱን ይምረጡ",
+    "nothing": "ከ«{{q}}» ጋር የሚዛመድ ሙያ የለም። እንደ «ቧንቧ» ወይም «ኤሌክትሪክ» ያለ ሌላ ቃል ይሞክሩ።"
   }
 }

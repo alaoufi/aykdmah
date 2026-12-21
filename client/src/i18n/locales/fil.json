@@ -3311,5 +3311,16 @@
     "provider": "iyong service profile",
     "request": "request",
     "photo": "iyong larawan"
+  },
+  "search": {
+    "placeholder": "Maghanap ng propesyon: tubero, elektrisyan, paglilinis…",
+    "no_profession": "Walang propesyon sa pangalang iyan. Subukan ang ibang salita.",
+    "results_for": "Mga resulta para sa «{{name}}»",
+    "providers_title": "Mga provider sa {{name}}",
+    "requests_title": "Mga bukas na request sa {{name}}",
+    "no_providers": "Wala pang provider sa {{name}}.",
+    "no_requests": "Walang bukas na request sa {{name}} ngayon.",
+    "pick_profession": "Mga propesyong tugma sa «{{q}}»: pumili ng isa",
+    "nothing": "Walang propesyong tugma sa «{{q}}». Subukan ang ibang salita, gaya ng «tubero» o «kuryente»."
   }
 }

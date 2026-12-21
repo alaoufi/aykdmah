@@ -3311,5 +3311,16 @@
     "provider": "Profil layanan Anda",
     "request": "Permintaan",
     "photo": "Foto Anda"
+  },
+  "search": {
+    "placeholder": "Cari profesi: tukang ledeng, listrik, kebersihan…",
+    "no_profession": "Tidak ada profesi dengan nama itu. Coba kata lain.",
+    "results_for": "Hasil untuk «{{name}}»",
+    "providers_title": "Penyedia jasa {{name}}",
+    "requests_title": "Permintaan terbuka {{name}}",
+    "no_providers": "Belum ada penyedia jasa {{name}}.",
+    "no_requests": "Belum ada permintaan terbuka {{name}}.",
+    "pick_profession": "Profesi yang cocok dengan «{{q}}»: pilih satu",
+    "nothing": "Tidak ada profesi yang cocok dengan «{{q}}». Coba kata lain, seperti «ledeng» atau «listrik»."
   }
 }

@@ -3311,5 +3311,16 @@
     "provider": "Your service profile",
     "request": "Request",
     "photo": "Your photo"
+  },
+  "search": {
+    "placeholder": "Search a profession: plumber, electrician, cleaning…",
+    "no_profession": "No profession by that name. Try another word.",
+    "results_for": "Results for «{{name}}»",
+    "providers_title": "Providers in {{name}}",
+    "requests_title": "Open requests in {{name}}",
+    "no_providers": "No providers in {{name}} yet.",
+    "no_requests": "No open requests in {{name}} right now.",
+    "pick_profession": "Professions matching «{{q}}»: pick one",
+    "nothing": "No profession matches «{{q}}». Try another word, like «plumber» or «electrical»."
   }
 }

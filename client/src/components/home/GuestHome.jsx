@@ -5,14 +5,12 @@ import { listCategories, listRegions, listMatchingProviders } from '../../servic
 import { listNearbyRequests } from '../../services/requestService';
 import { optionLabel } from '../../utils/optionLabel';
 import { localizedName } from '../../utils/localize';
-import { localizedJoinedName } from '../../utils/localizeJoined';
 import RequestCard from './RequestCard';
-import RatingInline from '../reviews/RatingInline';
-import ContactButtons from '../providers/ContactButtons';
 import RecentActivity from './RecentActivity';
 import BoardEmpty from './BoardEmpty';
 import MultiPick from './MultiPick';
-import { providerName } from '../../utils/providerName';
+import ProviderTile from './ProviderTile';
+import HomeSearch from './HomeSearch';
 
 // AYK-413 (the owner): a visitor browses without signing up; chatting needs an account.
 // AYK-467 (the owner: «طريقة عرض الرئيسية للزائر مزعجة ومزحومة جدًّا. المهن اجعلها قائمة منسدلة ويختار
@@ -87,6 +85,8 @@ export default function GuestHome() {
 
   return (
     <div className="max-w-5xl mx-auto px-3 md:px-6 py-3 space-y-4" data-testid="guest-home">
+      {/* AYK-576: search by profession, typed or picked. */}
+      <HomeSearch />
       <div className="flex items-center justify-between gap-2 rounded-card border border-border bg-surface px-3 py-2">
         <span className="text-[12.5px] text-fg-muted">💬 {t('home.guest_chat_note')}</span>
         <Link to="/register" className="btn btn-primary btn-sm shrink-0 no-underline">{t('home.guest_register')}</Link>
@@ -130,22 +130,7 @@ export default function GuestHome() {
             : !providers.length ? (filtered ? noneHere('home.guest_none_providers') : <div className="col-span-full"><BoardEmpty kind="providers" /></div>)
               : shownProviders.map(row => (
                 // AYK-435: a visitor sees the contact icons too; the chat asks them to sign in first.
-                <div key={row.id} className="ayk-provider-tile tone-provider rounded-card px-2.5 py-2 flex items-center gap-2.5" data-testid="guest-provider">
-                  <Link to={`/providers/${row.id}`} className="ayk-tile-link min-w-0 flex-1 flex items-center gap-2.5 no-underline">
-                    {row.avatar
-                      ? <img src={row.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" loading="lazy" />
-                      : <span className="w-10 h-10 rounded-full grid place-items-center bg-brand-50 text-[18px] shrink-0" aria-hidden="true">🛠️</span>}
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[13.5px] font-extrabold text-fg truncate">{providerName(row)}</span>
-                      <span className="block text-[11.5px] text-fg-muted truncate">
-                        {[localizedJoinedName(row, 'category', lang), localizedJoinedName(row, 'district', lang)].filter(Boolean).join(' · ')}
-                      </span>
-                      {Number(row.rating_count) > 0 && <RatingInline className="text-[11px]" size={11} average={row.rating_avg} count={row.rating_count} showCount={false} />}
-                    </span>
-                  </Link>
-                  <ContactButtons size="xs" testId="guest-contact" phone={row.public_phone} whatsapp={row.public_whatsapp}
-                    onChat={() => navigate('/login', { state: { from: `/providers/${row.id}` } })} link={`/providers/${row.id}`} />
-                </div>
+                <ProviderTile key={row.id} row={row} onChat={() => navigate('/login', { state: { from: `/providers/${row.id}` } })} />
               ))}
         </div>
         {providers && providers.length > 8 && !allProviders && (

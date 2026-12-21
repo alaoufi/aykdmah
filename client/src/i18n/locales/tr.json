@@ -3311,5 +3311,16 @@
     "provider": "Hizmet profiliniz",
     "request": "Talep",
     "photo": "Fotoğrafınız"
+  },
+  "search": {
+    "placeholder": "Meslek arayın: tesisatçı, elektrikçi, temizlik…",
+    "no_profession": "Bu adda bir meslek yok. Başka bir kelime deneyin.",
+    "results_for": "«{{name}}» sonuçları",
+    "providers_title": "{{name}} hizmet verenleri",
+    "requests_title": "{{name}} açık talepleri",
+    "no_providers": "Henüz {{name}} hizmet veren yok.",
+    "no_requests": "Şu an {{name}} için açık talep yok.",
+    "pick_profession": "«{{q}}» ile eşleşen meslekler: birini seçin",
+    "nothing": "«{{q}}» ile eşleşen meslek yok. «tesisatçı» ya da «elektrik» gibi başka bir kelime deneyin."
   }
 }

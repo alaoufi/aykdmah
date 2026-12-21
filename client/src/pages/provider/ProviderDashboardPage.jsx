@@ -19,6 +19,7 @@ import usePublicSettings from '../../hooks/usePublicSettings';
 import RecentActivity from '../../components/home/RecentActivity';
 import BoardEmpty from '../../components/home/BoardEmpty';
 import RequestAlertPrompt from '../../components/provider/RequestAlertPrompt';
+import HomeSearch from '../../components/home/HomeSearch';
 import BoardFilters from '../../components/home/BoardFilters';
 import { boardKey, recall, keep, narrow } from '../../utils/boardCache';
 import { boardTitleKey } from '../../utils/boardFilterState.js';
@@ -80,6 +81,8 @@ export default function ProviderDashboardPage() {
   return (
     // AYK-422 (the owner: «في لوحة مقدم الخدمة اجعل الخط غامق ليكون أكثر وضوحًا»): bolder, darker text.
     <div className="provider-strong" data-testid="provider-dashboard">
+      {/* AYK-576: search by profession, typed or picked. */}
+      <HomeSearch className="mb-4" />
       {/* A service provider's home is this page, so the top-of-home ads show here too (AYK-157). */}
       <AdSlot placement="home_top" className="mb-4" />
       <AdSlot placement="home_hero" className="mb-4" />

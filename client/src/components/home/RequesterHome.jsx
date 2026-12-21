@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { canRequestService } from '../../utils/canRequest';
 import usePublicSettings from '../../hooks/usePublicSettings';
 import BoardFilters from './BoardFilters';
+import HomeSearch from './HomeSearch';
 
 // A signed-in person's home (AYK-339, AYK-387).
 // AYK-397 (the owner: «في الرئيسية في الأعلى: طالبو الخدمة / مقدمو الخدمة. الافتراضي منطقتك وله يوسّع
@@ -60,6 +61,8 @@ export default function RequesterHome({ topAd = null }) {
   );
   return (
     <section className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 pt-0 pb-4 md:pt-2 md:pb-8 space-y-3" data-testid="requester-home">
+      {/* AYK-576: search by profession, typed or picked. */}
+      <HomeSearch className="pt-2" />
       <div className="sticky top-[var(--header-h,56px)] z-20 bg-bg/90 backdrop-blur py-1 -mx-1 px-1 space-y-1.5" data-testid="home-tabs">
         <div role="tablist" className="flex gap-2">
           {tabButton('requests', '🙋', t('home.tab_requests'))}
