@@ -531,7 +531,8 @@
     "flow_confirm_yes": "Saya konfirmasi sudah selesai",
     "flow_asked_provider": "Penyedia jasa sedang ditanya apakah sudah selesai",
     "flow_blocked_q": "Masalah apa yang menghambat penyelesaian?",
-    "flow_blocked_ph": "Jelaskan masalahnya secara singkat…"
+    "flow_blocked_ph": "Jelaskan masalahnya secara singkat…",
+    "location_saved_to_account": "Lokasi permintaan Anda tersimpan di akun Anda"
   },
   "offer": {
     "submit_title": "Kirim penawaran harga",
@@ -639,14 +640,24 @@
     "forgot_current_password": "Lupa kata sandi saat ini? Pulihkan dengan kode ke ponsel Anda",
     "change_password_save": "Simpan kata sandi baru",
     "password_changed_here": "Kata sandi diubah. Anda tetap masuk di perangkat ini; perangkat lain telah keluar.",
-    "saved_toast": "Tersimpan",
+    "saved_toast": "Berhasil disimpan",
     "missing_title": "Lengkapi yang berikut",
     "missing_region": "Pilih wilayah",
     "missing_city": "Pilih kota",
     "missing_district": "Pilih lingkungan",
     "not_saved": "Tidak tersimpan",
     "area_first_hint": "Pilih dulu wilayah dan kota Anda, agar distriknya muncul dan Anda memilih cakupan dari situ.",
-    "area_first_save": "Simpan wilayah dan kota saya"
+    "area_first_save": "Simpan wilayah dan kota saya",
+    "saved_what": "{{what}} berhasil disimpan",
+    "not_saved_check": "Perubahan tidak dapat dipastikan tersimpan, jadi tidak disimpan. Coba lagi; jika terus terjadi, hubungi bantuan.",
+    "nothing_to_save": "Tidak ada perubahan baru. Data Anda sudah tersimpan.",
+    "location_captured_save": "Lokasi ditemukan, belum disimpan. Ketuk «Simpan» untuk menyimpannya di akun Anda.",
+    "location_unsaved": "Lokasi baru belum disimpan. Ketuk «Simpan».",
+    "unsaved_title": "Perubahan belum disimpan",
+    "unsaved_message": "Ada perubahan di halaman ini yang belum disimpan. Jika keluar sekarang, perubahan akan hilang.",
+    "unsaved_leave": "Keluar tanpa menyimpan",
+    "unsaved_stay": "Tetap di sini dan simpan",
+    "photo_removed": "Foto Anda telah dihapus"
   },
   "chat": {
     "title": "Pesan",
@@ -2642,7 +2653,9 @@
     "iphone_hint": "Di iPhone: ketuk tombol Bagikan lalu «Tambahkan ke Layar Utama», buka Ay Khidma dari ikon baru, lalu aktifkan peringatan dari akun Anda.",
     "banner": "Aktifkan peringatan panggilan agar perangkat Anda berdering saat pelanggan atau penyedia layanan menelepon, meskipun situs tertutup.",
     "later": "Nanti",
-    "no_service": "Perangkat Anda tidak mendukung notifikasi saat situs ditutup (misalnya ponsel Huawei tanpa layanan Google). Notifikasi dan panggilan tetap muncul di dalam situs saat dibuka."
+    "no_service": "Perangkat Anda tidak mendukung notifikasi saat situs ditutup (misalnya ponsel Huawei tanpa layanan Google). Notifikasi dan panggilan tetap muncul di dalam situs saat dibuka.",
+    "enabled_ok": "Notifikasi berhasil diaktifkan",
+    "not_allowed_yet": "Notifikasi belum aktif. Ketuk tombol lagi dan pilih «Izinkan» di jendela browser."
   },
   "for_you": {
     "your_area": "Wilayah Anda: {{area}}",
@@ -2869,7 +2882,7 @@
     "microphone": "Mikrofon",
     "notifications": "Notifikasi",
     "allow": "Izinkan semua",
-    "location": "Lokasi",
+    "location": "Izin lokasi",
     "camera": "Kamera",
     "bar": "Izinkan lokasi, mikrofon, kamera, dan notifikasi agar pesan dan panggilan berfungsi.",
     "blocked": "Browser sudah memblokir izin ini sebelumnya dan tidak akan bertanya lagi. Ketuk 🔒 di samping aykdmh.sa di bagian atas → «Izin» → ubah ke «Izinkan», lalu ketuk «Izinkan semua».",
@@ -3288,5 +3301,15 @@
     "dispute_resolved": "Selesai",
     "dispute_rejected": "Ditolak",
     "dispute_closed": "Ditutup"
+  },
+  "saved_what": {
+    "location": "Lokasi",
+    "account": "Data akun Anda",
+    "interests": "Minat Anda",
+    "alerts": "Pengaturan pemberitahuan",
+    "privacy": "Pengaturan kontak",
+    "provider": "Profil layanan Anda",
+    "request": "Permintaan",
+    "photo": "Foto Anda"
   }
 }

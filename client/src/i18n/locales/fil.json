@@ -531,7 +531,8 @@
     "flow_confirm_yes": "Kinukumpirma kong tapos na",
     "flow_asked_provider": "Tinatanong na ngayon ang nagseserbisyo kung tapos na",
     "flow_blocked_q": "Ano ang mga hadlang sa pagtapos?",
-    "flow_blocked_ph": "Ilarawan nang maikli ang problema…"
+    "flow_blocked_ph": "Ilarawan nang maikli ang problema…",
+    "location_saved_to_account": "Na-save sa account mo ang lokasyon ng iyong request"
   },
   "offer": {
     "submit_title": "Mag-alok ng presyo",
@@ -639,14 +640,24 @@
     "forgot_current_password": "Nakalimutan ang kasalukuyang password? Bawiin ito gamit ang code sa iyong mobile",
     "change_password_save": "I-save ang bagong password",
     "password_changed_here": "Napalitan ang password. Naka-sign in ka pa rin sa device na ito; na-sign out ang ibang device.",
-    "saved_toast": "Na-save",
+    "saved_toast": "Matagumpay na na-save",
     "missing_title": "Pakikumpleto ang mga ito",
     "missing_region": "Piliin ang rehiyon",
     "missing_city": "Piliin ang lungsod",
     "missing_district": "Piliin ang kapitbahayan",
     "not_saved": "Hindi na-save",
     "area_first_hint": "Piliin muna ang iyong rehiyon at lungsod, para lumabas ang mga distrito nito at mapili mo roon ang iyong sakop.",
-    "area_first_save": "I-save ang aking rehiyon at lungsod"
+    "area_first_save": "I-save ang aking rehiyon at lungsod",
+    "saved_what": "Matagumpay na na-save ang {{what}}",
+    "not_saved_check": "Hindi nakumpirmang na-save ang pagbabago, kaya hindi ito na-save. Subukan ulit; kung maulit, kontakin ang support.",
+    "nothing_to_save": "Walang bagong pagbabago. Naka-save na ang iyong detalye.",
+    "location_captured_save": "Nahanap ang lokasyon mo, pero hindi pa naka-save. Pindutin ang «I-save» para itago sa account mo.",
+    "location_unsaved": "Hindi pa naka-save ang bagong lokasyon. Pindutin ang «I-save».",
+    "unsaved_title": "Hindi pa naka-save ang mga pagbabago",
+    "unsaved_message": "May mga pagbabago sa pahinang ito na hindi pa naka-save. Kung aalis ka ngayon, mawawala ang mga ito.",
+    "unsaved_leave": "Umalis nang hindi nagse-save",
+    "unsaved_stay": "Manatili at i-save",
+    "photo_removed": "Natanggal na ang iyong larawan"
   },
   "chat": {
     "title": "Mga Mensahe",
@@ -2642,7 +2653,9 @@
     "iphone_hint": "Sa iPhone: pindutin ang Share, saka ang «Add to Home Screen», buksan ang «Ay Khidma» mula sa bagong icon, saka i-on ang paalala mula sa iyong account.",
     "banner": "I-on ang paalala sa tawag para mag-ring ang device mo kapag tumawag ang sinumang kliyente o provider, kahit sarado ang site.",
     "later": "Mamaya",
-    "no_service": "Hindi sinusuportahan ng iyong device ang notification habang sarado ang site (hal. mga Huawei na walang Google services). Makakatanggap ka ng notification at tawag sa loob ng site habang bukas ito."
+    "no_service": "Hindi sinusuportahan ng iyong device ang notification habang sarado ang site (hal. mga Huawei na walang Google services). Makakatanggap ka ng notification at tawag sa loob ng site habang bukas ito.",
+    "enabled_ok": "Matagumpay na na-on ang mga notification",
+    "not_allowed_yet": "Hindi pa naka-on ang mga notification. Pindutin ulit ang button at piliin ang «Allow» sa window ng browser."
   },
   "for_you": {
     "your_area": "Iyong lugar: {{area}}",
@@ -2869,7 +2882,7 @@
     "microphone": "Mikropono",
     "notifications": "Mga notification",
     "allow": "Payagan lahat",
-    "location": "Lokasyon",
+    "location": "Pahintulot sa lokasyon",
     "camera": "Camera",
     "bar": "Payagan ang site na gamitin ang lokasyon, mikropono, camera at notification para gumana ang mga mensahe at tawag.",
     "blocked": "Hinarang ng browser ang pahintulot dati at hindi na ito magtatanong ulit. Pindutin ang 🔒 sa tabi ng aykdmh.sa sa itaas ← «Permissions» ← gawing «Allow», saka pindutin ang «Payagan lahat».",
@@ -3288,5 +3301,15 @@
     "dispute_resolved": "Nalutas",
     "dispute_rejected": "Tinanggihan",
     "dispute_closed": "Sarado"
+  },
+  "saved_what": {
+    "location": "lokasyon",
+    "account": "detalye ng iyong account",
+    "interests": "iyong mga interes",
+    "alerts": "mga setting ng alerto",
+    "privacy": "mga setting ng pakikipag-ugnayan",
+    "provider": "iyong service profile",
+    "request": "request",
+    "photo": "iyong larawan"
   }
 }

@@ -4,6 +4,7 @@ import Avatar from '../common/Avatar';
 import api, { apiError } from '../../services/api';
 import { askConfirm } from '../common/AppDialog';
 import { readImage, fitImage } from '../../utils/adImageSize';
+import { flash } from '../common/Flash';
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 3.5 * 1024 * 1024;
@@ -39,7 +40,7 @@ export default function AvatarPicker({ user, onChanged }) {
       if (photo.size > MAX_BYTES) { setError(t('profile.photo_too_big', { size: (photo.size / 1048576).toFixed(1) })); return; }
       const fd = new FormData();
       fd.append('file', photo);
-      await api.post('/users/me/avatar', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      await api.post('/users/me/avatar', fd, { headers: { 'Content-Type': 'multipart/form-data' }, saved: 'photo' });
       await onChanged?.();
     } catch (err) { setError(apiError(err)); }
     finally { setBusy(false); }
@@ -48,7 +49,7 @@ export default function AvatarPicker({ user, onChanged }) {
   const remove = async () => {
     if (!(await askConfirm({ message: t('profile.photo_remove_confirm'), tone: 'danger' }))) return;
     setBusy(true);
-    try { await api.put('/users/me', { avatar: null }); await onChanged?.(); }
+    try { await api.put('/users/me', { avatar: null }, { quiet: true }); flash(`✅ ${t('profile.photo_removed')}`); await onChanged?.(); }
     catch (err) { setError(apiError(err)); }
     finally { setBusy(false); }
   };

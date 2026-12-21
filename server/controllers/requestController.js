@@ -19,6 +19,8 @@ const privateAccess = (user, request) => user && (user.id === request.client_id
   || user.id === request.assigned_provider_id || user.id === request.direct_provider_id || hasPermission(user, 'requests.manage'));
 const validId = value => typeof value === 'string' && /^[1-9][0-9]{0,9}$/.test(value) && Number(value) <= 2147483647;
 
+const booleanIntentLoose = value => [true, 1, 'true', '1', 'on'].includes(value);
+
 const create = asyncHandler(async (req, res) => {
   // Admins may post requests too (the owner tests the site with the admin account).
   const canRequest = ['client', 'admin'].includes(req.user.role) || (req.user.role === 'provider' && Number(req.user.also_client) === 1);
@@ -52,6 +54,10 @@ const create = asyncHandler(async (req, res) => {
     || (required.has('attachments') && !uploads.some(file => /^(image|video)\//.test(String(file.mimetype))))
     || (required.has('service') && !data.service_id && /^[1-9][0-9]{0,9}$/.test(String(data.category_id || ''))
       && await queryOne('SELECT id FROM services WHERE category_id = ? AND is_active = 1 LIMIT 1', [Number(data.category_id)]));
+  // AYK-573: whether the account's place changed with this request (chosen to keep, or a first request), so
+  // the page can say «تم حفظ موقعك في حسابك بنجاح» and show it.
+  const placeOf = async () => queryOne('SELECT city_id, district_id FROM users WHERE id = ?', [req.user.id]).catch(() => null);
+  const placeBefore = await placeOf();
   let id;
   try {
     id = await withUploadedFiles(req.files, { ownerId: req.user.id, scope: 'requests' }, files => {
@@ -63,10 +69,13 @@ const create = asyncHandler(async (req, res) => {
     throw err;
   }
   const request = await Request.findById(id);
+  const placeAfter = await placeOf();
+  const accountLocationSaved = Boolean(placeAfter?.city_id) && (Number(placeAfter.city_id) !== Number(placeBefore?.city_id)
+    || Number(placeAfter.district_id || 0) !== Number(placeBefore?.district_id || 0) || booleanIntentLoose(data.remember_location));
 
   const io = req.app.get('io');
   if (io) io.emit('request:new_nearby', Request.publicView(request));
-  created(res, request, req.t('request_created'));
+  created(res, { ...request, account_location_saved: accountLocationSaved }, req.t('request_created'));
   // AYK-420: the words of the request teach the site its people's dialect (roots and counts only).
   require('../services/dialectLearning').learnFromRequest(request).catch(() => {});
   // Into the providers' languages right away, so they read it in theirs at once (AYK-231); then the

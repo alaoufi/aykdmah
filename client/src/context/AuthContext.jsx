@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { useInRouterContext, useLocation } from 'react-router-dom';
-import { getToken, setToken, tokenKey, isAdminScope, TOKEN_CHANGE_EVENT } from '../services/api';
+import { getToken, setToken, tokenKey, isAdminScope, TOKEN_CHANGE_EVENT, lastChange } from '../services/api';
 import { forgetBoards } from '../utils/boardCache';
 import { forgetNearbyAsked } from '../services/requestService';
 import { me, takeEarlyMe, login as loginApi, logout as logoutApi, register as registerApi } from '../services/authService';
@@ -55,8 +55,8 @@ export function AuthProvider({ children }) {
       // AYK-327: signing in asked for the account twice at once (the token change and the sign-in
       // itself each called this). Calls for the same session now share one request.
       // An answer for this same session from the last 2 seconds is used again as well.
-      if (inflight.current?.token !== token || (inflight.current.doneAt && Date.now() - inflight.current.doneAt > 2000)) {
-        const entry = { token, doneAt: 0, promise: null };
+      if (inflight.current?.token !== token || inflight.current.mark !== lastChange() || (inflight.current.doneAt && Date.now() - inflight.current.doneAt > 2000)) {
+        const entry = { token, doneAt: 0, promise: null, mark: lastChange() };
         entry.promise = (takeEarlyMe(token) || me()).then(result => { entry.doneAt = Date.now(); return result; },
           error => { if (inflight.current === entry) inflight.current = null; throw error; });
         inflight.current = entry;

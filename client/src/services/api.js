@@ -65,8 +65,21 @@ const isSave = cfg => {
   if (QUIET.test(url)) return false;
   return ['put', 'patch', 'delete'].includes(method) || (method === 'post' && isAdminScope());
 };
+// AYK-573 (the owner: «تأكد انه حفظ بنجاح، ورسالة تأكيد تم حفظ .... بنجاح»): a save may name what it saved
+// ({ saved: 'location' } → «تم حفظ الموقع بنجاح»), and may check the server's answer really holds what was sent
+// ({ verify: res => boolean }); an answer that does not is shown as «لم يُحفظ», never as saved.
+const savedText = cfg => (cfg.savedKey ? i18n.t(cfg.savedKey) : String(cfg.method).toLowerCase() === 'delete' ? i18n.t('dialog.deleted')
+  : cfg.saved ? i18n.t('profile.saved_what', { what: i18n.t(`saved_what.${cfg.saved}`) }) : i18n.t('profile.saved_toast'));
 const announceSaved = cfg => {
-  import('../components/common/Flash').then(({ flash }) => flash(`✅ ${i18n.t(String(cfg.method).toLowerCase() === 'delete' ? 'dialog.deleted' : 'profile.saved_toast')}`)).catch(() => {});
+  import('../components/common/Flash').then(({ flash }) => flash(`✅ ${savedText(cfg)}`)).catch(() => {});
+};
+export class NotSavedError extends Error {
+  constructor() { super(i18n.t('profile.not_saved_check')); this.name = 'NotSavedError'; }
+}
+const announceNotSaved = () => {
+  import('../components/common/AppDialog').then(({ showAlert }) => showAlert({
+    title: i18n.t('profile.not_saved'), tone: 'danger', confirmText: i18n.t('dialog.done'), message: i18n.t('profile.not_saved_check'),
+  })).catch(() => {});
 };
 const announceRefused = err => {
   const body = err.response?.data || {};
@@ -82,8 +95,21 @@ const announceRefused = err => {
   })).catch(() => {});
 };
 
+// AYK-573: every change the server accepted moves this mark, so a reading of the account made before it
+// (shared for 2 seconds, AuthContext) is not used again after a save.
+let changeMark = 0;
+export const lastChange = () => changeMark;
+
 api.interceptors.response.use(
-  (res) => { if (isSave(res.config)) announceSaved(res.config); return res; },
+  (res) => {
+    if (String(res.config?.method || 'get').toLowerCase() !== 'get') changeMark += 1;
+    if (typeof res.config?.verify === 'function' && !res.config.verify(res)) {
+      if (!res.config.quiet) announceNotSaved();
+      return Promise.reject(new NotSavedError());
+    }
+    if (isSave(res.config) || ((res.config?.saved || res.config?.savedKey) && !res.config.quiet)) announceSaved(res.config);
+    return res;
+  },
   (err) => {
     if (isSave(err.config) && [400, 403, 409, 422].includes(err.response?.status)) announceRefused(err);
     // AYK-272: the server's waiting room was full ("busy_queue", 503 with Retry-After). A read is

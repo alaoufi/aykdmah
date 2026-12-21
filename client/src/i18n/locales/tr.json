@@ -531,7 +531,8 @@
     "flow_confirm_yes": "Bittiğini onaylıyorum",
     "flow_asked_provider": "Hizmet verene şimdi işin bitip bitmediği soruluyor",
     "flow_blocked_q": "Tamamlanmayı engelleyen sorunlar neler?",
-    "flow_blocked_ph": "Sorunu kısaca yazın…"
+    "flow_blocked_ph": "Sorunu kısaca yazın…",
+    "location_saved_to_account": "Talebinizin konumu hesabınıza kaydedildi"
   },
   "offer": {
     "submit_title": "Fiyat teklifi ver",
@@ -639,14 +640,24 @@
     "forgot_current_password": "Mevcut şifrenizi mi unuttunuz? Telefonunuza gelen kodla kurtarın",
     "change_password_save": "Yeni şifreyi kaydet",
     "password_changed_here": "Şifre değiştirildi. Bu cihazda oturumunuz açık kaldı; diğer cihazlarda oturum kapandı.",
-    "saved_toast": "Kaydedildi",
+    "saved_toast": "Başarıyla kaydedildi",
     "missing_title": "Lütfen şunları tamamlayın",
     "missing_region": "Bölgeyi seçin",
     "missing_city": "Şehri seçin",
     "missing_district": "Mahalleyi seçin",
     "not_saved": "Kaydedilmedi",
     "area_first_hint": "Önce bölgenizi ve şehrinizi seçin; mahalleleri görünsün ve hizmet alanınızı onlardan seçin.",
-    "area_first_save": "Bölgemi ve şehrimi kaydet"
+    "area_first_save": "Bölgemi ve şehrimi kaydet",
+    "saved_what": "{{what}} başarıyla kaydedildi",
+    "not_saved_check": "Değişikliğin kaydedildiği doğrulanamadı, bu yüzden kaydedilmedi. Tekrar deneyin; sürerse destekle iletişime geçin.",
+    "nothing_to_save": "Yeni değişiklik yok. Bilgileriniz olduğu gibi kayıtlı.",
+    "location_captured_save": "Konumunuz bulundu, henüz kaydedilmedi. Hesabınızda tutmak için «Kaydet»e dokunun.",
+    "location_unsaved": "Yeni konum henüz kaydedilmedi. «Kaydet»e dokunun.",
+    "unsaved_title": "Değişiklikler kaydedilmedi",
+    "unsaved_message": "Bu sayfada henüz kaydedilmemiş değişiklikler var. Şimdi çıkarsanız kaybolur.",
+    "unsaved_leave": "Kaydetmeden çık",
+    "unsaved_stay": "Kal ve kaydet",
+    "photo_removed": "Fotoğrafınız kaldırıldı"
   },
   "chat": {
     "title": "Sohbetler",
@@ -2642,7 +2653,9 @@
     "iphone_hint": "iPhone'da: Paylaş düğmesine, ardından «Ana Ekrana Ekle»ye dokunun, «Ay Khidma»yı yeni simgeden açın ve bildirimi hesabınızdan etkinleştirin.",
     "banner": "Site kapalı olsa bile bir müşteri veya hizmet veren aradığında cihazınızın çalması için arama bildirimini etkinleştirin.",
     "later": "Daha sonra",
-    "no_service": "Cihazınız site kapalıyken anlık bildirimleri desteklemiyor (örneğin Google hizmetleri olmayan Huawei telefonlar). Site açıkken bildirimleri ve aramaları site içinde alırsınız."
+    "no_service": "Cihazınız site kapalıyken anlık bildirimleri desteklemiyor (örneğin Google hizmetleri olmayan Huawei telefonlar). Site açıkken bildirimleri ve aramaları site içinde alırsınız.",
+    "enabled_ok": "Bildirimler başarıyla açıldı",
+    "not_allowed_yet": "Bildirimler henüz açık değil. Düğmeye yeniden dokunun ve tarayıcı penceresinde «İzin ver»i seçin."
   },
   "for_you": {
     "your_area": "Bölgeniz: {{area}}",
@@ -2869,7 +2882,7 @@
     "microphone": "Mikrofon",
     "notifications": "Bildirimler",
     "allow": "Tümüne izin ver",
-    "location": "Konum",
+    "location": "Konum izni",
     "camera": "Kamera",
     "bar": "Mesajların ve aramaların çalışması için siteye konum, mikrofon, kamera ve bildirim izni verin.",
     "blocked": "Tarayıcı bu izni daha önce engelledi ve tekrar sormayacak. Üstte aykdmh.sa yanındaki 🔒 simgesine dokunun ← «İzinler» ← «İzin ver» yapın, sonra «Tümüne izin ver»e dokunun.",
@@ -3288,5 +3301,15 @@
     "dispute_resolved": "Çözüldü",
     "dispute_rejected": "Reddedildi",
     "dispute_closed": "Kapatıldı"
+  },
+  "saved_what": {
+    "location": "Konum",
+    "account": "Hesap bilgileriniz",
+    "interests": "İlgi alanlarınız",
+    "alerts": "Bildirim ayarları",
+    "privacy": "İletişim ayarları",
+    "provider": "Hizmet profiliniz",
+    "request": "Talep",
+    "photo": "Fotoğrafınız"
   }
 }

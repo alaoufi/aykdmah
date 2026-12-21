@@ -31,6 +31,8 @@ import InviteButton from '../components/common/InviteButton';
 import ProblemNotice from '../components/common/ProblemNotice';
 import ContactPrivacy from '../components/profile/ContactPrivacy';
 import { showAlert } from '../components/common/AppDialog';
+import { flash } from '../components/common/Flash';
+import useLeaveGuard from '../hooks/useLeaveGuard';
 
 
 const LOCATION_LEVELS = ['country_id', 'region_id', 'governorate_id', 'city_id', 'district_id'];
@@ -63,6 +65,8 @@ export default function ProfilePage() {
   const [, setPointConfirmed] = useState(() => isValidCoordinates(Number(user?.latitude), Number(user?.longitude)) && user?.latitude != null && user?.longitude != null);
   const dirty = useRef(false);
   const dirtyScalarKeys = useRef(new Set());
+  // AYK-573: leaving with a location or a field changed and not saved asks first.
+  useLeaveGuard(() => locationEdited || dirtyScalarKeys.current.size > 0);
   const entryCompleteResolved = useRef(false);
   const formRevision = useRef(0);
   const userId = useRef(user?.id);
@@ -192,7 +196,8 @@ export default function ProfilePage() {
         city_id: selection.city?.id || '', district_id: selection.district?.id || '',
       }),
     }));
-    setLocationMsg(selection.city ? t('location.location_captured') : t('auth.location_area_unknown'));
+    // AYK-573: chosen, not saved yet: say so, so «تم» is never read as «saved».
+    setLocationMsg(selection.city ? t('profile.location_captured_save') : t('auth.location_area_unknown'));
   };
   const useMyLocation = async () => {
     cancelLocation();
@@ -238,6 +243,11 @@ export default function ProfilePage() {
     }
     if (missing.length) {
       showAlert({ title: t('profile.missing_title'), message: missing.map((item, i) => `${i + 1}. ${item}`).join('\n'), tone: 'danger', confirmText: t('dialog.done') });
+      return;
+    }
+    // AYK-573: nothing changed: nothing is sent, and the message says the account is as it was saved.
+    if (!locationEdited && !dirtyScalarKeys.current.size && !requiresComplete) {
+      flash(`✅ ${t('profile.nothing_to_save')}`);
       return;
     }
     const revision = formRevision.current;
@@ -341,6 +351,7 @@ export default function ProfilePage() {
           {locationMsg && <div role="status" className="text-sm text-muted mb-3">{locationMsg}</div>}
           <p className="text-xs text-muted mb-3">{t('profile.saved_location_hint')}</p>
           {user?.role === 'provider' && <p className="text-xs text-muted mb-3">{t('profile.private_account_address')}</p>}
+          {locationEdited && !saving && <p role="status" className="text-[13px] font-semibold text-amber-800 bg-amber-50 rounded-card px-3 py-2 mb-3" data-testid="location-unsaved">⚠️ {t('profile.location_unsaved')}</p>}
           <Button type="submit" data-testid="profile-submit" variant="primary" loading={saving} disabled={locating}>{t('common.save')}</Button>
           </fieldset>
         </form>

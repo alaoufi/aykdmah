@@ -978,6 +978,39 @@ if (!databasePrefix) {
     assert.equal(Number(next.district_id), area.district_id);
   });
 
+  test('a first request sent from the page without a map keeps its city and district on the account, and says so (AYK-573)', async () => {
+    const area = await simpleArea();
+    const service = await db.queryOne('SELECT id, category_id FROM services WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 1');
+    const bare = await simpleRegister({ role: 'client', latitude: undefined, longitude: undefined });
+    // The request page sends the area only (no point, no address).
+    const first = await api('/requests', { method: 'POST', token: bare.token, expected: 201, body: {
+      category_id: service.category_id, city_id: area.city_id, district_id: area.district_id } });
+    assert.equal(first.account_location_saved, true);
+    const after = await db.queryOne('SELECT city_id, district_id FROM users WHERE id = ?', [bare.user.id]);
+    assert.equal(Number(after.city_id), area.city_id);
+    assert.equal(Number(after.district_id), area.district_id);
+    // What the account page reads back is the same place.
+    const me = await api('/auth/me', { token: bare.token });
+    assert.equal(Number((me.user || me).city_id), area.city_id);
+    // A second request in the same place changes nothing on the account, and does not claim it did.
+    const second = await api('/requests', { method: 'POST', token: bare.token, expected: 201, body: { category_id: service.category_id } });
+    assert.equal(second.account_location_saved, false);
+  });
+
+  test('a request moved to another city drops the old map point and address (AYK-573)', async () => {
+    const area = await simpleArea();
+    const other = await db.queryOne('SELECT id FROM cities WHERE id <> ? ORDER BY id LIMIT 1', [area.city_id]);
+    const owner = await simpleRegister({ role: 'client', city_id: area.city_id, district_id: area.district_id });
+    const service = await db.queryOne('SELECT id, category_id FROM services WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 1');
+    const made = await api('/requests', { method: 'POST', token: owner.token, expected: 201, body: {
+      category_id: service.category_id, city_id: area.city_id, district_id: area.district_id, latitude: 24.7136, longitude: 46.6753, address: 'شارع التجربة 12' } });
+    await api(`/requests/${made.id}`, { method: 'PUT', token: owner.token, body: { city_id: other.id } });
+    const row = await db.queryOne('SELECT city_id, district_id, latitude, longitude, address FROM requests WHERE id = ?', [made.id]);
+    assert.equal(Number(row.city_id), Number(other.id));
+    assert.equal(row.latitude, null);
+    assert.equal(row.address, null);
+  });
+
   test('messages to the administration with reply reminders, and the admin manages a city districts (AYK-045, AYK-046)', async () => {
     const area = await simpleArea();
     const writer = await simpleRegister({ role: 'client', city_id: area.city_id, district_id: area.district_id });
