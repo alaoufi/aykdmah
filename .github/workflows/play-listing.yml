@@ -2,11 +2,10 @@
 # changes on the deployed branch: reads the listing, changes only the title, the short description and one line of the
 # full description, and sends it to Google. A manual run (on the default branch) does the same.
 name: Google Play listing
+# Manual only since 2026-12-22: the owner pasted the wording in Play Console himself (the key had no listing permission),
+# so a push no longer changes the store.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/deploy-setup]
-    paths: ['android/play/listing-ar.json', 'android/play/listing.cjs', '.github/workflows/play-listing.yml']
 permissions:
   contents: read
 concurrency: { group: play-listing, cancel-in-progress: false }
