@@ -10,6 +10,7 @@ import BackButton from '../components/common/BackButton';
 import SbcVerified from '../components/common/SbcVerified';
 import { useAuth } from '../hooks/useAuth';
 import usePageTitle from '../hooks/usePageTitle';
+import AppDownloadBar from '../components/common/AppDownloadBar';
 
 export default function DashboardLayout({ sidebarItems }) {
   usePageTitle('main.dashboard-main');
@@ -20,6 +21,7 @@ export default function DashboardLayout({ sidebarItems }) {
   return (
     <>
       <Header />
+      <AppDownloadBar />
       <UpdateBar />
       <AppUpdateGate />
       <DevicePermissions variant="bar" />

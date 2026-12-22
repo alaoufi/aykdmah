@@ -3322,5 +3322,10 @@
     "no_requests": "Şu an {{name}} için açık talep yok.",
     "pick_profession": "«{{q}}» ile eşleşen meslekler: birini seçin",
     "nothing": "«{{q}}» ile eşleşen meslek yok. «tesisatçı» ya da «elektrik» gibi başka bir kelime deneyin."
+  },
+  "app_bar": {
+    "text": "«Ay Khidma» uygulamasını Google Play’den indirin: anında bildirimler, uygulama kapalıyken bile çalan aramalar.",
+    "install": "Yükle",
+    "later": "Sonra"
   }
 }

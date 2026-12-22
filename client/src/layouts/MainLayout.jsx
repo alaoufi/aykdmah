@@ -8,6 +8,7 @@ import BottomNav from '../components/layout/BottomNav';
 import BackButton from '../components/common/BackButton';
 import SbcVerified from '../components/common/SbcVerified';
 import usePageTitle from '../hooks/usePageTitle';
+import AppDownloadBar from '../components/common/AppDownloadBar';
 
 export default function MainLayout() {
   usePageTitle('main.site-main');
@@ -18,6 +19,7 @@ export default function MainLayout() {
   return (
     <>
       <Header />
+      <AppDownloadBar />
       <UpdateBar />
       <AppUpdateGate />
       <DevicePermissions variant="bar" />

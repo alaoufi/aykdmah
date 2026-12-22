@@ -64,6 +64,10 @@ export default defineConfig(({ mode }) => {
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',
+          // AYK-578 (the owner: «عدد التنزيلات في قوقل بلاي ضعيف جدا … اجعله يحسب التنزيلات»): on Android, Chrome offers
+          // the Google Play app instead of installing the site as a web app, so the install counts in the store.
+          related_applications: [{ platform: 'play', url: 'https://play.google.com/store/apps/details?id=sa.aykdmh.app', id: 'sa.aykdmh.app' }],
+          prefer_related_applications: true,
           lang: 'ar',
           dir: 'rtl',
           icons: [

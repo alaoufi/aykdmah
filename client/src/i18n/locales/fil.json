@@ -3322,5 +3322,10 @@
     "no_requests": "Walang bukas na request sa {{name}} ngayon.",
     "pick_profession": "Mga propesyong tugma sa «{{q}}»: pumili ng isa",
     "nothing": "Walang propesyong tugma sa «{{q}}». Subukan ang ibang salita, gaya ng «tubero» o «kuryente»."
+  },
+  "app_bar": {
+    "text": "Kunin ang «Ay Khidma» app sa Google Play: agarang alerto, at tumutunog ang tawag kahit sarado ang app.",
+    "install": "I-install",
+    "later": "Mamaya"
   }
 }

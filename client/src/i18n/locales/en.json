@@ -3322,5 +3322,10 @@
     "no_requests": "No open requests in {{name}} right now.",
     "pick_profession": "Professions matching «{{q}}»: pick one",
     "nothing": "No profession matches «{{q}}». Try another word, like «plumber» or «electrical»."
+  },
+  "app_bar": {
+    "text": "Get the «Ay Khidma» app on Google Play: instant alerts, and calls that ring even when it’s closed.",
+    "install": "Install",
+    "later": "Later"
   }
 }

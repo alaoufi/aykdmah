@@ -3322,5 +3322,10 @@
     "no_requests": "Belum ada permintaan terbuka {{name}}.",
     "pick_profession": "Profesi yang cocok dengan «{{q}}»: pilih satu",
     "nothing": "Tidak ada profesi yang cocok dengan «{{q}}». Coba kata lain, seperti «ledeng» atau «listrik»."
+  },
+  "app_bar": {
+    "text": "Unduh aplikasi «Ay Khidma» di Google Play: notifikasi langsung, dan panggilan tetap berdering walau aplikasi tertutup.",
+    "install": "Unduh",
+    "later": "Nanti"
   }
 }
