@@ -56,7 +56,9 @@ async function withEdit(token, packageName, fn) {
   let commit = false;
   try {
     commit = Boolean(await fn({ id: edit.id, url: editUrl, call: (method, path, body) => call(token, method, `${editUrl}${path}`, body) }));
-    if (commit) return await call(token, 'POST', `${editUrl}:commit`);
+    // AYK-577: PLAY_COMMIT_QUERY=changesNotSentForReview=true saves the change in Play Console without sending it
+    // for review (the owner then presses «Send for review»), for a key allowed to edit but not to send.
+    if (commit) return await call(token, 'POST', `${editUrl}:commit${process.env.PLAY_COMMIT_QUERY ? `?${process.env.PLAY_COMMIT_QUERY}` : ''}`);
     return null;
   } finally {
     if (!commit) await call(token, 'DELETE', editUrl).catch(() => {});
