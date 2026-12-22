@@ -21,14 +21,17 @@ const dryRun = process.argv.includes('--dry-run');
     const current = listings.find(l => l.language === wanted.language) || listings.find(l => String(l.language).startsWith(wanted.language));
     if (!current) throw new Error(`no ${wanted.language} listing in the store`);
     console.log(`Before (${current.language}): title «${current.title}»; short «${current.shortDescription}»`);
-    const full = String(current.fullDescription || '');
+    // An earlier wording of the closing line (listed in «replaces») is taken out, so the line is never there twice.
+    let full = String(current.fullDescription || '');
+    const original = full;
+    for (const line of wanted.replaces || []) full = full.split(line).join('').replace(/\n{3,}/g, '\n\n').trimEnd();
     const next = {
       title: wanted.title,
       shortDescription: wanted.shortDescription,
       fullDescription: full.includes(wanted.appendToFull) ? full : `${full.trimEnd()}\n\n${wanted.appendToFull}`,
     };
     if ([...next.fullDescription].length > 4000) throw new Error('full description would be over 4000 characters');
-    const same = next.title === current.title && next.shortDescription === current.shortDescription && next.fullDescription === full;
+    const same = next.title === current.title && next.shortDescription === current.shortDescription && next.fullDescription === original;
     if (same) { console.log('Already as wanted: nothing to change'); return false; }
     console.log(`After: title «${next.title}»; short «${next.shortDescription}»; full ends «…${next.fullDescription.slice(-90)}»`);
     if (dryRun) { console.log('Dry run: not saved'); return false; }
