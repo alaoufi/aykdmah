@@ -6,7 +6,9 @@
 
 ## Google Play (Play Console)
 
-Play Console ← التطبيق «أي خدمة» ← Grow users ← Store presence ← Main store listing (Arabic):
+**يُطبَّق تلقائيًا (AYK-577):** النصوص في `android/play/listing-ar.json`. أي تعديل عليه في فرع `claude/deploy-setup` يشغّل «Google Play listing» (`.github/workflows/play-listing.yml`)، فيحدّث الوصف العربي في المتجر بمفتاح Google Play المحفوظ في GitHub، ويرسله لمراجعة Google. لا حاجة لفتح Play Console.
+
+وللتعديل يدويًا من اللوحة: Play Console ← التطبيق «أي خدمة» ← Grow users ← Store presence ← Main store listing (Arabic):
 
 - **اسم التطبيق:** يبقى «أي خدمة».
 - **الوصف المختصر** (72 حرفًا من 80):

@@ -1,0 +1,25 @@
+# AYK-577: the Arabic Google Play listing's wording (android/play/listing-ar.json). Runs when that file or the script
+# changes on the deployed branch: reads the listing, changes only the title, the short description and one line of the
+# full description, and sends it to Google. A manual run (on the default branch) does the same.
+name: Google Play listing
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/deploy-setup]
+    paths: ['android/play/listing-ar.json', 'android/play/listing.cjs', '.github/workflows/play-listing.yml']
+permissions:
+  contents: read
+concurrency: { group: play-listing, cancel-in-progress: false }
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node android/play/listing.cjs
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_PACKAGE: sa.aykdmh.app
