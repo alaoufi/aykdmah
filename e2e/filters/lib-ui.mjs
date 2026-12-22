@@ -12,10 +12,11 @@ let browser;
 export async function launch() { browser = browser || await chromium.launch({ channel: 'chromium' }); return browser; }
 export async function close() { await browser?.close(); browser = null; }
 
-// A page with the token of an account already in the browser (as after a sign-in).
-export async function openAs({ token = null, adminToken = null, viewport = 'mobile' } = {}) {
+// A page with the token of an account already in the browser (as after a sign-in). A test that delays or changes
+// answers with page.route needs serviceWorkers: 'block': requests sent by the service worker skip page.route.
+export async function openAs({ token = null, adminToken = null, viewport = 'mobile', serviceWorkers = 'allow' } = {}) {
   const b = await launch();
-  const context = await b.newContext({ locale: 'ar-SA', viewport: VIEWPORTS[viewport], bypassCSP: true });
+  const context = await b.newContext({ locale: 'ar-SA', viewport: VIEWPORTS[viewport], bypassCSP: true, serviceWorkers });
   await context.addInitScript(({ token: t, adminToken: a }) => {
     try { if (t) localStorage.setItem('lsm_token', t); if (a) localStorage.setItem('lsm_admin_token', a); localStorage.setItem('ayk_install_nudge_seen', '1'); } catch (_) { /* storage */ }
   }, { token, adminToken });

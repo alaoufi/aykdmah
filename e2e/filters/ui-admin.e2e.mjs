@@ -113,9 +113,12 @@ for (const viewport of wanted) {
 
 for (const viewport of wanted) {
   for (const kind of ['requests', 'providers']) {
-    const page = await openAs({ adminToken: fixtures.adminToken, viewport });
-    let last = null;
-    page.on('response', async r => { if (new RegExp(`/api/admin/${kind}\\?`).test(r.url())) { try { last = { url: r.url(), body: await r.json() }; } catch (_) { /* aborted */ } } });
+    const page = await openAs({ adminToken: fixtures.adminToken, viewport, serviceWorkers: 'block' });
+    // The answer to the newest request, as the page itself keeps it: an older answer that arrives late is ignored.
+    let last = null, sent = 0;
+    const order = new Map(), isList = url => new RegExp(`/api/admin/${kind}\\?`).test(url);
+    page.on('request', r => { if (isList(r.url())) order.set(r, ++sent); });
+    page.on('response', async r => { if (isList(r.url())) { const seq = order.get(r.request()); try { const body = await r.json(); if (!last || seq > last.seq) last = { seq, url: r.url(), body }; } catch (_) { /* aborted */ } } });
     await goto(page, `/admin/${kind}`);
     await page.getByTestId('admin-list-filters').waitFor({ timeout: 30000 }); await settle(page, 500);
     const rowsShown = async () => (kind === 'requests' ? page.getByText(/^\s*#\d+ ·/).count() : page.locator('[data-testid="providers-list"] > *').count());
@@ -148,8 +151,13 @@ for (const viewport of wanted) {
     await page.getByTestId('filter-region').selectOption(String(regionsWithData[1] || region)); await settle(page, 500);
     check(`UI admin ${kind} ${viewport}: a new region clears the city`, (await page.getByTestId('filter-city').inputValue()) === '', await page.getByTestId('filter-city').inputValue());
     // back to all
-    await page.getByTestId('filter-region').selectOption(''); await page.getByTestId('filter-category').selectOption(''); await settle(page, 500);
-    // Two changes one after the other: the page ends on the last one, but its answer can take longer than the pause on a busy machine.
+    // Two changes one after the other, and the answer to the first (profession only) comes back after the answer to the last.
+    const older = url => url.includes('category_id=') && !url.includes('region_id=');
+    await page.route(`**/api/admin/${kind}?**`, async route => { if (older(route.request().url())) await new Promise(r => setTimeout(r, 1500)); await route.continue(); });
+    const olderAnswer = page.waitForResponse(r => r.url().includes(`/api/admin/${kind}?`) && older(r.url()), { timeout: 15000 });
+    await page.getByTestId('filter-region').selectOption(''); await page.getByTestId('filter-category').selectOption('');
+    await olderAnswer; await settle(page, 500); await page.unroute(`**/api/admin/${kind}?**`);
+    // The last answer can take longer than the pause on a busy machine.
     { const want = await sqlTotal(); for (let i = 0; i < 20 && total() !== want; i += 1) await settle(page, 300); }
     check(`UI admin ${kind} ${viewport}: back to «all» = the unfiltered total`, total() === await sqlTotal(), `ui ${total()} db ${await sqlTotal()}`);
 
