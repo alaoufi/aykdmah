@@ -33,7 +33,7 @@ async function summaries(userIds) {
 }
 
 // One account in full: each profession with the services the account offers under it.
-async function details(userId) {
+async function details(userId, lang = 'ar') {
   const profile = (await query('SELECT * FROM provider_profiles WHERE user_id = ?', [userId]))[0] || null;
   const serviceIds = profile ? ids(profile.service_ids) : [];
   const services = serviceIds.length ? await query(`SELECT s.id, s.name_ar, s.category_id, c.name_ar AS category_name FROM services s LEFT JOIN categories c ON c.id = s.category_id
@@ -41,7 +41,7 @@ async function details(userId) {
   const groups = new Map();
   for (const s of services) {
     const key = Number(s.category_id) || 0;
-    if (!groups.has(key)) groups.set(key, { id: key || null, name: s.category_name || 'بلا مهنة', services: [] });
+    if (!groups.has(key)) groups.set(key, { id: key || null, name: s.category_name || require('../utils/i18n').translate(lang, 'no_profession'), services: [] });
     groups.get(key).services.push({ id: s.id, name: s.name_ar });
   }
   if (profile && Number(profile.category_id) && !groups.has(Number(profile.category_id))) {
@@ -52,4 +52,15 @@ async function details(userId) {
   return { profile, professions: [...groups.values()], suggestions };
 }
 
-module.exports = { summaries, details };
+// The professions an account offers, with their names in every language, for the provider's public page (AYK-555).
+async function publicList(userId) {
+  const profile = (await query('SELECT category_id, service_ids FROM provider_profiles WHERE user_id = ?', [userId]))[0];
+  if (!profile) return [];
+  const serviceIds = ids(profile.service_ids);
+  const services = serviceIds.length ? await query(`SELECT category_id FROM services WHERE id IN (${marks(serviceIds)})`, serviceIds) : [];
+  const wanted = [...new Set([...services.map(s => Number(s.category_id)), Number(profile.category_id)].filter(n => n > 0))];
+  if (!wanted.length) return [];
+  return query(`SELECT id, name_ar, name_en, name_translations FROM categories WHERE id IN (${marks(wanted)}) AND deleted_at IS NULL ORDER BY name_ar`, wanted);
+}
+
+module.exports = { summaries, details, publicList };

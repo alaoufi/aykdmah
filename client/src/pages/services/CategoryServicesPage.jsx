@@ -69,7 +69,8 @@ export default function CategoryServicesPage() {
         </div>
         {showProviders && (
           <div className="mb-8">
-            <MatchingProviders categoryId={dbCategory.id} showChips={false} title={t('for_you.providers_in_profession', { name })} />
+            {/* AYK-572: this list is the visitor's own area, not the page's city, so its heading names the profession only. */}
+            <MatchingProviders categoryId={dbCategory.id} showChips={false} title={t('for_you.providers_in_profession', { name: baseName })} />
           </div>
         )}
         {category && <>

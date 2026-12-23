@@ -9,6 +9,7 @@ const FALLBACK = {
   google_play_url: 'https://play.google.com/store/apps/details?id=sa.aykdmh.app',
   app_store_url: 'https://apps.apple.com/app/id6829494773',
 };
+export const FALLBACK_PLAY_URL = FALLBACK.google_play_url;
 const safe = (value, host) => {
   try { const url = new URL(String(value || '').trim()); return url.protocol === 'https:' && url.hostname === host ? url.href : ''; } catch (_) { return ''; }
 };

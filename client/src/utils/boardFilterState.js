@@ -13,3 +13,13 @@ export function stateKey(on, asProvider, meta) {
   if (on.area) return 'home.filter_state_area';
   return 'home.filter_none';
 }
+
+// AYK-572 (the owner: «تختار وحده فقط العنوان طلبات في مهنتك ونطاقك في كلتا الخيارين وهذا غير صحيح»):
+// the heading of a requests board says exactly what the ticked boxes show. When nothing matches and
+// the server shows the rest (`fallback`), the list is all open requests, so the heading says that.
+export function boardTitleKey(on, asProvider, fallback = false) {
+  if (fallback || (!on.prof && !on.area)) return 'work.all_open_title';
+  if (on.prof && on.area) return asProvider ? 'work.requests_title' : 'home.requests_similar_area_title';
+  if (on.prof) return asProvider ? 'work.requests_title_profession' : 'home.requests_similar_title';
+  return 'work.requests_title_area';
+}

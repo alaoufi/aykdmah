@@ -14,6 +14,7 @@ import AdminPageHeader from '../../components/admin/AdminPageHeader';
 import AdminButton from '../../components/admin/AdminButton';
 import RowMenu from '../../components/admin/RowMenu';
 import UserDetailsModal, { ProvidersProfessions } from '../../components/admin/UserDetailsModal';
+import ProfessionEditor from '../../components/admin/ProfessionEditor';
 import { getUserDetails } from '../../services/adminService';
 import EmptyState from '../../components/admin/EmptyState';
 import AdminFab from '../../components/admin/AdminFab';
@@ -497,6 +498,8 @@ export default function AdminUsersPage() {
             <div className="space-y-1" data-testid="edit-user-professions">
               <div className="text-[12px] font-bold text-slate-600">المهنة والخدمات</div>
               <ProvidersProfessions data={editDetails} />
+              {/* AYK-555: a provider's profession is edited here, by the administration. */}
+              {editing.role === 'provider' && <ProfessionEditor userId={editing.id} data={editDetails} onSaved={next => { setEditDetails(next); load(); }} />}
             </div>
           )}
           {/* AYK-462: the account number first, large, with the name and phone; the special number beside it. */}

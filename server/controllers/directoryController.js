@@ -115,6 +115,7 @@ const chat = asyncHandler(async (req, res) => {
 const CONTACTS_MAX = 200;
 const plainText = (value, max) => (typeof value === 'string' && !value.includes('\0') ? value.trim().slice(0, max) : '');
 const { phoneNumber, sameNumberKey, publicContact } = require('../utils/providerContact');
+const { providerName } = require('../utils/providerName');
 
 // AYK-314: a number is kept once in «دليلي». A number typed in that is already there (in another
 // typed-in contact, or as the shown number of a kept provider) is refused, naming where it is.
@@ -127,7 +128,7 @@ async function numberAlreadyKept(req, fields, exceptId = 0) {
     JOIN provider_profiles pp ON pp.user_id = u.id WHERE sp.user_id = ?`, [req.user.id]);
   for (const row of kept) {
     const shown = publicContact(row);
-    if ([shown.public_phone, shown.public_whatsapp].some(n => n && wanted.has(sameNumberKey(n)))) return row.business_name || row.full_name;
+    if ([shown.public_phone, shown.public_whatsapp].some(n => n && wanted.has(sameNumberKey(n)))) return providerName(row);
   }
   return null;
 }

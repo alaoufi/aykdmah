@@ -101,7 +101,7 @@ export default function AdSlot({ placement, className = '', maxAds = 1 }) {
   return (
     <div className={`ad-slot space-y-3 ${className}`} data-placement={placement}>
       {ads.map((ad) => {
-        const copy = localizedDefaultAdCopy(ad, i18n.resolvedLanguage);
+        const copy = localizedDefaultAdCopy(ad, i18n.resolvedLanguage, t);
         return (
           <a key={ad.id} href={safeUrl(ad.link) || undefined}
             onClick={(e) => onClick(ad, e)}

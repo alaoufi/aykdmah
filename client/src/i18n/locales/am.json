@@ -37,7 +37,8 @@
     "kilometer_short": "ኪሜ",
     "scroll_left": "ወደ ግራ ያንሸራትቱ",
     "scroll_right": "ወደ ቀኝ ያንሸራትቱ",
-    "more_info": "ማብራሪያ"
+    "more_info": "ማብራሪያ",
+    "page_n": "ገጽ {{page}}"
   },
   "nav": {
     "home": "መነሻ",
@@ -240,7 +241,16 @@
     "pick_clear": "አጽዳ",
     "guest_none_requests": "ለዚህ ምርጫ አሁን ክፍት ጥያቄዎች የሉም።",
     "guest_none_providers": "ለዚህ ምርጫ አሁን አገልግሎት ሰጪዎች የሉም።",
-    "guest_show_all": "ሁሉንም አሳይ"
+    "guest_show_all": "ሁሉንም አሳይ",
+    "popular_1": "የቧንቧ ሥራ",
+    "popular_2": "የኤሌክትሪክ ሥራ",
+    "popular_3": "የግቢ ጽዳት",
+    "default_ad_title": "ወደ አገልግሎቶች መድረክ እንኳን በደህና መጡ",
+    "default_ad_description": "ማንኛውንም የአካባቢ አገልግሎት በቀላሉና በፍጥነት ይጠይቁ",
+    "requests_similar_title": "እንደ እርስዎ ያሉ ጥያቄዎች",
+    "requests_similar_area_title": "በአካባቢዎ እንደ እርስዎ ያሉ ጥያቄዎች",
+    "board_none_now": "አሁን የሚዛመድ ጥያቄ የለም።",
+    "recent_none_all": "በዚህ ጊዜ ውስጥ እስካሁን ስምምነት የለም። ረዘም ያለ ጊዜ ይሞክሩ።"
   },
   "location": {
     "country": "ሀገር",
@@ -393,7 +403,7 @@
     "terms_by_signup": "መለያ በመፍጠር በሚከተሉት ይስማማሉ፦",
     "admin_use_panel": "ይህ የአስተዳደር መለያ ነው፦ በ aykdmh.sa/admin ይግቡ። ጣቢያውን እንደ ተጠቃሚ ለመጠቀም በመደበኛ የተጠቃሚ መለያ ይግቡ።",
     "forgot_login_info": "የመግቢያ መረጃዎን ረሱ?",
-    "registration_success": "መለያው በተሳካ ሁኔታ ተፈጥሯል",
+    "registration_success": "በተሳካ ሁኔታ ተመዝግበዋል",
     "registration_login": "ለመግባት እዚህ ይጫኑ",
     "password_advice": "ለተሻለ ጥበቃ ቢያንስ 6 ቁምፊ ይጠቀሙ",
     "provider_extras": "የሥራ ሰዓትና የሥራ ቦታ (አማራጭ)",
@@ -411,10 +421,11 @@
     "send_code_button": "የማረጋገጫ ኮድ ወደ ስልኬ ላክ",
     "code_confirm": "ኮዱን አረጋግጥ",
     "who_are_you": "አገልግሎት ጠያቂ ነዎት ወይስ አገልግሎት ሰጪ?",
-    "own_profession_label": "ሙያዬን አላገኘሁም? እዚህ ይጻፉ",
-    "own_profession_send": "ላክ",
+    "provider_name_label": "ስምዎ",
+    "provider_name_hint": "ስምዎን ብቻ ይጻፉ፤ ሙያዎን ከታች ካለው ዝርዝር ይምረጡ።",
     "own_profession_message": "ሙያዬ በዝርዝሩ ውስጥ የለም፣ እባክዎ ያክሉት፦ {{name}}",
-    "sms_otp": "የማረጋገጫ ኮድዎ፦ {{code}}\nይህን ኮድ ለማንም አያጋሩ\ntrbhh.sa"
+    "sms_otp": "የማረጋገጫ ኮድዎ፦ {{code}}\nይህን ኮድ ለማንም አያጋሩ\ntrbhh.sa",
+    "complete_registration": "ምዝገባውን ያጠናቅቁ"
   },
   "request": {
     "create_title": "አዲስ ጥያቄ ይፍጠሩ",
@@ -468,7 +479,7 @@
     "contact_owner": "ጠያቂውን ያነጋግሩ",
     "contact_hint": "እዚህ የዋጋ ቅናሾች የሉም፦ ጠያቂውን ያነጋግሩ፤ በዋጋውና በቀጠሮው ላይ በውይይቱ ይስማሙ።",
     "join_reminder": "የAy Khidma ጥቅሞችን ለማግኘት ከእኛ ጋር ይመዝገቡ",
-    "matching_title": "አሁን የሚሠሩ በአቅራቢያዎ ያሉ አገልግሎት አቅራቢዎች",
+    "matching_title": "በጥያቄዎ አቅራቢያ አሁን የሚሠሩ አገልግሎት ሰጪዎች",
     "contacts_title": "ያነጋገሯቸው አገልግሎት አቅራቢዎች",
     "agreed": "ተስማምተዋል",
     "manage_title": "ይህን ጥያቄ ያስተዳድሩ",
@@ -520,7 +531,8 @@
     "flow_confirm_yes": "መጠናቀቁን አረጋግጣለሁ",
     "flow_asked_provider": "አሁን አገልግሎት ሰጪው ተጠናቋል ወይ ተብሎ እየተጠየቀ ነው",
     "flow_blocked_q": "ሥራው እንዳይጠናቀቅ ምን እንቅፋቶች አሉ?",
-    "flow_blocked_ph": "ችግሩን በአጭሩ ይጻፉ…"
+    "flow_blocked_ph": "ችግሩን በአጭሩ ይጻፉ…",
+    "location_saved_to_account": "የጥያቄዎ አካባቢ በመለያዎ ተቀምጧል"
   },
   "offer": {
     "submit_title": "የዋጋ ቅናሽ ያቅርቡ",
@@ -628,14 +640,24 @@
     "forgot_current_password": "የአሁኑን የይለፍ ቃል ረሱ? ወደ ስልክዎ በሚላክ ኮድ ይመልሱት",
     "change_password_save": "አዲሱን የይለፍ ቃል ያስቀምጡ",
     "password_changed_here": "የይለፍ ቃሉ ተቀይሯል። በዚህ መሣሪያ ላይ እንደገቡ ቆይተዋል፤ ሌሎች መሣሪያዎች ወጥተዋል።",
-    "saved_toast": "ተቀምጧል",
+    "saved_toast": "በተሳካ ሁኔታ ተቀምጧል",
     "missing_title": "እባክዎ እነዚህን ያጠናቅቁ",
     "missing_region": "ክልሉን ይምረጡ",
     "missing_city": "ከተማውን ይምረጡ",
     "missing_district": "ሰፈሩን ይምረጡ",
     "not_saved": "አልተቀመጠም",
     "area_first_hint": "መጀመሪያ ክልልዎንና ከተማዎን ይምረጡ፤ ሰፈሮቹ እንዲታዩና ከነሱ የሚሸፍኑትን እንዲመርጡ።",
-    "area_first_save": "ክልሌንና ከተማዬን አስቀምጥ"
+    "area_first_save": "ክልሌንና ከተማዬን አስቀምጥ",
+    "saved_what": "{{what}} በተሳካ ሁኔታ ተቀምጧል",
+    "not_saved_check": "ለውጡ መቀመጡን ማረጋገጥ አልተቻለም፣ ስለዚህ አልተቀመጠም። እንደገና ይሞክሩ፤ ከቀጠለ ድጋፍን ያግኙ።",
+    "nothing_to_save": "አዲስ ለውጥ የለም። መረጃዎ እንዳለ ተቀምጧል።",
+    "location_captured_save": "አካባቢዎ ተገኝቷል፣ ገና አልተቀመጠም። በመለያዎ ለማስቀመጥ «ያስቀምጡ»ን ይጫኑ።",
+    "location_unsaved": "አዲሱ አካባቢ ገና አልተቀመጠም። «ያስቀምጡ»ን ይጫኑ።",
+    "unsaved_title": "ለውጦች አልተቀመጡም",
+    "unsaved_message": "በዚህ ገጽ ገና ያልተቀመጡ ለውጦች አሉ። አሁን ከወጡ ይጠፋሉ።",
+    "unsaved_leave": "ሳያስቀምጡ ይውጡ",
+    "unsaved_stay": "ይቆዩና ያስቀምጡ",
+    "photo_removed": "ፎቶዎ ተወግዷል"
   },
   "chat": {
     "title": "መልዕክቶች",
@@ -776,7 +798,9 @@
     "delete_for_me_body": "መልእክቱ ከእርስዎ ማያ ገጽ ብቻ ይወገዳል፤ ሌላኛው ወገን ያየዋል፣ አስተዳደሩም ለክርክር ያስቀምጠዋል።",
     "message_was_deleted": "ይህ መልእክት ተሰርዟል",
     "you_deleted_message": "ይህን መልእክት ሰርዘዋል",
-    "delete_choice_body": "«ለሁሉም ሰርዝ»፦ ከእርስዎም ከሌላኛውም ወገን ይወገዳል፤ በቦታው «ይህ መልእክት ተሰርዟል» ይቀራል።\n«ለእኔ ሰርዝ»፦ ከእርስዎ ማያ ገጽ ብቻ።\nበሁለቱም መንገድ አስተዳደሩ ለክርክር ያስቀምጠዋል።"
+    "delete_choice_body": "«ለሁሉም ሰርዝ»፦ ከእርስዎም ከሌላኛውም ወገን ይወገዳል፤ በቦታው «ይህ መልእክት ተሰርዟል» ይቀራል።\n«ለእኔ ሰርዝ»፦ ከእርስዎ ማያ ገጽ ብቻ።\nበሁለቱም መንገድ አስተዳደሩ ለክርክር ያስቀምጠዋል።",
+    "search_none": "ለፍለጋዎ ውጤት የለም።",
+    "pick_conversation": "ከዝርዝሩ ውይይት ይምረጡ።"
   },
   "tracking": {
     "title": "የቀጥታ ክትትል",
@@ -886,6 +910,7 @@
     "venue_point_set": "የአገልግሎት ቦታው ተወስኗል፦",
     "venue_point_required": "የአገልግሎት ቦታዎን በካርታው ላይ ይወስኑ፣ ወይም «ቋሚ ቦታ የለኝም፣ ወደ ደንበኛው እሄዳለሁ»ን ይምረጡ።",
     "professions": "የሚሰጧቸው ሙያዎች",
+    "profession_line_label": "ሙያ",
     "professions_hint": "አንድ ወይም ከዚያ በላይ ሙያ ይምረጡ፤ አገልግሎቶቻቸው በራሳቸው ይመረጣሉ። የማይሰጡትን ለማስወገድ «አገልግሎቶች»ን ይጫኑ።",
     "professions_required": "ቢያንስ አንድ ሙያ ይምረጡ።",
     "edit_services": "አገልግሎቶች",
@@ -1047,7 +1072,9 @@
     "lots_messages": "{{count}} አዲስ መልዕክቶች",
     "pair_new": "2 አዲስ ማሳወቂያዎች",
     "few_new": "{{count}} አዲስ ማሳወቂያዎች",
-    "lots_new": "{{count}} አዲስ ማሳወቂያዎች"
+    "lots_new": "{{count}} አዲስ ማሳወቂያዎች",
+    "mark_read_action": "እንደተነበበ ምልክት አድርግ",
+    "unread_count": "ያልተነበቡ፦ {{count}}"
   },
   "admin": {
     "panel": "የአስተዳዳሪ ፓነል",
@@ -1811,6 +1838,8 @@
     "visitors_today": "የዛሬ ጎብኚዎች",
     "visitors_total": "ጠቅላላ ጎብኚዎች",
     "visitors_online": "አሁን መስመር ላይ ያሉ",
+    "members_clients": "አገልግሎት ፈላጊዎች",
+    "members_providers": "አገልግሎት አቅራቢዎች",
     "sbc_title": "በሳዑዲ የንግድ ማዕከል የተረጋገጠ",
     "sbc_number": "የምስክር ወረቀት ቁጥር",
     "sbc_verified_store": "የተረጋገጠ መደብር"
@@ -2160,7 +2189,9 @@
     "mobile_provider": "ወደ ደንበኛው ቦታ ይሄዳል",
     "show_location": "ቦታውን ይመልከቱ",
     "location_private": "የአገልግሎት አቅራቢው ትክክለኛ ቦታ የግል ነው። ጥያቄው ከተቀበለ በኋላ በማጋራት ፈቃዶች መሠረት ይታያል።",
-    "nav_link": "ካርታ"
+    "nav_link": "ካርታ",
+    "no_providers_available": "በዚህ ክልል አሁን የሚገኝ የለም። ሁሉንም ለማየት «አሁን ይገኛል»ን ያጥፉ።",
+    "no_providers_category": "በዚህ ክልል በዚህ ሙያ አገልግሎት ሰጪ የለም። ሰፊ ክልል ወይም ሁሉንም ሙያዎች ይሞክሩ።"
   },
   "calls": {
     "title": "ጥሪ",
@@ -2474,8 +2505,9 @@
     "failed": "ሂደቱን መፈጸም አልተቻለም። እንደገና ይሞክሩ።"
   },
   "opportunities": {
-    "matching": "ለእኔ የሚስማሙ",
-    "all": "ሁሉም ጥያቄዎች"
+    "matching": "ሙያዬና አካባቢዬ",
+    "all": "ሁሉም ጥያቄዎች",
+    "chosen_filter": "በምርጫዎ መሠረት፦ {{names}}"
   },
   "availability": {
     "title": "የመገኘት ሁኔታ እና የሥራ ሰዓት",
@@ -2621,7 +2653,9 @@
     "iphone_hint": "በiPhone ላይ፦ የማጋሪያ ቁልፉን ይጫኑ፣ ከዚያም «ወደ መነሻ ማያ ገጽ አክል»ን ይምረጡ፤ «Ay Khidma»ን ከአዲሱ አዶ ይክፈቱ፣ ከዚያም ከመለያዬ ማሳወቂያውን ያብሩ።",
     "banner": "ጣቢያው ቢዘጋም ደንበኛ ወይም አገልግሎት አቅራቢ ሲደውልልዎት መሣሪያዎ እንዲጮህ የጥሪ ማሳወቂያን ያብሩ።",
     "later": "በኋላ",
-    "no_service": "ጣቢያው ሲዘጋ መሣሪያዎ ፈጣን ማሳወቂያዎችን አይደግፍም (ለምሳሌ ያለ Google አገልግሎቶች የሚሠሩ የHuawei ስልኮች)። ጣቢያው ክፍት ሲሆን ማሳወቂያዎችና ጥሪዎች በውስጡ ይደርሱዎታል።"
+    "no_service": "ጣቢያው ሲዘጋ መሣሪያዎ ፈጣን ማሳወቂያዎችን አይደግፍም (ለምሳሌ ያለ Google አገልግሎቶች የሚሠሩ የHuawei ስልኮች)። ጣቢያው ክፍት ሲሆን ማሳወቂያዎችና ጥሪዎች በውስጡ ይደርሱዎታል።",
+    "enabled_ok": "ማሳወቂያዎች በተሳካ ሁኔታ በርተዋል",
+    "not_allowed_yet": "ማሳወቂያዎች ገና አልበሩም። አዝራሩን እንደገና ይጫኑና በአሳሹ መስኮት «ፍቀድ»ን ይምረጡ።"
   },
   "for_you": {
     "your_area": "አካባቢዎ፦ {{area}}",
@@ -2659,20 +2693,27 @@
     "city_none_now": "አሁን በሰፈርዎም ሆነ በ{{city}} የሚገኝ የለም።",
     "request_and_we_alert": "ጥያቄዎን ይለጥፉ፤ አገልግሎት አቅራቢዎች እንደተገኙ እናሳውቃቸዋለን።",
     "city_box_title": "በ{{city}} የሚያገለግሉ ሁሉ ({{count}})",
-    "city_box_hint": "ከእነሱ አንዱ ሰፈርዎን ለማገልገል ሊስማማ ይችላል፤ በቀጥታ ያነጋግሩት።"
+    "city_box_hint": "ከእነሱ አንዱ ሰፈርዎን ለማገልገል ሊስማማ ይችላል፤ በቀጥታ ያነጋግሩት።",
+    "providers_all_title": "ሁሉም አገልግሎት ሰጪዎች",
+    "providers_similar_title": "ለሚፈልጉት አገልግሎት ሰጪዎች",
+    "providers_similar_area_title": "በአካባቢዎ ለሚፈልጉት አገልግሎት ሰጪዎች",
+    "none_available_now": "አሁን የሚገኝ የለም። ሁሉንም ይመልከቱና የፈለጉትን ይጻፉ፤ ሲመቻቸው ይመልሳሉ።",
+    "show_all_providers": "ሁሉንም አሳይ"
   },
   "market": {
     "title": "በአካባቢዎ ያለው ገበያዎ",
     "hint": "በሙያዎችዎ ውስጥ ለሚሸፍኗቸው ሰፈሮች ({{count}}) ቁጥሮች",
     "requesters_in_area": "በአካባቢዎ የተመዘገቡ አገልግሎት ፈላጊዎች",
-    "open_now": "አሁን በሙያዎ ያሉ ክፍት ጥያቄዎች",
+    "open_now": "አሁን በሙያዎና በአካባቢዎ ያሉ ክፍት ጥያቄዎች",
     "requesters_30d": "ባለፉት 30 ቀናት በሙያዎ የጠየቁ አገልግሎት ፈላጊዎች",
     "competitors": "በሙያዎና በአካባቢዎ ያሉ ሌሎች አገልግሎት አቅራቢዎች",
     "open_now_short": "አሁን ክፍት",
     "requests_30d_short": "ጥያቄዎች (30 ቀናት)",
     "competitors_short": "ተፎካካሪዎች",
     "setup_hint": "የገበያዎን ቁጥሮች ለማየት በመገለጫዎ ውስጥ ሙያዎንና የሚሸፍኗቸውን ሰፈሮች ይሙሉ።",
-    "requesters_note": "በሚሸፍኗቸው ሰፈሮች የተመዘገቡ አገልግሎት ፈላጊዎች ብዛት። ለግላዊነታቸው ስማቸውን አናሳይም፤ ጥያቄዎቻቸው እንደተለጠፉ በ«የሙያዬ ጥያቄዎች» ይደርሱዎታል።"
+    "requesters_note": "በሚሸፍኗቸው ሰፈሮች የተመዘገቡ አገልግሎት ፈላጊዎች ብዛት። ለግላዊነታቸው ስማቸውን አናሳይም፤ ጥያቄዎቻቸው እንደተለጠፉ በ«የሙያዬ ጥያቄዎች» ይደርሱዎታል።",
+    "hint_city": "በሙያዎችዎ የከተማዎ ቁጥሮች",
+    "requesters_30d_note": "ባለፉት 30 ቀናት በአካባቢዎ በሙያዎ አገልግሎት የጠየቁ ሰዎች፣ የጥያቄያቸው ሁኔታ ምንም ቢሆን። ክፍት የሆኑት «የሙያዬ ጥያቄዎች» ውስጥ አሉ።"
   },
   "work": {
     "title": "የሥራዬ ቅንብሮች",
@@ -2723,7 +2764,11 @@
     "alerts_ask": "የሚስማማዎ ጥያቄ ሲመጣ እንድናስታውስዎ ይፈልጋሉ?",
     "alerts_yes": "አዎ፣ አስታውሱኝ",
     "alerts_on": "ማስታወሻ በርቷል፦ በሙያዎና በአካባቢዎ ጥያቄ እንደመጣ፣ ከሥራ ሰዓት ውጭም ቢሆን፣ ባለቤቱን የሚያገኙበት መንገድ ያለው ማሳወቂያ ይደርስዎታል።",
-    "alerts_stop": "ማስታወሻ አቁም"
+    "alerts_stop": "ማስታወሻ አቁም",
+    "requests_title_profession": "በሙያዎ ያሉ ጥያቄዎች",
+    "requests_title_area": "በአካባቢዎ ያሉ ጥያቄዎች",
+    "requests_count": "ጥያቄዎች፦ {{count}}",
+    "previous_clients_none_found": "በዚህ ፍለጋ ደንበኛ አልተገኘም።"
   },
   "requester": {
     "all_professions": "ሁሉም ሙያዎች",
@@ -2780,7 +2825,8 @@
     "details_label": "የጥያቄው ዝርዝሮች",
     "details_ph": "የሚፈልጉትን በዝርዝር ይጻፉ፦ ችግሩን፣ መጠኑን፣ ተስማሚ ጊዜ…",
     "details_hint": "አገልግሎት አቅራቢው ጥያቄውን ሲከፍት ወደ ቋንቋው በራስ-ሰር ይተረጎማል።",
-    "publish_note": "አሁን ሁሉንም ዝርዝር መጻፍ አያስፈልግም፦ ከአገልግሎት አቅራቢው ጋር ሲነጋገሩ ማስረዳት፣ በድምፅዎ መቅረጽ፣ ወይም በ«የጥያቄው ዝርዝሮች» ውስጥ መጻፍ ይችላሉ።"
+    "publish_note": "አሁን ሁሉንም ዝርዝር መጻፍ አያስፈልግም፦ ከአገልግሎት አቅራቢው ጋር ሲነጋገሩ ማስረዳት፣ በድምፅዎ መቅረጽ፣ ወይም በ«የጥያቄው ዝርዝሮች» ውስጥ መጻፍ ይችላሉ።",
+    "stat_total_plain": "አገልግሎት ሰጪዎች: {{count}}"
   },
   "subrules": {
     "title": "ወርሃዊ ደንበኝነት የሚሠራበት ቦታ",
@@ -2836,7 +2882,7 @@
     "microphone": "ማይክሮፎን",
     "notifications": "ማሳወቂያዎች",
     "allow": "ሁሉንም ይፍቀዱ",
-    "location": "ቦታ",
+    "location": "የአካባቢ ፈቃድ",
     "camera": "ካሜራ",
     "bar": "መልዕክቶችና ጥሪዎች እንዲሠሩ ለጣቢያው ቦታን፣ ማይክሮፎንን፣ ካሜራንና ማሳወቂያዎችን ይፍቀዱ።",
     "blocked": "አሳሹ ቀደም ብሎ ፈቃዱን ከልክሏል፤ ዳግም አይጠይቅም። በማያ ገጹ አናት ከaykdmh.sa አጠገብ ያለውን 🔒 ይጫኑ ← «ፈቃዶች» ← «ፍቀድ» ያድርጉት፤ ከዚያም «ሁሉንም ይፍቀዱ»ን ይጫኑ።",
@@ -3216,11 +3262,70 @@
     "support_visitor": "ሰላም፣ የ«أي خدمة» ቴክኒክ ድጋፍን እያገኘሁ ነው።"
   },
   "profession_suggest": {
-    "not_found": "ሙያዬን አላገኘሁም",
+    "not_found": "በዝርዝሩ ውስጥ የሌለ ሙያ ጨምር",
     "title": "አዲስ ሙያ ጠቁም",
     "placeholder": "የሙያዎን ስም ይጻፉ",
     "send": "ለማጽደቅ ላክ",
     "hint": "ሙያው ከጸደቀ በኋላ በዝርዝሩ ይታያል፣ ውጤቱንም እናሳውቅዎታለን።",
     "cancel": "ሰርዝ"
+  },
+  "notif_text": {
+    "new_offer_title": "አዲስ የዋጋ ሀሳብ",
+    "new_offer_body": "{{name}} የ{{price}} የዋጋ ሀሳብ ልከዋል",
+    "offer_accepted_title": "የዋጋ ሀሳብዎ ተቀባይነት አግኝቷል",
+    "offer_accepted_body": "ደንበኛው የዋጋ ሀሳብዎን ተቀብለዋል፦ {{title}}",
+    "offer_rejected_title": "የዋጋ ሀሳብዎ ውድቅ ተደርጓል",
+    "offer_rejected_body": "እናዝናለን፣ የዋጋ ሀሳብዎ ውድቅ ተደርጓል።",
+    "request_contact_title": "ስለ ጥያቄዎ አዲስ ግንኙነት",
+    "request_contact_body": "{{name}} ስለ «{{title}}» አነጋግረውዎታል",
+    "request_reminder_title": "የሚያገለግልዎ ሰው አግኝተዋል?",
+    "request_reminder_body": "ጥያቄዎ «{{title}}» አሁንም ክፍት ነው። ከአንድ ሰው ጋር ከተስማሙ ጥያቄውን ያቁሙ፣ ወይም ይህን ማሳሰቢያ ያቁሙ።",
+    "request_completed_title": "ጥያቄው ተጠናቋል",
+    "request_completed_body": "ጥያቄዎ ተፈጸመ: {{title}}",
+    "new_review_title": "አዲስ ግምገማ",
+    "admin_assigned_title": "ሁኔታው ተዘምኗል",
+    "dispute_opened_title": "ክርክር ተከፍቷል",
+    "dispute_resolved_title": "ክርክር ተፈታ",
+    "dispute_status_title": "የክርክሩ ሁኔታ ተዘምኗል",
+    "dispute_message_title": "በክርክሩ ውስጥ አዲስ መልዕክት",
+    "subscription_activated_title": "የደንበኝነት ምዝገባዎ ነቅቷል",
+    "subscription_activated_body": "ለድረ ገጻችን ስላመዘገቡኝ አመሰግናለሁ",
+    "payment_success_title": "ክፍያው በተሳካ ሁኔታ ተፈጽሟል",
+    "payment_success_body": "የተከፈለ {{amount}} {{currency}}",
+    "new_message_title": "አዲስ መልዕክት",
+    "attachment": "አዲስ አባሪ",
+    "dispute_open": "ክፍት",
+    "dispute_under_review": "በግምገማ ላይ",
+    "dispute_waiting_response": "መልስ በመጠበቅ ላይ",
+    "dispute_escalated": "ወደ አስተዳደር ተላልፏል",
+    "dispute_resolved": "ተፈትቷል",
+    "dispute_rejected": "ውድቅ ተደርጓል",
+    "dispute_closed": "ተዘግቷል"
+  },
+  "saved_what": {
+    "location": "አካባቢ",
+    "account": "የመለያዎ መረጃ",
+    "interests": "ፍላጎቶችዎ",
+    "alerts": "የማሳወቂያ ቅንብሮች",
+    "privacy": "የመገናኛ ቅንብሮች",
+    "provider": "የአገልግሎት መገለጫዎ",
+    "request": "ጥያቄው",
+    "photo": "ፎቶዎ"
+  },
+  "search": {
+    "placeholder": "ሙያ ይፈልጉ፦ የቧንቧ ሠራተኛ፣ ኤሌክትሪሻን፣ ጽዳት…",
+    "no_profession": "በዚህ ስም ሙያ የለም። ሌላ ቃል ይሞክሩ።",
+    "results_for": "የ«{{name}}» ውጤቶች",
+    "providers_title": "የ{{name}} አገልግሎት ሰጪዎች",
+    "requests_title": "በ{{name}} ክፍት ጥያቄዎች",
+    "no_providers": "እስካሁን የ{{name}} አገልግሎት ሰጪ የለም።",
+    "no_requests": "አሁን በ{{name}} ክፍት ጥያቄ የለም።",
+    "pick_profession": "ከ«{{q}}» ጋር የሚዛመዱ ሙያዎች፦ አንዱን ይምረጡ",
+    "nothing": "ከ«{{q}}» ጋር የሚዛመድ ሙያ የለም። እንደ «ቧንቧ» ወይም «ኤሌክትሪክ» ያለ ሌላ ቃል ይሞክሩ።"
+  },
+  "app_bar": {
+    "text": "የ«Ay Khidma» መተግበሪያን ከGoogle Play ያውርዱ፦ ፈጣን ማሳወቂያዎች፣ መተግበሪያው ቢዘጋም የሚጮሁ ጥሪዎች።",
+    "install": "አውርድ",
+    "later": "በኋላ"
   }
 }

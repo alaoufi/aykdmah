@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import api, { apiError } from '../../services/api';
 import AdminPageHeader from '../../components/admin/AdminPageHeader';
+import AvatarShrinkPanel from '../../components/admin/AvatarShrinkPanel';
+import { useAuth } from '../../hooks/useAuth';
 import AdminButton from '../../components/admin/AdminButton';
 import { formatDate } from '../../utils/formatters';
 
@@ -18,6 +20,8 @@ const TITLES = {
 const LAMP = { ok: ['bg-emerald-500', 'سليم'], warn: ['bg-amber-400', 'ملاحظة'], fail: ['bg-rose-500', 'خلل'] };
 
 export default function AdminMaintenancePage() {
+  const { hasPermission } = useAuth();
+  const canShrink = hasPermission('users.manage');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -33,6 +37,8 @@ export default function AdminMaintenancePage() {
       <AdminPageHeader title="الصيانة الدورية">
         <AdminButton variant="primary" loading={busy} disabled={busy} testId="maintenance-run" onClick={runNow}>🔍 افحص الآن</AdminButton>
       </AdminPageHeader>
+      {/* AYK-568: the saved profile photos made smaller (shown only to accounts with the users permission). */}
+      {canShrink && <AvatarShrinkPanel />}
       {error && <div role="alert" className="text-rose-700 text-[13px]">{error}</div>}
       {!data && !error && <div className="text-[13px] text-slate-500">جارٍ التحميل…</div>}
       {data && !latest && (

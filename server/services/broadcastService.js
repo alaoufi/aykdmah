@@ -42,7 +42,10 @@ async function searchProviders(q) {
     return query(`SELECT u.id, u.full_name, u.phone, u.ui_lang FROM users u
       WHERE ${ACTIVE} AND REGEXP_REPLACE(COALESCE(u.phone, ''), '[^0-9]', '', 'g') LIKE ? ORDER BY u.id LIMIT 20`, [`%${tail}%`]);
   }
-  return query(`SELECT u.id, u.full_name, u.phone, u.ui_lang FROM users u WHERE ${ACTIVE} AND u.full_name ILIKE ? ORDER BY u.id LIMIT 20`, [`%${term}%`]);
+  // AYK-566: the site's one way to search (ة/ه, أ/ا, ي/ى, التشكيل…); every typed word must be in the name.
+  const named = require('../utils/searchFold').wordsCondition(term, ['u.full_name']);
+  if (!named) return [];
+  return query(`SELECT u.id, u.full_name, u.phone, u.ui_lang FROM users u WHERE ${ACTIVE} AND ${named.sql} ORDER BY u.id LIMIT 20`, named.params);
 }
 
 const preview = async options => (await audience(options)).length;

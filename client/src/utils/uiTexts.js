@@ -1,3 +1,4 @@
+import { matchesSearch } from './searchText.js';
 // Helpers for the admin «نصوص الموقع» page (AYK-210).
 
 // { a: { b: 'x' } } → [['a.b', 'x']]: every text of a locale file with its full key.
@@ -24,14 +25,9 @@ export function samePlaceholders(original, edited) {
   return a.length === b.length && a.every((part, i) => part === b[i]);
 }
 
-const normalize = value => String(value || '').toLocaleLowerCase()
-  .replace(/[ً-ْـ]/g, '')
-  .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 
 // Matches the key, the built-in text or the edited text, ignoring Arabic diacritics and letter forms.
 export function matchesText(search, key, original, edited) {
-  const words = normalize(search).split(/\s+/).filter(Boolean);
-  if (!words.length) return true;
-  const haystack = normalize(`${key} ${original} ${edited || ''}`);
-  return words.every(word => haystack.includes(word));
+  // AYK-566: the site's one way to search (utils/searchText.js).
+  return matchesSearch(search, key, original, edited);
 }

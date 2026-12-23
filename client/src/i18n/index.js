@@ -73,6 +73,10 @@ export function applyLanguageToDocument(code) {
   const normalized = SUPPORTED_LANG_CODES.includes(base) ? base : 'ar';
   document.documentElement.lang = normalized;
   document.documentElement.dir = getLanguageDir(normalized);
+  // AYK-569: a page served for search engines carries its own title and description in its language (meta «ayk-seo»):
+  // they are kept, so the page Google reads after running the app is the one the server wrote, not one generic title.
+  const served = document.head.querySelector('meta[name="ayk-seo"]')?.getAttribute('content');
+  if (served === normalized) return;
   const title = `${i18n.t('common.brand', { lng: normalized })} — ${i18n.t('common.tagline', { lng: normalized })}`;
   const description = i18n.t('meta.description', { lng: normalized });
   document.title = title;
@@ -95,9 +99,25 @@ export function applyLanguageToDocument(code) {
 }
 
 // Resolves once the starting language's texts are in place (main.jsx renders after it).
+const detector = new LanguageDetector();
+// «?lang=ur» in the address (a link from a search result in that language).
+detector.addDetector({
+  name: 'link',
+  lookup: () => {
+    try {
+      const code = new URLSearchParams(typeof window !== 'undefined' && typeof window.location?.search === 'string' ? window.location.search : '').get('lang');
+      return code && SUPPORTED_LANG_CODES.includes(code.toLowerCase()) ? code.toLowerCase() : undefined;
+    } catch (_) { return undefined; }
+  },
+});
+detector.addDetector({
+  name: 'crawler',
+  lookup: () => (typeof navigator !== 'undefined' && /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|lighthouse/i.test(navigator.userAgent || '') ? 'ar' : undefined),
+});
+
 export const i18nReady = i18n
   .use(lazyLocales)
-  .use(LanguageDetector)
+  .use(detector)
   .use(initReactI18next)
   .init({
     // i18next writes into the objects it is given; edited texts must not overwrite the
@@ -111,7 +131,10 @@ export const i18nReady = i18n
     supportedLngs: SUPPORTED_LANG_CODES,
     interpolation: { escapeValue: false },
     detection: {
-      order: ['localStorage', 'navigator'],
+      // AYK-569: a first visit from a link in a language («?lang=ur», as search engines list it) opens in that language;
+      // a language already chosen on this device (or the account's) is kept. A search engine with no language asked for
+      // reads the Arabic page (the site's default) rather than its own English.
+      order: ['localStorage', 'link', 'crawler', 'navigator'],
       lookupLocalStorage: LANG_STORAGE_KEY,
       caches: ['localStorage'],
     },
@@ -131,11 +154,21 @@ export function getDefaultText(code, key) {
   return key.split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), DEFAULT_TEXTS[code]);
 }
 
+// AYK-552 (the owner: «في نصوص الموقع لا يوجد فيها اخفاء»): a line hidden from the administration shows as this invisible
+// mark, so it takes no visible space; a line that has surrounding parts (a link, a frame) asks isHiddenText() and
+// leaves them out too.
+export const HIDDEN_TEXT = '\u200B';
+export const isHiddenText = value => value === HIDDEN_TEXT;
+
 export function applyTextOverrides(code, overrides) {
   if (!DEFAULT_TEXTS[code] || !overrides || typeof overrides !== 'object') return;
   const next = {};
   for (const [key, value] of Object.entries(overrides)) {
     if (typeof value === 'string' && value.trim() && typeof getDefaultText(code, key) === 'string') next[key] = value;
+  }
+  // Hidden lines win over an edited text; «__hidden» lists their keys.
+  if (Array.isArray(overrides.__hidden)) {
+    for (const key of overrides.__hidden) if (typeof key === 'string' && typeof getDefaultText(code, key) === 'string') next[key] = HIDDEN_TEXT;
   }
   // A text reset in the admin area goes back to its built-in wording.
   const restore = {};

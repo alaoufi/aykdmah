@@ -18,6 +18,7 @@ import useContactIntro from '../../hooks/useContactIntro';
 import { ProviderStatus } from '../../components/common/AvailabilityBadge';
 import ExpandableText from '../../components/common/ExpandableText';
 import RowMenu from '../../components/admin/RowMenu';
+import { providerName } from '../../utils/providerName';
 
 // "My directory" (AYK-041): providers the requester kept, to contact again directly
 // without posting a request. Each contact is still recorded as a request.
@@ -79,18 +80,18 @@ export default function DirectoryPage({ compact = false }) {
         : <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 list-none p-0 m-0">
           {shown.map(p => (
             <li key={p.id} className={`card ${p.is_provider === false ? 'tone-request' : 'tone-provider'} p-3 flex gap-3 items-start`} data-testid="directory-item">
-              <Avatar src={p.avatar} name={p.nickname || p.business_name || p.full_name} />
+              <Avatar src={p.avatar} name={p.nickname || providerName(p)} />
               <div className="flex-1 min-w-0">
                 {p.is_provider === false
                   ? <span className="font-bold text-fg truncate block">{p.nickname || p.full_name}</span>
-                  : <Link to={`/providers/${p.id}`} className="font-bold text-fg truncate block">{p.nickname || p.business_name || p.full_name}</Link>}
+                  : <Link to={`/providers/${p.id}`} className="font-bold text-fg truncate block">{p.nickname || providerName(p)}</Link>}
                 <div className="text-[12px] text-fg-muted">{p.nickname ? `${p.full_name} · ` : ''}<span dir="ltr">{p.referral_code}</span></div>
                 <div className="text-[13px] text-fg-muted mt-1 flex flex-wrap gap-x-3 gap-y-1">
                   {p.category_name && <span>🛠️ {localizedJoinedName(p, 'category', lang)}</span>}
                   {p.district_name_ar && <span>📍 {localizedName({ name_ar: p.district_name_ar, name_en: p.district_name_en }, lang)}</span>}
                   <TrustSummary userId={p.id} type={p.is_provider === false ? 'on_requester' : 'on_provider'} average={p.rating_avg} count={p.rating_count} opinion={p.opinion} />
                 </div>
-                {p.availability && <ProviderStatus availability={p.availability} coverage={p.coverage} name={p.nickname || p.business_name || p.full_name} className="mt-1.5" />}
+                {p.availability && <ProviderStatus availability={p.availability} coverage={p.coverage} name={p.nickname || providerName(p)} className="mt-1.5" />}
                 <ExpandableText text={p.bio} translated={p.bio_translated} lines={2} className="mt-2" testId="provider-bio" />
                 {/* AYK-435: the same clear contact icons as every panel, with the introduction. The call
                     inside the app stays for people whose number is not shown. */}

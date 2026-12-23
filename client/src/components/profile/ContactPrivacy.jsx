@@ -22,7 +22,7 @@ export default function ContactPrivacy() {
   const level = key => (Number(user[key]) ? 1 : 0);
   const save = async (key, payload) => {
     setBusy(key); setProblem('');
-    try { await updateProfile(payload); await refresh(); } catch (err) { setProblem(apiError(err)); } finally { setBusy(''); }
+    try { await updateProfile(payload, { saved: 'privacy' }); await refresh(); } catch (err) { setProblem(apiError(err)); } finally { setBusy(''); }
   };
   const Toggle = ({ name, label, hint, disabled }) => (
     <label className={`flex items-start gap-2.5 py-1.5 ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>

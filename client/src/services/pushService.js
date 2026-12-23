@@ -39,7 +39,9 @@ export async function enablePush() {
   if (!pushSupported()) return 'unsupported';
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return permission === 'denied' ? 'denied' : 'off';
-  await api.post('/push/subscribe', { subscription: (await subscription()).toJSON() });
+  // AYK-573: «on» only when the server answered that it kept this device; then «تم تفعيل الإشعارات بنجاح».
+  await api.post('/push/subscribe', { subscription: (await subscription()).toJSON() }, {
+    savedKey: 'push.enabled_ok', verify: res => res.data?.success !== false });
   return 'on';
 }
 

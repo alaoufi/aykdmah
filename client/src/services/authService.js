@@ -1,4 +1,5 @@
 import api, { getToken, setToken } from './api';
+import { unsavedKeys } from '../utils/verifySaved';
 let credentialRequest = 0;
 let signingOut = Promise.resolve();
 
@@ -67,18 +68,23 @@ export async function changePassword(payload) {
   return data;
 }
 
-export async function updateProfile(payload) {
-  const { data } = await api.put('/users/me', payload);
+// AYK-573: the answer is checked against what was sent (verifySaved), and the message names what was saved.
+const LOCATION_KEYS = ['country_id', 'region_id', 'governorate_id', 'city_id', 'district_id', 'latitude', 'longitude', 'address'];
+const guessSaved = payload => (LOCATION_KEYS.some(key => key in payload) ? 'location'
+  : 'interest_category_ids' in payload ? 'interests'
+    : 'request_alerts_off' in payload || 'notify_while_away' in payload ? 'alerts' : 'account');
+export async function updateProfile(payload, { saved = guessSaved(payload || {}), quiet = false } = {}) {
+  const { data } = await api.put('/users/me', payload, { saved, quiet, verify: res => unsavedKeys(payload, res.data?.data).length === 0 });
   return data.data;
 }
 
-export async function changeAccountType(payload) {
-  const { data } = await api.put('/users/me/role', payload);
+export async function changeAccountType(payload, { quiet = false } = {}) {
+  const { data } = await api.put('/users/me/role', payload, { quiet });
   return data.data;
 }
 
 export async function updateProviderProfile(payload) {
-  const { data } = await api.put('/users/me/provider', payload);
+  const { data } = await api.put('/users/me/provider', payload, { saved: 'provider' });
   return data.data;
 }
 

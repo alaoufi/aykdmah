@@ -46,3 +46,7 @@ export function csvToList(value, fallback = '') {
 // AYK-481: the administration's switches for «متصل / آخر ظهور» and «متاح للعمل» (both shown unless switched off).
 export const presenceOn = settings => ![false, 'false', 0, '0'].includes(settings?.presence_visible ?? true);
 export const availabilityOn = settings => ![false, 'false', 0, '0'].includes(settings?.availability_visible ?? true);
+
+// AYK-559: the group at the bottom of every page (clients and providers, visitors, copyright and version) shows
+// unless the administration hides it.
+export const footerStatsOn = settings => ![false, 'false', 0, '0'].includes(settings?.footer_stats_visible ?? true);

@@ -1,6 +1,7 @@
 const net = require('net');
 const { query, queryOne } = require('../config/database');
 const logger = require('../utils/logger');
+const { RIYADH_TODAY, riyadhDate } = require('../utils/riyadh');
 
 // AYK-550 (the owner: «صيانة دورية تفحص كل الكود: روابط مقطوعة، إحصائيات خطأ، بيانات ناقصة، تنظيف قاعدة البيانات، والتأكد من ربط كل الـAPI حتى OTP»).
 // Runs inside the server (the only place that sees the real data and the real settings) every day at 02:40 Riyadh time and when the
@@ -95,7 +96,7 @@ const LINKS = {
   },
   async visitor_tracking() {
     const row = await queryOne(`SELECT (SELECT COUNT(*) FROM visit_sessions WHERE started_at > CURRENT_TIMESTAMP - INTERVAL '1 day') AS sessions,
-      (SELECT COALESCE(SUM(visitors), 0) FROM visit_days WHERE day >= CURRENT_DATE - 1) AS counted`);
+      (SELECT COALESCE(SUM(visitors), 0) FROM visit_days WHERE day >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date - 1) AS counted`);
     if (num(row?.counted) >= 10 && num(row?.sessions) === 0) return result('fail', `عدّاد الزوار سجّل ${num(row.counted)} زائرًا ولم تُسجَّل أي زيارة في «مصادر الزوار»: التتبع لا يعمل.`);
     return result('ok', `مصادر الزوار تسجّل: ${num(row?.sessions)} زيارة خلال 24 ساعة.`);
   },
@@ -192,7 +193,7 @@ const CLEANUP = {
   'رموز التحقق الأخرى المنتهية (أقدم من يوم)': "DELETE FROM verification_otps WHERE COALESCE(consumed_at, expires_at) < CURRENT_TIMESTAMP - INTERVAL '1 day'",
   'عدّادات تحديد المعدل المنتهية': 'DELETE FROM auth_rate_limits WHERE reset_at < CURRENT_TIMESTAMP',
   'ذاكرة مواقع العناوين (أقدم من 60 يومًا)': "DELETE FROM ip_geo_cache WHERE resolved_at < CURRENT_TIMESTAMP - INTERVAL '60 days'",
-  'مشاهدات الصفحات اليومية (أقدم من يومين)': "DELETE FROM entity_views WHERE view_day < CURRENT_DATE - 2",
+  'مشاهدات الصفحات اليومية (أقدم من يومين)': "DELETE FROM entity_views WHERE view_day < (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date - 2",
   'إشعارات مقروءة (أقدم من 180 يومًا)': "DELETE FROM notifications WHERE is_read = 1 AND created_at < CURRENT_TIMESTAMP - INTERVAL '180 days'",
   'سجل استعمال التكاملات (أقدم من 180 يومًا)': "DELETE FROM api_usage_logs WHERE created_at < CURRENT_TIMESTAMP - INTERVAL '180 days'",
   'زيارات الزوار (أقدم من 13 شهرًا)': "DELETE FROM visit_sessions WHERE started_at < CURRENT_TIMESTAMP - INTERVAL '13 months'",
@@ -261,7 +262,7 @@ function start() {
   const check = async () => {
     const now = new Date(Date.now() + 3 * 3600 * 1000); // Riyadh, UTC+3 all year
     if (now.getUTCHours() < 2 || (now.getUTCHours() === 2 && now.getUTCMinutes() < 40)) return;
-    const last = await queryOne("SELECT 1 AS done FROM maintenance_runs WHERE trigger_by = 'schedule' AND (started_at AT TIME ZONE 'Asia/Riyadh')::date = (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Riyadh')::date").catch(() => ({ done: 1 }));
+    const last = await queryOne("SELECT 1 AS done FROM maintenance_runs WHERE trigger_by = 'schedule' AND " + riyadhDate('started_at') + " = " + RIYADH_TODAY).catch(() => ({ done: 1 }));
     if (!last) runOnce({ by: 'schedule' }).catch(err => logger.warn('Maintenance run failed:', err.message));
   };
   setTimeout(check, 3 * 60 * 1000).unref();

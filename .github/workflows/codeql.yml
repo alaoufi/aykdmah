@@ -2,12 +2,16 @@ name: CodeQL
 # AYK-497: GitHub's official code analysis (data flow and control flow) for the JavaScript of the server and the client.
 # Free for public repositories; on a private one it needs GitHub Code Security, so it is skipped there.
 on:
-  push:
-    branches: [claude/deploy-setup]
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   schedule:
     - cron: '23 3 * * 1'
   workflow_dispatch:
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
   security-events: write

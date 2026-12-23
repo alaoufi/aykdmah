@@ -4,6 +4,7 @@ const emailService = require('./emailService');
 const whatsappService = require('./whatsappService');
 const pushService = require('./pushService');
 const logger = require('../utils/logger');
+const { translate } = require('../utils/i18n');
 const { emitUser } = require('../utils/conversationEvents');
 
 const escapeHtml = value => String(value || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -78,8 +79,20 @@ async function notifyUser(userId, { type, title, body, data, link, channels = ['
   }
 }
 
+// AYK-564: a notice written in the reader's own language (their saved site language), from the texts of
+// utils/i18n (`titleKey`, `bodyKey`, with `vars`). `vars` may be a function of the language, for a word inside the text.
+async function notifyUserText(userId, { titleKey, bodyKey, vars, ...rest }) {
+  const lang = await require('./contentTranslation').readerLang(userId, 'ar');
+  const values = typeof vars === 'function' ? vars(lang) : vars;
+  return notifyUser(userId, {
+    ...rest,
+    title: titleKey ? translate(lang, titleKey, values) : rest.title,
+    body: bodyKey ? translate(lang, bodyKey, values) : rest.body,
+  });
+}
+
 async function broadcast(userIds, payload) {
   return Promise.all(userIds.map(uid => notifyUser(uid, payload)));
 }
 
-module.exports = { setIo, notifyUser, broadcast, PHONE_TYPES };
+module.exports = { setIo, notifyUser, notifyUserText, broadcast, PHONE_TYPES };

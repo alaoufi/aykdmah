@@ -42,13 +42,28 @@ const adminDetails = asyncHandler(async (req, res) => {
   if (!user) return notFound(res);
   const count = async (sql, params) => { try { return Number((await queryOne(sql, params))?.n) || 0; } catch (_) { return null; } };
   const isProvider = user.role === 'provider';
-  const provider = isProvider || Number(user.also_client) === 1 ? await providerProfessions.details(user.id) : { profile: null, professions: [], suggestions: [] };
+  const provider = isProvider || Number(user.also_client) === 1 ? await providerProfessions.details(user.id, req.lang) : { profile: null, professions: [], suggestions: [] };
   const activity = {
     requests: await count('SELECT COUNT(*) AS n FROM requests WHERE client_id = ? AND deleted_at IS NULL', [user.id]),
     offers: isProvider ? await count('SELECT COUNT(*) AS n FROM offers WHERE provider_id = ?', [user.id]) : null,
   };
   const profile = provider.profile ? pick(provider.profile, ['business_name', 'bio', 'experience_years', 'service_radius_km', 'verification_status', 'rating_avg', 'rating_count', 'completed_orders', 'hourly_rate']) : null;
   return success(res, { user, provider: { profile, professions: provider.professions, suggestions: provider.suggestions }, activity });
+});
+
+// PUT /api/users/:id/professions { service_ids } — the administration sets a provider's professions and services (AYK-555, the owner:
+// «في الإدارة المستخدمين تعديل المهنة لمقدم الخدمة»). The same checks as the provider's own choice: real, active services, at least one.
+const setProfessions = asyncHandler(async (req, res) => {
+  const user = await queryOne('SELECT id, role FROM users WHERE id = ? AND deleted_at IS NULL', [req.params.id]);
+  if (!user) return notFound(res);
+  if (user.role !== 'provider') return error(res, req.t('invalid_data'), 400);
+  const picked = await validateProviderServices({ service_ids: req.body?.service_ids, any_category: true }, {}, { required: true, message: req.t('provider_services_required') });
+  const existing = await queryOne('SELECT id FROM provider_profiles WHERE user_id = ?', [user.id]);
+  if (existing) await query('UPDATE provider_profiles SET category_id = ?, service_ids = ? WHERE user_id = ?', [picked.category_id, JSON.stringify(picked.service_ids), user.id]);
+  else await query('INSERT INTO provider_profiles (user_id, category_id, service_ids) VALUES (?, ?, ?)', [user.id, picked.category_id, JSON.stringify(picked.service_ids)]);
+  await query(`INSERT INTO activity_logs (user_id, action, entity_type, entity_id, description, ip_address, user_agent) VALUES (?, 'user_professions_update', 'user', ?, ?, ?, ?)`,
+    [req.user.id, user.id, `services: ${picked.service_ids.join(',')}`.slice(0, 250), req.ip || null, String(req.get('user-agent') || '').slice(0, 250) || null]).catch(() => {});
+  return success(res, await providerProfessions.details(user.id, req.lang), req.t('settings_updated'));
 });
 
 const getOne = asyncHandler(async (req, res) => {
@@ -80,6 +95,8 @@ const getOne = asyncHandler(async (req, res) => {
   }
   // The numbers the provider chose to show to everyone (AYK-314).
   if (provider) Object.assign(provider, publicContact(rawProvider));
+  // AYK-555 (the owner: «فصل الاسم عن المهنة»): the professions, apart from the name, on the provider's page.
+  if (provider) provider.professions = await providerProfessions.publicList(user.id).catch(() => []);
   // AYK-377: the description in the reader's language too (the whole text on this page).
   if (provider && rawProvider) { const { bio_translated } = bioFor(rawProvider, readerOf(req), BIO_MAX); if (bio_translated) provider.bio_translated = bio_translated; else delete provider.bio_translated; }
   return success(res, { user, provider });
@@ -392,6 +409,11 @@ const changeRole = asyncHandler(async (req, res) => {
     }
   }
 
+  // AYK-555 (the owner: «فصل الاسم عن المهنة عند التسجيل»): the provider's name comes with the profession step, as its own field.
+  const nameGiven = req.body.full_name !== undefined && req.body.full_name !== null;
+  const fullName = nameGiven && typeof req.body.full_name === 'string' ? req.body.full_name.trim() : '';
+  if (nameGiven && (fullName.length < 2 || fullName.length > 150)) return error(res, req.t('invalid_data'), 400);
+
   const { transaction } = require('../config/database');
   await transaction(async conn => {
     if (target === 'client') {
@@ -401,6 +423,7 @@ const changeRole = asyncHandler(async (req, res) => {
       return;
     }
     await conn.execute(`UPDATE users SET role = 'provider', also_client = ? WHERE id = ?`, [target === 'both' ? 1 : 0, user.id]);
+    if (nameGiven) await conn.execute('UPDATE users SET full_name = ? WHERE id = ?', [fullName, user.id]);
     if (!profile) return;
     const [[row]] = await conn.query('SELECT id FROM provider_profiles WHERE user_id = ?', [user.id]);
     const values = [profile.location_mode, profile.fixed_latitude, profile.fixed_longitude, profile.category_id ?? null,
@@ -433,6 +456,7 @@ const uploadAvatar = asyncHandler(async (req, res) => {
 
 module.exports = {
   adminDetails,
+  setProfessions,
   uploadAvatar,
   changeRole,
   list, getOne, updateMe, setLanguage, updateProvider, getProviderReviews,

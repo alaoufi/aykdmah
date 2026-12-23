@@ -446,7 +446,7 @@ const myMarket = asyncHandler(async (req, res) => {
     return { category_id: id, competitors: competitors.get(id).size, open_now: Number(r.open_now) || 0,
       requesters_30d: Number(r.requesters_30d) || 0, requests_30d: Number(r.requests_30d) || 0 };
   });
-  return success(res, { areas: areas.length, requesters_in_area: residents, categories });
+  return success(res, { areas: areas.length, whole_city: !covered.length, requesters_in_area: residents, categories });
 });
 
 // AYK-399 (the owner: «يعرض طلبه ولا يظهر لمقدمي الخدمة»). How many providers see this request on

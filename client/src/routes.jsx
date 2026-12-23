@@ -15,6 +15,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const OpportunitiesPage = lazy(() => import('./pages/ServicesPage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
 const CreateRequestPage = lazy(() => import('./pages/CreateRequestPage'));
 const RequestDetailsPage = lazy(() => import('./pages/RequestDetailsPage'));
 const ChatPage = lazy(() => import('./pages/ChatPage'));
@@ -207,6 +208,8 @@ export default function AppRoutes() {
           <Route path="/delete-account" element={<DeleteAccountPage />} />
           <Route path="/terms" element={<PolicyPage kind="terms" />} />
           <Route path="/guide" element={<GuidePage />} />
+          {/* AYK-576: the home search's results (a profession's providers and open requests), for everyone. */}
+          <Route path="/search" element={<SearchPage />} />
           <Route path="/providers/map" element={<ProvidersMapPage />} />
           <Route path="/payments/test/:id" element={<Protected><TestCheckoutPage /></Protected>} />
           <Route path="/providers/:id" element={<ProviderProfilePage />} />

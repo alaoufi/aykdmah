@@ -94,6 +94,35 @@ if (process.env.AYK_UI_TEXTS_TEST !== '1') {
     } finally { translationService.translate = original; }
   });
 
+  test('AYK-552: a hidden line is listed for every language and shown again when un-hidden; the text is kept', async () => {
+    const key = 'footer.branch_of_before';
+    assert.deepEqual((await api('/admin/texts/hidden', editor)).data, []);
+    await api('/admin/texts', editor, 200, 'PUT', { lang: 'ar', key, value: 'نص معدّل' });
+    await api('/admin/texts/hidden', editor, 200, 'PUT', { key, hidden: true });
+    await api('/admin/texts/hidden', editor, 200, 'PUT', { key, hidden: true }); // twice: still one row
+    assert.deepEqual((await api('/admin/texts/hidden', editor)).data, [key]);
+    for (const code of ['ar', 'en', 'tr']) assert.deepEqual((await api(`/texts/${code}`, null)).data.__hidden, [key]);
+    assert.equal((await api('/texts/ar', null)).data[key], 'نص معدّل', 'the edited text is kept while hidden');
+    assert.ok(await db.queryOne("SELECT id FROM activity_logs WHERE user_id = ? AND action = 'ui_text_hide'", [editor.id]));
+    await api('/admin/texts/hidden', editor, 200, 'PUT', { key, hidden: false });
+    assert.deepEqual((await api('/admin/texts/hidden', editor)).data, []);
+    assert.equal((await api('/texts/en', null)).data.__hidden, undefined);
+    assert.ok(await db.queryOne("SELECT id FROM activity_logs WHERE user_id = ? AND action = 'ui_text_show'", [editor.id]));
+    await api('/admin/texts/reset', editor, 200, 'POST', { lang: 'ar', key });
+  });
+
+  test('AYK-552: only admins with the texts permission can hide a line, and invalid input is refused', async () => {
+    const body = { key: 'footer.branch_of_before', hidden: true };
+    await api('/admin/texts/hidden', null, 401, 'PUT', body);
+    await api('/admin/texts/hidden', client, 403, 'PUT', body);
+    await api('/admin/texts/hidden', otherAdmin, 403, 'PUT', body);
+    await api('/admin/texts/hidden', otherAdmin, 403);
+    for (const bad of [{ key: 'footer', hidden: true }, { key: 'a.b;drop', hidden: true }, { key: 'footer.x', hidden: 'yes' }, { key: 'footer.x' }, {}]) {
+      await api('/admin/texts/hidden', editor, 400, 'PUT', bad);
+    }
+    assert.deepEqual((await api('/admin/texts/hidden', editor)).data, []);
+  });
+
   test('only admins with the texts permission can change texts, and invalid input is refused', async () => {
     const body = { lang: 'ar', key: 'common.brand', value: 'اسم' };
     await api('/admin/texts', null, 401, 'PUT', body);
@@ -111,5 +140,36 @@ if (process.env.AYK_UI_TEXTS_TEST !== '1') {
     ]) await api('/admin/texts', editor, 400, 'PUT', bad);
     await api('/texts/xx', null, 400);
     assert.deepEqual((await api('/texts/ar', null)).data, {});
+  });
+  // AYK-563: the server's own messages and notifications are part of «نصوص الموقع» too.
+  test('a server message edited in the site texts is what the site answers with, per language, and resetting restores it', async () => {
+    const builtIn = (await api('/admin/texts/server', editor)).data;
+    assert.equal(builtIn['server.invalid_data'], 'بيانات غير صحيحة');
+    assert.ok(builtIn['server.notif_new_message_title'], 'notifications are listed');
+    assert.ok(builtIn['app.callAnswer'], 'the phone app texts are listed');
+    assert.ok(Object.keys(builtIn).length > 250, String(Object.keys(builtIn).length));
+    await api('/admin/texts/server', client, 403);
+    await api('/admin/texts/server', otherAdmin, 403);
+    const said = async (lang = 'ar') => (await (await fetch(`${base}/texts/xx`, { headers: { 'Accept-Language': lang } })).json()).message;
+    assert.equal(await said(), 'بيانات غير صحيحة');
+    await api('/admin/texts', editor, 200, 'PUT', { lang: 'ar', key: 'server.invalid_data', value: 'القيمة غير مقبولة' });
+    assert.equal(await said(), 'القيمة غير مقبولة');
+    assert.equal(await said('en'), 'Invalid data', 'another language keeps its own text');
+    // the visitor's site texts do not carry the server's lines
+    assert.deepEqual((await api('/texts/ar', null)).data, {});
+    // the phone app's texts follow the same edit
+    const { appTexts } = require('../utils/i18n');
+    await api('/admin/texts', editor, 200, 'PUT', { lang: 'ar', key: 'app.callAnswer', value: 'أجب' });
+    assert.equal(appTexts('ar').callAnswer, 'أجب');
+    assert.equal(appTexts('en').callAnswer, 'Answer');
+    // another copy of the server reads the edits from the database
+    require('../utils/i18n').setTextOverrides({});
+    assert.equal(await said(), 'بيانات غير صحيحة');
+    assert.equal(await require('../controllers/uiTextController').loadServerOverrides(), 2);
+    assert.equal(await said(), 'القيمة غير مقبولة');
+    await api('/admin/texts/reset', editor, 200, 'POST', { lang: 'ar', key: 'server.invalid_data', all_languages: true });
+    await api('/admin/texts/reset', editor, 200, 'POST', { lang: 'ar', key: 'app.callAnswer', all_languages: true });
+    assert.equal(await said(), 'بيانات غير صحيحة');
+    assert.equal(appTexts('ar').callAnswer, builtIn['app.callAnswer']);
   });
 }

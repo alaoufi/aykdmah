@@ -30,6 +30,7 @@ import EmptyState from '../../components/admin/EmptyState';
 import ConfirmDialog from '../../components/admin/AdminConfirmDialog';
 import Modal from '../../components/admin/AdminModal';
 import { InfoButton, InfoPanel } from '../../components/common/InfoTip';
+import { matchesSearch } from '../../utils/searchText';
 
 // Drill-down: country -> region -> city. Drag-and-drop reorders each
 // level. Tap a row to drill in; the back arrow returns one level up.
@@ -565,8 +566,7 @@ function DistrictsPanel({ city, onMsg, onReady, initialSearch, onSearchChange })
   useEffect(load, [city.id]);
 
   const shown = useMemo(() => {
-    const q = search.trim().toLocaleLowerCase();
-    return q ? items.filter((d) => `${d.name_ar} ${d.name_en || ''}`.toLocaleLowerCase().includes(q)) : items;
+    return items.filter(d => matchesSearch(search, d.name_ar, d.name_en)); // AYK-566
   }, [items, search]);
 
   const openCreate = () => { captureModalScroll(); setEditing(null); setForm({ name_ar: '', name_en: '' }); setFieldErrors({}); setEditOpen(true); };

@@ -255,7 +255,7 @@ export default function AdminCategoriesPage() {
               {expanded && (
                 <div className="px-3 pb-2.5 animate-[slideDown_.18s_ease]">
                   {canManageServices && <button type="button" onClick={() => setServiceEditor({ category: c, service: null })}
-                    className="btn btn-primary btn-sm mb-1.5">+ {t('admin.services')}</button>}
+                    className="btn btn-primary btn-sm mb-1.5" data-testid="add-sub-service">➕ إضافة خدمة فرعية</button>}
                   {loadingCat === c.id ? (
                     <div className="space-y-1">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-8 rounded-card bg-slate-50 animate-pulse" />)}</div>
                   ) : !services || services.length === 0 ? (
@@ -300,6 +300,15 @@ export default function AdminCategoriesPage() {
       >
         <form noValidate id="AdminCategoriesPage-form" onSubmit={onSave} className="space-y-3">
           {formError && <div className="px-3 py-2 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[13px]">{formError}</div>}
+          {/* AYK-556 (the owner: «في المهن كيف أضيف مهنة فرعية»): a profession's sub-professions are its services; here is the way to add one. */}
+          {editing && canManageServices && (
+            <div className="rounded-card border border-slate-200 bg-slate-50 px-3 py-2 space-y-1.5" data-testid="category-sub-services">
+              <div className="text-[12.5px] font-bold text-slate-700">المهن الفرعية (الخدمات) تحت هذه المهنة: {Number(editing.services_count) || 0}</div>
+              <div className="text-[12px] text-slate-600">مثال: تحت «نقل عفش» خدمة «نقل أثاث». تُضاف الخدمة الفرعية هنا وتتبع هذه المهنة.</div>
+              <button type="button" className="btn btn-primary btn-sm" data-testid="category-add-sub-service"
+                onClick={() => { setEditOpen(false); setServiceEditor({ category: editing, service: null }); }}>➕ إضافة خدمة فرعية</button>
+            </div>
+          )}
           <Field label={t('admin.category_name_ar')} hint={HELP.name_ar.short} info={HELP.name_ar.info} error={fieldErrors.name_ar} value={form.name_ar} onChange={(v) => updateForm({ ...form, name_ar: v })} required />
           <div className="px-3 py-2 rounded-card bg-info-soft text-info text-[12px]">
             🌐 سيُترجم الاسم والوصف تلقائيًا إلى كل لغات الموقع عند الحفظ.

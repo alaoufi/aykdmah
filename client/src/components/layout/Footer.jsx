@@ -1,16 +1,25 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StoreBadges from '../home/StoreBadges';
-import usePublicSettings, { subscriptionsOn } from '../../hooks/usePublicSettings';
+import usePublicSettings, { subscriptionsOn, footerStatsOn } from '../../hooks/usePublicSettings';
 import AdSlot from '../ads/AdSlot';
-import AdminPanelLink from './AdminPanelLink';
 import VisitorCounter from './VisitorCounter';
+import MemberCounts from './MemberCounts';
 import SupportWhatsApp from '../support/SupportWhatsApp';
+import { isHiddenText } from '../../i18n';
+import { useAuth } from '../../hooks/useAuth';
+import { canRequestService } from '../../utils/canRequest';
 
 export default function Footer() {
   const { t } = useTranslation();
   const { settings } = usePublicSettings();
+  const { user } = useAuth();
+  // AYK-572: a provider-only account is sent from the requester's pages to its dashboard, so the footer
+  // offers it the dashboard as home and no «اطلب الآن»; «إنشاء حساب» is for visitors only.
+  const requester = !user || canRequestService(user);
   const year = new Date().getFullYear();
+  // AYK-560: the visitors switch (visitors_public) hides the group too, for everyone, as the owner expects of it.
+  const showStats = footerStatsOn(settings) && ![false, 'false', 0, '0'].includes(settings?.visitors_public ?? true);
   const contacts = [settings.support_phone, settings.support_email].filter(Boolean);
   // «للاستفسار» with the support WhatsApp number from the admin settings (AYK-214).
   const inquiry = String(settings.support_whatsapp || '').trim();
@@ -19,10 +28,10 @@ export default function Footer() {
     {
       title: t('footer.links'),
       links: [
-        { to: '/', label: t('nav.home') },
-        { to: '/services', label: t('nav.services') },
+        { to: requester ? '/' : '/provider', label: t('nav.home') },
+        ...(requester ? [{ to: '/services', label: t('nav.services') }] : []),
         { to: '/providers/map', label: t('map.nav_link') },
-        { to: '/requests/new', label: t('nav.order_now') },
+        ...(requester ? [{ to: '/requests/new', label: t('nav.order_now') }] : []),
         { to: '/chat', label: t('nav.chat') },
         { to: '/profile', label: t('nav.profile') },
       ],
@@ -30,7 +39,7 @@ export default function Footer() {
     {
       title: t('auth.role_provider'),
       links: [
-        { to: '/register?role=provider', label: t('nav.register') },
+        ...(user ? [] : [{ to: '/register?role=provider', label: t('nav.register') }]),
         ...(subscriptionsOn(settings) ? [{ to: '/provider/subscription', label: t('nav.subscription') }] : []),
       ],
     },
@@ -52,7 +61,7 @@ export default function Footer() {
         {/* AYK-341 (the owner): no logo here (it is in the bar at the top), the app downloads instead,
             and the links in columns side by side with the lines close together. */}
         <div className="grid grid-cols-3 md:grid-cols-12 gap-x-4 gap-y-6 md:gap-10">
-          {cols.map((c, i) => (
+          {cols.filter(c => c.links.length).map((c, i) => (
             <div key={i} className="md:col-span-2 min-w-0">
               <div className="text-white font-bold text-[14px] mb-2">{c.title}</div>
               <ul className="flex flex-col gap-1">
@@ -85,25 +94,30 @@ export default function Footer() {
 
         <div className="mt-6 pt-4 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-3 text-[12px] text-white/55">
           <div>
-            <div className="mb-1">
+            {/* AYK-552: the whole line (its text and the link) goes when the owner hides it in «نصوص الموقع». */}
+            {!isHiddenText(t('footer.branch_of_before')) && <div className="mb-1" data-testid="footer-branch-line">
               {t('footer.branch_of_before')} <a href="https://trbhh.sa" target="_blank" rel="noopener" className="text-white/80 hover:text-white underline font-bold">{t('footer.parent_site')}</a>
-            </div>
-            <VisitorCounter className="mb-1 text-white/70" />
+            </div>}
+            {/* AYK-559 (the owner: «كل هذه المجموعة تخفى مع مفتاح»): one admin switch (footer_stats_visible) hides the whole
+                group for everyone: the counts, the visitors counter, the copyright and the version. Visits are still
+                counted while it is hidden (the counter stays mounted and only draws nothing). */}
+            {showStats && <MemberCounts className="mb-1 text-white/70" />}
+            <VisitorCounter className="mb-1 text-white/70" hidden={!showStats} />
+            {showStats && <span data-testid="footer-copyright">
             © {year} {t('common.brand')}. {t('footer.all_rights_reserved')}.
+            </span>}
+            {/* AYK-562 (the owner: «رقم الإصدار ضروري يظهر»): the version always shows, also while the group is hidden. */}
             {/* The deployed release (commit and date), set by deploy/setup-server.sh. */}
             {import.meta.env.VITE_APP_VERSION && (
-              <span className="ms-2 text-white/40 text-[11px]" data-testid="app-version">
-                · {t('footer.version')} <span dir="ltr" title={import.meta.env.VITE_APP_BUILD || undefined}>{import.meta.env.VITE_APP_VERSION}</span>
+              <span className={`${showStats ? 'ms-2 ' : ''}text-white/40 text-[11px]`} data-testid="app-version">
+                {showStats ? '· ' : ''}{t('footer.version')} <span dir="ltr" title={import.meta.env.VITE_APP_BUILD || undefined}>{import.meta.env.VITE_APP_VERSION}</span>
                 {/* One number for everyone, the site's (owner's decision, AYK-284): what people use is the
                     site, on the web and inside the Android and iPhone apps alike, and it changes with every
                     release without the stores. The app's own number stays in the admin devices log. */}
               </span>
             )}
           </div>
-          <div className="flex items-center gap-4">
-            {/* Only accounts with admin rights see the admin link (AYK-210); /admin/login stays reachable by its address. */}
-            <AdminPanelLink className="text-white/75 hover:text-white transition bg-transparent border-0 p-0 cursor-pointer" />
-          </div>
+          {/* AYK-560 (the owner: «اخفي الادارة ليس مكانها»): no admin link in the footer; it stays in the account menu and the profile page. */}
         </div>
       </div>
     </footer>

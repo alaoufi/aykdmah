@@ -37,7 +37,8 @@
     "kilometer_short": "km",
     "scroll_left": "Sola kaydır",
     "scroll_right": "Sağa kaydır",
-    "more_info": "Açıklama"
+    "more_info": "Açıklama",
+    "page_n": "Sayfa {{page}}"
   },
   "nav": {
     "home": "Ana sayfa",
@@ -240,7 +241,16 @@
     "pick_clear": "Temizle",
     "guest_none_requests": "Bu seçim için şu an açık talep yok.",
     "guest_none_providers": "Bu seçim için şu an hizmet veren yok.",
-    "guest_show_all": "Tümünü göster"
+    "guest_show_all": "Tümünü göster",
+    "popular_1": "Tesisat",
+    "popular_2": "Elektrik",
+    "popular_3": "Bahçe temizliği",
+    "default_ad_title": "Hizmet platformuna hoş geldiniz",
+    "default_ad_description": "Her türlü yerel hizmeti hızlı ve kolayca isteyin",
+    "requests_similar_title": "Sizinkine benzer talepler",
+    "requests_similar_area_title": "Bölgenizde sizinkine benzer talepler",
+    "board_none_now": "Şu an eşleşen talep yok.",
+    "recent_none_all": "Bu dönemde henüz anlaşma yok. Daha uzun bir dönem deneyin."
   },
   "location": {
     "country": "Ülke",
@@ -411,10 +421,11 @@
     "send_code_button": "Doğrulama kodunu telefonuma gönder",
     "code_confirm": "Kodu onayla",
     "who_are_you": "Hizmet arayan mısınız, hizmet veren mi?",
-    "own_profession_label": "Mesleğimi bulamadım? Buraya yazın",
-    "own_profession_send": "Gönder",
+    "provider_name_label": "Adınız",
+    "provider_name_hint": "Yalnızca adınızı yazın. Mesleğinizi aşağıdaki listeden seçin.",
     "own_profession_message": "Mesleğim listede yok, lütfen ekleyin: {{name}}",
-    "sms_otp": "Doğrulama kodunuz: {{code}}\nBu kodu kimseyle paylaşmayın\ntrbhh.sa"
+    "sms_otp": "Doğrulama kodunuz: {{code}}\nBu kodu kimseyle paylaşmayın\ntrbhh.sa",
+    "complete_registration": "Kaydı tamamla"
   },
   "request": {
     "create_title": "Yeni talep oluştur",
@@ -468,7 +479,7 @@
     "contact_owner": "Talep sahibiyle iletişime geç",
     "contact_hint": "Burada fiyat teklifi yok: talep sahibiyle iletişime geçin, fiyat ve randevuda sohbetten anlaşın.",
     "join_reminder": "Ay Khidma avantajlarından yararlanmak için bizimle kayıt olun",
-    "matching_title": "Yakınınızda şu an çalışan hizmet verenler",
+    "matching_title": "Talebinize yakın, şu an çalışan hizmet verenler",
     "contacts_title": "İletişime geçtiğiniz hizmet verenler",
     "agreed": "Anlaştık",
     "manage_title": "Bu talebi yönet",
@@ -520,7 +531,8 @@
     "flow_confirm_yes": "Bittiğini onaylıyorum",
     "flow_asked_provider": "Hizmet verene şimdi işin bitip bitmediği soruluyor",
     "flow_blocked_q": "Tamamlanmayı engelleyen sorunlar neler?",
-    "flow_blocked_ph": "Sorunu kısaca yazın…"
+    "flow_blocked_ph": "Sorunu kısaca yazın…",
+    "location_saved_to_account": "Talebinizin konumu hesabınıza kaydedildi"
   },
   "offer": {
     "submit_title": "Fiyat teklifi ver",
@@ -628,14 +640,24 @@
     "forgot_current_password": "Mevcut şifrenizi mi unuttunuz? Telefonunuza gelen kodla kurtarın",
     "change_password_save": "Yeni şifreyi kaydet",
     "password_changed_here": "Şifre değiştirildi. Bu cihazda oturumunuz açık kaldı; diğer cihazlarda oturum kapandı.",
-    "saved_toast": "Kaydedildi",
+    "saved_toast": "Başarıyla kaydedildi",
     "missing_title": "Lütfen şunları tamamlayın",
     "missing_region": "Bölgeyi seçin",
     "missing_city": "Şehri seçin",
     "missing_district": "Mahalleyi seçin",
     "not_saved": "Kaydedilmedi",
     "area_first_hint": "Önce bölgenizi ve şehrinizi seçin; mahalleleri görünsün ve hizmet alanınızı onlardan seçin.",
-    "area_first_save": "Bölgemi ve şehrimi kaydet"
+    "area_first_save": "Bölgemi ve şehrimi kaydet",
+    "saved_what": "{{what}} başarıyla kaydedildi",
+    "not_saved_check": "Değişikliğin kaydedildiği doğrulanamadı, bu yüzden kaydedilmedi. Tekrar deneyin; sürerse destekle iletişime geçin.",
+    "nothing_to_save": "Yeni değişiklik yok. Bilgileriniz olduğu gibi kayıtlı.",
+    "location_captured_save": "Konumunuz bulundu, henüz kaydedilmedi. Hesabınızda tutmak için «Kaydet»e dokunun.",
+    "location_unsaved": "Yeni konum henüz kaydedilmedi. «Kaydet»e dokunun.",
+    "unsaved_title": "Değişiklikler kaydedilmedi",
+    "unsaved_message": "Bu sayfada henüz kaydedilmemiş değişiklikler var. Şimdi çıkarsanız kaybolur.",
+    "unsaved_leave": "Kaydetmeden çık",
+    "unsaved_stay": "Kal ve kaydet",
+    "photo_removed": "Fotoğrafınız kaldırıldı"
   },
   "chat": {
     "title": "Sohbetler",
@@ -776,7 +798,9 @@
     "delete_for_me_body": "Mesaj yalnızca sizin ekranınızdan kaldırılır. Karşı taraf görmeye devam eder ve yönetim anlaşmazlık durumu için saklar.",
     "message_was_deleted": "Bu mesaj silindi",
     "you_deleted_message": "Bu mesajı sildiniz",
-    "delete_choice_body": "“Herkesten sil”: sizden ve karşı taraftan kaldırılır, yerinde “Bu mesaj silindi” kalır.\n“Benden sil”: yalnızca sizin ekranınızdan.\nHer iki durumda da yönetim anlaşmazlık için saklar."
+    "delete_choice_body": "“Herkesten sil”: sizden ve karşı taraftan kaldırılır, yerinde “Bu mesaj silindi” kalır.\n“Benden sil”: yalnızca sizin ekranınızdan.\nHer iki durumda da yönetim anlaşmazlık için saklar.",
+    "search_none": "Aramanız için sonuç yok.",
+    "pick_conversation": "Listeden bir sohbet seçin."
   },
   "tracking": {
     "title": "Canlı izleme",
@@ -886,6 +910,7 @@
     "venue_point_set": "Hizmet yeri belirlendi:",
     "venue_point_required": "Hizmet yerinizi haritada belirleyin ya da «Sabit bir yerim yok, müşteriye ben giderim» seçeneğini seçin.",
     "professions": "Verdiğiniz meslekler",
+    "profession_line_label": "Meslek",
     "professions_hint": "Bir veya daha fazla meslek seçin; hizmetleri otomatik seçilir. Vermediklerinizi kaldırmak için «Hizmetler»e dokunun.",
     "professions_required": "En az bir meslek seçin.",
     "edit_services": "Hizmetler",
@@ -1047,7 +1072,9 @@
     "lots_messages": "{{count}} yeni mesaj",
     "pair_new": "2 yeni bildirim",
     "few_new": "{{count}} yeni bildirim",
-    "lots_new": "{{count}} yeni bildirim"
+    "lots_new": "{{count}} yeni bildirim",
+    "mark_read_action": "Okundu olarak işaretle",
+    "unread_count": "Okunmamış: {{count}}"
   },
   "admin": {
     "panel": "Yönetim paneli",
@@ -1811,6 +1838,8 @@
     "visitors_today": "Bugünkü ziyaretçiler",
     "visitors_total": "Toplam ziyaretçi",
     "visitors_online": "Şu an çevrimiçi",
+    "members_clients": "Hizmet alanlar",
+    "members_providers": "Hizmet verenler",
     "sbc_title": "Suudi İş Merkezi tarafından doğrulandı",
     "sbc_number": "Sertifika no.",
     "sbc_verified_store": "Doğrulanmış mağaza"
@@ -2160,7 +2189,9 @@
     "mobile_provider": "Müşterinin konumuna gider",
     "show_location": "Konumu göster",
     "location_private": "Hizmet verenin tam konumu gizlidir. Talep kabul edildikten sonra paylaşım izinlerine göre görünür.",
-    "nav_link": "Harita"
+    "nav_link": "Harita",
+    "no_providers_available": "Bu alanda şu an müsait kimse yok. Herkesi görmek için «Şimdi müsait»i kapatın.",
+    "no_providers_category": "Bu alanda bu meslekte hizmet veren yok. Daha geniş bir alan ya da tüm meslekleri deneyin."
   },
   "calls": {
     "title": "Arama",
@@ -2474,8 +2505,9 @@
     "failed": "İşlem tamamlanamadı. Tekrar deneyin."
   },
   "opportunities": {
-    "matching": "Bana uygun",
-    "all": "Tüm talepler"
+    "matching": "Mesleğim ve bölgem",
+    "all": "Tüm talepler",
+    "chosen_filter": "Seçiminize göre: {{names}}"
   },
   "availability": {
     "title": "Müsaitlik ve çalışma saatleri",
@@ -2621,7 +2653,9 @@
     "iphone_hint": "iPhone'da: Paylaş düğmesine, ardından «Ana Ekrana Ekle»ye dokunun, «Ay Khidma»yı yeni simgeden açın ve bildirimi hesabınızdan etkinleştirin.",
     "banner": "Site kapalı olsa bile bir müşteri veya hizmet veren aradığında cihazınızın çalması için arama bildirimini etkinleştirin.",
     "later": "Daha sonra",
-    "no_service": "Cihazınız site kapalıyken anlık bildirimleri desteklemiyor (örneğin Google hizmetleri olmayan Huawei telefonlar). Site açıkken bildirimleri ve aramaları site içinde alırsınız."
+    "no_service": "Cihazınız site kapalıyken anlık bildirimleri desteklemiyor (örneğin Google hizmetleri olmayan Huawei telefonlar). Site açıkken bildirimleri ve aramaları site içinde alırsınız.",
+    "enabled_ok": "Bildirimler başarıyla açıldı",
+    "not_allowed_yet": "Bildirimler henüz açık değil. Düğmeye yeniden dokunun ve tarayıcı penceresinde «İzin ver»i seçin."
   },
   "for_you": {
     "your_area": "Bölgeniz: {{area}}",
@@ -2659,20 +2693,27 @@
     "city_none_now": "Şu an ne mahallenizde ne de {{city}} şehrinde müsait kimse yok.",
     "request_and_we_alert": "Talebinizi yayınlayın, hizmet verenler müsait olur olmaz haber vereceğiz.",
     "city_box_title": "{{city}} şehrinde hizmet veren herkes ({{count}})",
-    "city_box_hint": "Biri mahallenize hizmet vermeyi kabul edebilir, doğrudan iletişime geçin."
+    "city_box_hint": "Biri mahallenize hizmet vermeyi kabul edebilir, doğrudan iletişime geçin.",
+    "providers_all_title": "Tüm hizmet verenler",
+    "providers_similar_title": "İhtiyacınıza uygun hizmet verenler",
+    "providers_similar_area_title": "Bölgenizde ihtiyacınıza uygun hizmet verenler",
+    "none_available_now": "Şu an müsait kimse yok. Herkesi görün ve dilediğinize yazın; müsait olunca yanıt verir.",
+    "show_all_providers": "Herkesi göster"
   },
   "market": {
     "title": "Bölgenizdeki pazar",
     "hint": "Mesleklerinizde, hizmet verdiğiniz mahallelerin ({{count}}) sayıları",
     "requesters_in_area": "Bölgenizde kayıtlı müşteri",
-    "open_now": "Mesleğinizde şu an açık talep",
+    "open_now": "mesleğinizde ve bölgenizde şu an açık talep",
     "requesters_30d": "Son 30 günde mesleğinizde hizmet isteyen müşteri",
     "competitors": "Mesleğinizde ve bölgenizde başka hizmet veren",
     "open_now_short": "Şu an açık",
     "requests_30d_short": "30 günlük talepler",
     "competitors_short": "Rakipler",
     "setup_hint": "Pazar sayılarınızı görmek için profilinizde mesleğinizi ve hizmet verdiğiniz mahalleleri tamamlayın.",
-    "requesters_note": "Hizmet verdiğiniz mahallelerde kayıtlı müşteri sayısı. Gizlilikleri için adlarını göstermeyiz; talepleri yayınlanır yayınlanmaz «Mesleğimin talepleri» bölümüne gelir."
+    "requesters_note": "Hizmet verdiğiniz mahallelerde kayıtlı müşteri sayısı. Gizlilikleri için adlarını göstermeyiz; talepleri yayınlanır yayınlanmaz «Mesleğimin talepleri» bölümüne gelir.",
+    "hint_city": "Mesleklerinizde şehrinizin sayıları",
+    "requesters_30d_note": "Son 30 günde bölgenizde mesleğinizden hizmet isteyenler, talebin durumu ne olursa olsun. Açık olanlar «Mesleğimin talepleri» bölümünde."
   },
   "work": {
     "title": "İş ayarlarım",
@@ -2723,7 +2764,11 @@
     "alerts_ask": "Size uygun bir talep geldiğinde hatırlatılmak ister misiniz?",
     "alerts_yes": "Evet, hatırlat",
     "alerts_on": "Hatırlatma açık: mesleğinizde ve bölgenizde bir talep gelir gelmez, çalışma saatleriniz dışında bile, sahibine nasıl ulaşacağınızla birlikte bildirim alırsınız.",
-    "alerts_stop": "Hatırlatmayı durdur"
+    "alerts_stop": "Hatırlatmayı durdur",
+    "requests_title_profession": "Mesleğinizdeki talepler",
+    "requests_title_area": "Bölgenizdeki talepler",
+    "requests_count": "Talepler: {{count}}",
+    "previous_clients_none_found": "Aramanızla eşleşen müşteri yok."
   },
   "requester": {
     "all_professions": "Tüm meslekler",
@@ -2780,7 +2825,8 @@
     "details_label": "Talep ayrıntıları",
     "details_ph": "İhtiyacınızı ayrıntılı yazın: sorun, ölçü, uygun zaman…",
     "details_hint": "Hizmet veren talebi açtığında otomatik olarak onun diline çevrilir.",
-    "publish_note": "Tüm ayrıntıları şimdi yazmanız gerekmez: hizmet verenle iletişimde anlatabilir, sesinizle kaydedebilir ya da «Talep ayrıntıları»na yazabilirsiniz."
+    "publish_note": "Tüm ayrıntıları şimdi yazmanız gerekmez: hizmet verenle iletişimde anlatabilir, sesinizle kaydedebilir ya da «Talep ayrıntıları»na yazabilirsiniz.",
+    "stat_total_plain": "Hizmet veren: {{count}}"
   },
   "subrules": {
     "title": "Aylık aboneliğin uygulandığı yerler",
@@ -2836,7 +2882,7 @@
     "microphone": "Mikrofon",
     "notifications": "Bildirimler",
     "allow": "Tümüne izin ver",
-    "location": "Konum",
+    "location": "Konum izni",
     "camera": "Kamera",
     "bar": "Mesajların ve aramaların çalışması için siteye konum, mikrofon, kamera ve bildirim izni verin.",
     "blocked": "Tarayıcı bu izni daha önce engelledi ve tekrar sormayacak. Üstte aykdmh.sa yanındaki 🔒 simgesine dokunun ← «İzinler» ← «İzin ver» yapın, sonra «Tümüne izin ver»e dokunun.",
@@ -3216,11 +3262,70 @@
     "support_visitor": "Merhaba, Ay Khidma teknik desteğine ulaşıyorum."
   },
   "profession_suggest": {
-    "not_found": "Mesleğimi bulamadım",
+    "not_found": "Listede olmayan bir meslek ekle",
     "title": "Yeni meslek öner",
     "placeholder": "Mesleğinizin adını yazın",
     "send": "Onay için gönder",
     "hint": "Meslek onaylandıktan sonra listede görünür, sonucu size bildiririz.",
     "cancel": "İptal"
+  },
+  "notif_text": {
+    "new_offer_title": "Yeni fiyat teklifi",
+    "new_offer_body": "{{name}} {{price}} tutarında bir teklif verdi",
+    "offer_accepted_title": "Teklifiniz kabul edildi",
+    "offer_accepted_body": "Müşteri teklifinizi kabul etti: {{title}}",
+    "offer_rejected_title": "Teklifiniz reddedildi",
+    "offer_rejected_body": "Ne yazık ki teklifiniz reddedildi",
+    "request_contact_title": "Bir talep hakkında iletişim",
+    "request_contact_body": "{{name}}, \"{{title}}\" hakkında sizinle iletişime geçiyor",
+    "request_reminder_title": "Size hizmet verecek birini buldunuz mu?",
+    "request_reminder_body": "\"{{title}}\" talebiniz hâlâ açık. Biriyle anlaştıysanız talebi durdurun veya bu hatırlatmayı kapatın.",
+    "request_completed_title": "Talep tamamlandı",
+    "request_completed_body": "İsteğiniz tamamlandı: {{title}}",
+    "new_review_title": "Yeni değerlendirme",
+    "admin_assigned_title": "Durum güncellendi",
+    "dispute_opened_title": "Anlaşmazlık açıldı",
+    "dispute_resolved_title": "Anlaşmazlık çözüldü",
+    "dispute_status_title": "Anlaşmazlık durumu güncellendi",
+    "dispute_message_title": "Anlaşmazlıkta yeni mesaj",
+    "subscription_activated_title": "Aboneliğiniz etkinleştirildi",
+    "subscription_activated_body": "Platformumuza abone olduğunuz için teşekkür ederim",
+    "payment_success_title": "Ödeme başarıyla tamamlandı",
+    "payment_success_body": "Ödenmiş {{amount}} {{currency}}",
+    "new_message_title": "Yeni mesaj",
+    "attachment": "Yeni ek",
+    "dispute_open": "Açık",
+    "dispute_under_review": "İnceleniyor",
+    "dispute_waiting_response": "Yanıt bekleniyor",
+    "dispute_escalated": "Üst birime iletildi",
+    "dispute_resolved": "Çözüldü",
+    "dispute_rejected": "Reddedildi",
+    "dispute_closed": "Kapatıldı"
+  },
+  "saved_what": {
+    "location": "Konum",
+    "account": "Hesap bilgileriniz",
+    "interests": "İlgi alanlarınız",
+    "alerts": "Bildirim ayarları",
+    "privacy": "İletişim ayarları",
+    "provider": "Hizmet profiliniz",
+    "request": "Talep",
+    "photo": "Fotoğrafınız"
+  },
+  "search": {
+    "placeholder": "Meslek arayın: tesisatçı, elektrikçi, temizlik…",
+    "no_profession": "Bu adda bir meslek yok. Başka bir kelime deneyin.",
+    "results_for": "«{{name}}» sonuçları",
+    "providers_title": "{{name}} hizmet verenleri",
+    "requests_title": "{{name}} açık talepleri",
+    "no_providers": "Henüz {{name}} hizmet veren yok.",
+    "no_requests": "Şu an {{name}} için açık talep yok.",
+    "pick_profession": "«{{q}}» ile eşleşen meslekler: birini seçin",
+    "nothing": "«{{q}}» ile eşleşen meslek yok. «tesisatçı» ya da «elektrik» gibi başka bir kelime deneyin."
+  },
+  "app_bar": {
+    "text": "«Ay Khidma» uygulamasını Google Play’den indirin: anında bildirimler, uygulama kapalıyken bile çalan aramalar.",
+    "install": "Yükle",
+    "later": "Sonra"
   }
 }

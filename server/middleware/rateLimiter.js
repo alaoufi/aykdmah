@@ -90,7 +90,7 @@ const textMessageLimiter = rateLimit({
   ...(require('cluster').isWorker ? { store: new AuthRateLimitStore('chat-text-ip') } : {}),
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: 'تجاوزت حد الرسائل. حاول لاحقاً.' },
+  message: { success: false, message: 'chat_rate_limited' }, // AYK-564: a key, translated for the reader on the way out
 });
 const chatSendLimiter = (req, res, next) => (req.is('multipart/form-data') ? uploadLimiter : textMessageLimiter)(req, res, next);
 

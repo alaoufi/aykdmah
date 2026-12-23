@@ -19,6 +19,8 @@ const privateAccess = (user, request) => user && (user.id === request.client_id
   || user.id === request.assigned_provider_id || user.id === request.direct_provider_id || hasPermission(user, 'requests.manage'));
 const validId = value => typeof value === 'string' && /^[1-9][0-9]{0,9}$/.test(value) && Number(value) <= 2147483647;
 
+const booleanIntentLoose = value => [true, 1, 'true', '1', 'on'].includes(value);
+
 const create = asyncHandler(async (req, res) => {
   // Admins may post requests too (the owner tests the site with the admin account).
   const canRequest = ['client', 'admin'].includes(req.user.role) || (req.user.role === 'provider' && Number(req.user.also_client) === 1);
@@ -52,6 +54,10 @@ const create = asyncHandler(async (req, res) => {
     || (required.has('attachments') && !uploads.some(file => /^(image|video)\//.test(String(file.mimetype))))
     || (required.has('service') && !data.service_id && /^[1-9][0-9]{0,9}$/.test(String(data.category_id || ''))
       && await queryOne('SELECT id FROM services WHERE category_id = ? AND is_active = 1 LIMIT 1', [Number(data.category_id)]));
+  // AYK-573: whether the account's place changed with this request (chosen to keep, or a first request), so
+  // the page can say «تم حفظ موقعك في حسابك بنجاح» and show it.
+  const placeOf = async () => queryOne('SELECT city_id, district_id FROM users WHERE id = ?', [req.user.id]).catch(() => null);
+  const placeBefore = await placeOf();
   let id;
   try {
     id = await withUploadedFiles(req.files, { ownerId: req.user.id, scope: 'requests' }, files => {
@@ -63,10 +69,13 @@ const create = asyncHandler(async (req, res) => {
     throw err;
   }
   const request = await Request.findById(id);
+  const placeAfter = await placeOf();
+  const accountLocationSaved = Boolean(placeAfter?.city_id) && (Number(placeAfter.city_id) !== Number(placeBefore?.city_id)
+    || Number(placeAfter.district_id || 0) !== Number(placeBefore?.district_id || 0) || booleanIntentLoose(data.remember_location));
 
   const io = req.app.get('io');
   if (io) io.emit('request:new_nearby', Request.publicView(request));
-  created(res, request, req.t('request_created'));
+  created(res, { ...request, account_location_saved: accountLocationSaved }, req.t('request_created'));
   // AYK-420: the words of the request teach the site its people's dialect (roots and counts only).
   require('../services/dialectLearning').learnFromRequest(request).catch(() => {});
   // Into the providers' languages right away, so they read it in theirs at once (AYK-231); then the
@@ -124,7 +133,7 @@ const getMy = asyncHandler(async (req, res) => {
 // buttons filter only if chosen. On: a provider sees their profession in their area, a requester
 // the providers of their area and requested professions (the buttons are then fixed on).
 async function restrictedViews() {
-  return Boolean(await require('../models/Setting').get('marketplace_restrict_views', false).catch(() => false));
+  return Boolean(await Promise.resolve(require('../models/Setting').get('marketplace_restrict_views', false)).catch(() => false));
 }
 
 const getNearby = asyncHandler(async (req, res) => {
@@ -148,6 +157,10 @@ const getNearby = asyncHandler(async (req, res) => {
       pagination: { page, limit, total: Number(board.total), totalPages: Math.ceil(Number(board.total) / limit), hasNext: page * limit < Number(board.total) },
       board: { restricted, fallback, has_profession: board.has_profession, has_area: board.has_area, my_requests: board.my_requests, my_interests: board.my_interests } });
   }
+  // AYK-572: the administration's «تقييد العرض» holds on the «كل الطلبات» list too: a provider sees
+  // only their profession and area there, as on the board.
+  const lockedToMine = req.user?.role === 'provider' && await restrictedViews();
+  const matchingMe = (req.query.matching === '1' || lockedToMine) && req.user?.role === 'provider';
   const { items, total } = await Request.findNearby({
     latitude,
     longitude,
@@ -159,10 +172,10 @@ const getNearby = asyncHandler(async (req, res) => {
     serviceId: service_id,
     status: status || 'open',
     page, limit,
-    providerId: req.query.matching === '1' && req.user?.role === 'provider' ? req.user.id : null,
+    providerId: matchingMe ? req.user.id : null,
     // AYK-397: the home's «وسّع الدائرة».
     scope: req.query.scope ? String(req.query.scope) : null,
-    viewerId: req.query.scope && !(req.query.matching === '1' && req.user?.role === 'provider') ? req.user?.id || null : null,
+    viewerId: req.query.scope && !matchingMe ? req.user?.id || null : null,
   });
   // Each request already in the reader's language when it was translated (AYK-231).
   const categories = await providerCategoryIds(req);

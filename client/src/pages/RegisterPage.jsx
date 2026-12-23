@@ -19,6 +19,7 @@ import { apiError } from '../services/api';
 import { internalAuthReturn, authReturnTarget } from '../utils/authReturn';
 import ProblemNotice from '../components/common/ProblemNotice';
 import { keptInvite, forgetInvite } from '../utils/invite';
+import { flash } from '../components/common/Flash';
 
 export default function RegisterPage() {
   const { t, i18n } = useTranslation();
@@ -69,7 +70,9 @@ export default function RegisterPage() {
   // After sign-up: «طالب خدمة» ends here; «مقدم خدمة» picks professions or writes a missing one.
   const [choice, setChoice] = useState(() => (wantsProvider ? 'provider' : ''));
   const [serviceIds, setServiceIds] = useState([]);
-  const [ownProfession, setOwnProfession] = useState('');
+  const [ownProfession, setOwnProfession] = useState(''); // the profession the person sent with «إضافة مهنة غير مدرجة» (AYK-556)
+  // AYK-555 (the owner: «فصل الاسم عن المهنة عند التسجيل»): the provider's name is its own field, apart from the profession.
+  const [providerName, setProviderName] = useState('');
   // AYK-412: no invitation link → an optional invitation number, once the professions are chosen.
   const [inviteCode, setInviteCode] = useState('');
   const [saving, setSaving] = useState(false);
@@ -164,7 +167,8 @@ export default function RegisterPage() {
 
   if (welcome) {
     const own = ownProfession.trim();
-    const canFinish = serviceIds.length > 0 || own.length >= 2;
+    const nameOk = providerName.trim().length >= 2;
+    const canFinish = nameOk && (serviceIds.length > 0 || own.length >= 2);
     const finishProvider = async () => {
       if (!canFinish || saving) return;
       setSaving(true); setProviderError('');
@@ -181,9 +185,11 @@ export default function RegisterPage() {
         }
       }
       try {
-        await changeAccountType({ role: 'provider', quick: true, service_ids: serviceIds, ...(own.length >= 2 ? { suggested_profession: own } : {}) });
+        await changeAccountType({ role: 'provider', quick: true, full_name: providerName.trim(), service_ids: serviceIds, ...(own.length >= 2 ? { suggested_profession: own } : {}) }, { quiet: true });
         // (the server keeps what was written as the account's request for a new profession, AYK-549)
         await refresh();
+        // AYK-575 (the owner: «والرسالة تكون واضحة: تم تسجيلك بنجاح»): said when the last step is saved.
+        flash(`✅ ${t('auth.registration_success')}`);
         navigate(authReturnTarget('provider', from), { replace: true });
       } catch (err) {
         setProviderError(apiError(err));
@@ -205,14 +211,15 @@ export default function RegisterPage() {
         </div>
 
         {choice === 'provider' && <div className="space-y-3" data-testid="register-provider-step">
-          <ProfessionsPicker serviceIds={serviceIds} onChange={ids => { setServiceIds(ids); setProviderError(''); }} />
-          <Input id="register-own-profession" label={t('auth.own_profession_label')} maxLength={80}
-            value={ownProfession} onChange={e => { setOwnProfession(e.target.value); setProviderError(''); }} data-testid="register-own-profession" />
+          <Input id="register-full-name" label={t('auth.provider_name_label')} hint={t('auth.provider_name_hint')} required minLength={2} maxLength={150} autoComplete="name"
+            value={providerName} onChange={e => { setProviderName(e.target.value); setProviderError(''); }} data-testid="register-full-name" />
+          <ProfessionsPicker serviceIds={serviceIds} onChange={ids => { setServiceIds(ids); setProviderError(''); }} onSuggested={name => { setOwnProfession(String(name || '').trim()); setProviderError(''); }} />
+          {own.length >= 2 && <p className="text-[13px] text-success m-0" role="status" data-testid="register-own-profession">✓ «{own}»</p>}
           {!welcome.invited && (serviceIds.length > 0 || own.length >= 2) && <Input id="register-invite" label={t('auth.invite_label')} dir="ltr" inputMode="numeric" maxLength={12}
             value={inviteCode} onChange={e => { setInviteCode(e.target.value.toUpperCase()); setProviderError(''); }} data-testid="register-invite" />}
           {providerError && <ProblemNotice error={providerError} />}
           <Button type="button" block variant="primary" loading={saving} disabled={!canFinish} onClick={finishProvider} data-testid="register-provider-send">
-            {t('auth.own_profession_send')}
+            {t('auth.complete_registration')}
           </Button>
         </div>}
 

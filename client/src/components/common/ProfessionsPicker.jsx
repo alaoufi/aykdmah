@@ -7,7 +7,7 @@ import SuggestProfession from './SuggestProfession';
 // Several professions (a plumber who is also an electrician). Choosing a
 // profession selects all of its services; "Services" lets the provider untick
 // the ones they do not offer. The value is the flat list of service IDs.
-export default function ProfessionsPicker({ serviceIds = [], onChange, disabled = false, error }) {
+export default function ProfessionsPicker({ serviceIds = [], onChange, disabled = false, error, hideSuggest = false, onSuggested }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage || 'ar';
   const [categories, setCategories] = useState({ rows: [], loading: true, error: false });
@@ -92,7 +92,6 @@ export default function ProfessionsPicker({ serviceIds = [], onChange, disabled 
               </span>
             );
           })}
-          <SuggestProfession disabled={disabled} />
         </div>}
       {open && <div className="mt-2 rounded-card border border-border p-2 grid grid-cols-2 gap-1.5">
         {(servicesByCategory[open] || []).map(service => (
@@ -103,6 +102,9 @@ export default function ProfessionsPicker({ serviceIds = [], onChange, disabled 
           </label>
         ))}
       </div>}
+      {/* AYK-556: under the list, one full-width choice; a profession that is already listed gets selected instead of copied. */}
+      {!hideSuggest && !categories.loading && <SuggestProfession disabled={disabled} onSent={onSuggested}
+        onExists={id => { if (!chosen.includes(Number(id))) toggleProfession(Number(id)); }} />}
       {categories.error && <div role="alert" className="text-sm text-secondary mt-1">
         {t('provider.catalog_unavailable')}{' '}
         <button type="button" className="text-primary font-semibold" onClick={() => setRetry(value => value + 1)}>{t('provider.retry_catalog')}</button>

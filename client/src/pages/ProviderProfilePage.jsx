@@ -25,6 +25,7 @@ import { directionsUrl } from '../utils/directions';
 import { localizedName } from '../utils/localize';
 import ExpandableText from '../components/common/ExpandableText';
 import useContactIntro from '../hooks/useContactIntro';
+import { providerName } from '../utils/providerName';
 
 const pinIcon = icon({ iconUrl: markerImage, iconRetinaUrl: markerImage2x, shadowUrl: markerShadow,
   iconSize: [25, 41], iconAnchor: [12, 41], shadowSize: [41, 41] });
@@ -83,7 +84,7 @@ export default function ProviderProfilePage() {
   const count = Number(provider.rating_count) || 0;
   const average = Number(provider.rating_avg) || 0;
   const done = Number(provider.completed_orders) || 0;
-  const name = provider.business_name || user.full_name;
+  const name = providerName({ business_name: provider.business_name, full_name: user.full_name });
 
   return (
     <div className="container py-4 space-y-3 max-w-3xl pb-28 md:pb-6">
@@ -93,7 +94,13 @@ export default function ProviderProfilePage() {
         <div className="flex gap-3 items-center">
           <Avatar src={user.avatar} name={user.full_name} size="lg" />
           <div className="min-w-0">
-            <h1 className="text-lg font-extrabold text-fg truncate">{name}</h1>
+            <h1 className="text-lg font-extrabold text-fg truncate" data-testid="provider-name">{name}</h1>
+            {/* AYK-555 (the owner: «فصل الاسم عن المهنة»): the profession on its own line, never inside the name. */}
+            {Array.isArray(provider.professions) && provider.professions.length > 0 && (
+              <div className="text-[13px] text-fg-muted font-semibold" data-testid="provider-professions" title={t('provider.profession_line_label')} aria-label={t('provider.profession_line_label')}>
+                🛠️ {provider.professions.map(p => localizedName(p, i18n.resolvedLanguage || 'ar')).join('، ')}
+              </div>
+            )}
             <div className="text-[12.5px] text-fg-muted">
               {user.is_verified ? `✓ ${t('map.verified')}` : ''}
               {user.is_verified && city ? ' · ' : ''}

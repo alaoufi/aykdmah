@@ -19,6 +19,12 @@ export async function getDashboard() {
 
 // --- Users ---
 // AYK-549: one account in full (the ⋮ «تفاصيل»).
+// AYK-555: the administration sets a provider's professions and services (a list of service ids).
+export async function setUserProfessions(id, serviceIds) {
+  const { data } = await api.put(`/users/${id}/professions`, { service_ids: serviceIds });
+  return data.data;
+}
+
 export async function getUserDetails(id) {
   const { data } = await api.get(`/users/${id}/details`);
   return data;
@@ -504,6 +510,23 @@ export async function adminListTexts() {
 // translateAll: also machine-translate and save the text in every other language (AYK-213).
 export async function adminSaveText(lang, key, value, translateAll = false) {
   const { data } = await api.put('/admin/texts', { lang, key, value, translate_all: translateAll }, { timeout: 60000 });
+  return data.data;
+}
+
+// AYK-552: the lines hidden from the site (keys), and hiding / showing one.
+// AYK-563: the server's own messages and notifications (Arabic built-in texts), listed beside the site's.
+export async function adminListServerTexts() {
+  const { data } = await api.get('/admin/texts/server');
+  return data.data;
+}
+
+export async function adminListHiddenTexts() {
+  const { data } = await api.get('/admin/texts/hidden');
+  return data.data;
+}
+
+export async function adminSetTextHidden(key, hidden) {
+  const { data } = await api.put('/admin/texts/hidden', { key, hidden }, { quiet: true }); // the page shows its own message
   return data.data;
 }
 

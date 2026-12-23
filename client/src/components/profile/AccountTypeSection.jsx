@@ -147,7 +147,13 @@ function AccountAreaFirst({ user, onSaved, disabled }) {
   const save = async () => {
     setBusy(true); setFailed(null);
     try {
-      await updateProfile(Object.fromEntries(REQUEST_LOCATION_LEVELS.map(key => [key, control.location[key] || null])));
+      // AYK-573: the address and the map point chosen here are saved with the area (they were dropped).
+      const { address, latitude, longitude } = control.location;
+      await updateProfile({
+        ...Object.fromEntries(REQUEST_LOCATION_LEVELS.map(key => [key, control.location[key] || null])),
+        ...(String(address || '').trim() ? { address: String(address).trim() } : {}),
+        ...(latitude != null && longitude != null && latitude !== '' && longitude !== '' ? { latitude: Number(latitude), longitude: Number(longitude) } : {}),
+      }, { saved: 'location' });
       await onSaved();
     } catch (err) { setFailed(err); } finally { setBusy(false); }
   };

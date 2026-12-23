@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useLocationOptions from '../../hooks/useLocationOptions';
 import { localizedName } from '../../utils/localize';
+import { matchesSearch } from '../../utils/searchText';
 
 // The neighbourhoods of ONE city that a provider serves.
 export default function CoverageDistrictsPicker({ cityId, value = [], onChange, disabled = false, error, onDistrictsLoaded, required = true }) {
@@ -10,8 +11,8 @@ export default function CoverageDistrictsPicker({ cityId, value = [], onChange, 
   const { rows, loading } = useLocationOptions('districts', cityId);
   const [search, setSearch] = useState('');
   const selected = new Set(value.map(Number));
-  const needle = search.trim().toLowerCase();
-  const visible = needle ? rows.filter(row => `${row.name_ar || ''} ${row.name_en || ''}`.toLowerCase().includes(needle)) : rows;
+  // AYK-566: the site's one way to search (ة/ه, أ/ا, ي/ى, التشكيل…).
+  const visible = rows.filter(row => matchesSearch(search, row.name_ar, row.name_en, Object.values(row.name_translations || {})));
   useEffect(() => {
     if (onDistrictsLoaded && cityId && !loading) onDistrictsLoaded(rows.length);
     // eslint-disable-next-line react-hooks/exhaustive-deps

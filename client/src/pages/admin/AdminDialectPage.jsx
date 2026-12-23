@@ -6,6 +6,7 @@ import EmptyState from '../../components/admin/EmptyState';
 import api, { apiError } from '../../services/api';
 import { listCategories, listServices } from '../../services/serviceService';
 import { localizedName } from '../../utils/localize';
+import { matchesSearch } from '../../utils/searchText';
 
 // AYK-420 (the owner: «اجعله يتعلم من لهجات المستخدمين»). The words «اكتب طلبك بلهجتك» learned from
 // published requests: each word, the profession it was mostly used for, in how many requests, and
@@ -41,7 +42,7 @@ export default function AdminDialectPage() {
   };
   const rows = useMemo(() => (data?.terms || [])
     .filter(row => (filter === 'all' ? true : filter === 'used' ? row.learned : filter === 'blocked' ? row.status === 'blocked' : !row.learned && row.status !== 'blocked'))
-    .filter(row => !search.trim() || row.term.includes(search.trim()))
+    .filter(row => matchesSearch(search, row.term))
     .sort((a, b) => b.total - a.total || a.term.localeCompare(b.term, 'ar')), [data, filter, search]);
 
   return (

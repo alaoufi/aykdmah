@@ -10,6 +10,7 @@ import ContactButtons from '../../components/providers/ContactButtons';
 import useContactIntro from '../../hooks/useContactIntro';
 import { createConversation } from '../../services/chatService';
 import { showProblem } from '../../components/common/AppDialog';
+import { matchesSearch } from '../../utils/searchText';
 
 // AYK-398 (the owner: «في اللوحة يمكن استعراض العملاء السابقين فقط للاستعلام»). The requesters this
 // provider worked for, newest first, to look up only: no editing here. A requester's name stays
@@ -33,10 +34,10 @@ export default function PreviousClientsPage() {
     return () => { alive = false; };
   }, []);
   const shown = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!rows || !q) return rows || [];
-    return rows.filter(row => [row.name, row.account_number, row.last_request?.title, row.last_request?.translation?.title,
-      row.city_name_ar, row.city_name_en, row.district_name_ar, row.district_name_en].some(v => String(v || '').toLowerCase().includes(q)));
+    if (!rows) return [];
+    // AYK-566: the site's one way to search.
+    return rows.filter(row => matchesSearch(search, row.name, row.account_number, row.last_request?.title, row.last_request?.translation?.title,
+      row.city_name_ar, row.city_name_en, row.district_name_ar, row.district_name_en));
   }, [rows, search]);
   if (rows === null) return <LoadingState />;
   return (
@@ -49,7 +50,7 @@ export default function PreviousClientsPage() {
           placeholder={t('work.previous_clients_search')} aria-label={t('work.previous_clients_search')} data-testid="previous-clients-search" />
       )}
       {rows.length === 0 ? <EmptyState title={t('work.previous_clients_empty')} />
-        : shown.length === 0 ? <EmptyState title={t('catalog.no_results')} />
+        : shown.length === 0 ? <EmptyState title={t('work.previous_clients_none_found')} />
           : (
             <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none p-0 m-0">
               {shown.map(row => {

@@ -103,7 +103,13 @@ if (!databaseName) {
     const offers = await api(`/offers/request/${request.id}`, { token: customer.token });
     assert.ok(offers.data.some(item => Number(item.id) === Number(offer.id)));
     await api(`/offers/${offer.id}/accept`, { method: 'PUT', token: customer.token });
-    await assert.rejects(Offer.acceptOffer(offer.id), /لم يعد/);
+    // AYK-564: the refusal is a key of the server texts; the member reads it in their own language.
+    await assert.rejects(Offer.acceptOffer(offer.id), /offer_accept_unavailable/);
+    const again = await fetch(`${base}/offers/${offer.id}/accept`, { method: 'PUT', headers: { Authorization: `Bearer ${customer.token}`, 'Accept-Language': 'en' } });
+    const refusal = await again.json();
+    assert.equal(again.status, 409);
+    assert.match(refusal.message, /no longer/); // the route's own check answers first, in the reader's language too
+    assert.equal(refusal.localized, true);
     const assigned = (await api(`/requests/${request.id}`, { token: customer.token })).data;
     assert.equal(assigned.status, 'assigned');
     assert.equal(Number(assigned.assigned_provider_id), Number(provider.user.id));
@@ -254,7 +260,7 @@ if (!databaseName) {
   });
   test('search-engine pages carry their own title, canonical, structured data and text; the sitemap lists them', async () => {
     const shell = require('path').join(require('os').tmpdir(), `ayk-seo-${crypto.randomBytes(4).toString('hex')}.html`);
-    require('fs').writeFileSync(shell, '<!doctype html><html><head><meta name="description" content="x" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><title>x</title></head><body><div id="root"></div></body></html>');
+    require('fs').writeFileSync(shell, '<!doctype html><html lang="ar" dir="rtl"><head><meta name="description" content="x" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><title>x</title></head><body><div id="root"></div></body></html>');
     process.env.SEO_INDEX_HTML = shell;
     const service = await db.queryOne('SELECT id, name_ar FROM services WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 1');
     const category = await db.queryOne('SELECT slug, name_ar FROM categories WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 1');
@@ -287,13 +293,50 @@ if (!databaseName) {
     const city = await db.queryOne(`SELECT c.id, c.name_ar FROM cities c WHERE c.is_active = 1
       AND (SELECT COUNT(*) FROM districts d WHERE d.city_id = c.id AND d.is_active = 1) >= 3 ORDER BY c.id LIMIT 1`);
     if (city) {
+      // AYK-570: with no provider of the profession in the city, the page opens but is kept out of search.
       const local = await page(`/services/category/${category.slug}/${city.id}-any-name`);
       assert.equal(local.status, 200);
       assert.ok(local.html.includes(city.name_ar), 'the city is named');
       assert.match(local.html, /"@type":"City"/);
-      assert.ok(xml.includes(`/services/category/${category.slug}/${city.id}-`), 'the sitemap lists the city page');
+      const seo = require('../services/seoService');
+      const coveredBefore = (await seo.sitemap()).includes(`/services/category/${category.slug}/${city.id}-`);
+      if (!coveredBefore) {
+        assert.match(local.html, /<meta name="robots" content="noindex" \/>/, 'an empty city page is not offered to search engines');
+        assert.ok(!xml.includes(`/services/category/${category.slug}/${city.id}-`), 'nor listed in the sitemap');
+      }
+      // a provider of that profession working in that city: the page is offered and listed
+      const cat0 = await db.queryOne('SELECT id FROM categories WHERE slug = ?', [category.slug]);
+      const worker = (await db.query("INSERT INTO users (full_name, email, password_hash, role, city_id, is_active) VALUES ('فني اختبار', ?, 'unused', 'provider', ?, 1)",
+        [`cover-${crypto.randomBytes(4).toString('hex')}@ayk-test.local`, city.id])).insertId;
+      await db.query('INSERT INTO provider_profiles (user_id, category_id) VALUES (?, ?)', [worker, cat0.id]);
+      await seo.warm();
+      const served = await page(`/services/category/${category.slug}/${city.id}-any-name`);
+      assert.ok(!/<meta name="robots" content="noindex"/.test(served.html), 'now offered to search engines');
+      assert.ok((await seo.sitemap()).includes(`/services/category/${category.slug}/${city.id}-`), 'and listed in the sitemap');
+      await db.query('DELETE FROM users WHERE id = ?', [worker]);
+      await seo.warm();
     }
     assert.equal((await page(`/services/category/${category.slug}/999999999-nowhere`)).status, 404);
+    // AYK-569: every page has its copy in each language, linked to the others, and the sitemap lists them.
+    const english = await page(`/services/${service.id}?lang=en`);
+    assert.equal(english.status, 200);
+    assert.match(english.html, /<html[^>]* lang="en" dir="ltr">/);
+    assert.match(english.html, /technicians near you in Saudi Arabia \| Ay Khidma<\/title>/);
+    assert.ok(english.html.includes(`<link rel="canonical" href="https://aykdmh.sa/services/${service.id}?lang=en" />`));
+    assert.ok(english.html.includes('<meta name="ayk-seo" content="en" />'));
+    const urdu = await page('/?lang=ur');
+    assert.match(urdu.html, /<html[^>]* lang="ur" dir="rtl">/);
+    assert.ok(urdu.html.includes('سعودی عرب میں گھر کی مرمت'), 'the Urdu title');
+    assert.ok(urdu.html.includes('href="/services?lang=ur"'), 'its links stay in Urdu');
+    for (const code of ['ar', 'en', 'ur', 'bn', 'hi', 'ml', 'fil', 'id', 'ne', 'am', 'tr']) {
+      assert.ok(home.html.includes(`hreflang="${code}" href="https://aykdmh.sa/${code === 'ar' ? '' : `?lang=${code}`}"`), `home links its ${code} copy`);
+    }
+    assert.ok(home.html.includes('hreflang="x-default" href="https://aykdmh.sa/"'));
+    assert.match((await page('/?lang=xx')).html, /<html[^>]* lang="ar" dir="rtl">/, 'an unknown language is Arabic');
+    assert.match((await page('/guide?lang=am')).html, /<html[^>]* lang="am" dir="ltr">/);
+    assert.ok(xml.includes(`<loc>https://aykdmh.sa/services/${service.id}?lang=tr</loc>`), 'the sitemap lists the Turkish copy');
+    assert.ok(xml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"') && xml.includes('hreflang="x-default"'));
+    assert.ok(!xml.includes('<lastmod>'), 'no date that is always today');
     // A provider's shared link (AYK-312): the preview names them, and the page is kept out of search.
     const cat = await db.queryOne('SELECT id, name_ar FROM categories WHERE is_active = 1 ORDER BY id LIMIT 1');
     const shared = (await db.query("INSERT INTO users (full_name, email, password_hash, role) VALUES ('مصطفى', ?, 'unused', 'provider')",
@@ -301,7 +344,9 @@ if (!databaseName) {
     await db.query("INSERT INTO provider_profiles (user_id, business_name, category_id, rating_avg, rating_count) VALUES (?, 'مؤسسة الإتقان', ?, 4.8, 12)", [shared, cat.id]);
     const card = await page(`/providers/${shared}`);
     assert.equal(card.status, 200);
-    assert.ok(card.html.includes(`<title>مؤسسة الإتقان — ${cat.name_ar} | أي خدمة</title>`), 'business name and profession in the title');
+    // AYK-555: the name is the person's own name; the old business name is no longer the page's name.
+    assert.ok(card.html.includes(`<title>مصطفى — ${cat.name_ar} | أي خدمة</title>`), 'the person\'s name and the profession in the title');
+    assert.ok(!card.html.includes('مؤسسة الإتقان'), 'the old business name is not shown');
     assert.ok(card.html.includes('⭐ 4.8 (12 تقييم)'), 'rating in the description');
     assert.match(card.html, /<meta name="robots" content="noindex" \/>/);
     assert.ok(!(await (await fetch(`${base}/seo/sitemap.xml`)).text()).includes(`/providers/${shared}`), 'not in the sitemap');

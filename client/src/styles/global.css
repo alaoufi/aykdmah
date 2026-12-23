@@ -135,13 +135,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Grid utilities */
 .grid { display: grid; gap: var(--space-4); }
-.grid-2 { grid-template-columns: repeat(2, 1fr); }
-.grid-3 { grid-template-columns: repeat(3, 1fr); }
-.grid-4 { grid-template-columns: repeat(4, 1fr); }
+/* AYK-572: «minmax(0, 1fr)», not «1fr»: a column may never grow past the screen because of a long line inside a card
+   (the requests page ran past the phone's edge on the owner's phone). */
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .grid-auto { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 
 @media (max-width: 768px) {
-  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
   .grid-auto { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
 
@@ -372,6 +374,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @supports (height: 100dvh) {
   .mobile-bottom-nav { top: var(--mobile-nav-viewport-bottom, 100dvh); }
 }
+/* AYK-567: the footer was drawn near the top and then pushed down when the page's content arrived (a jump of
+   0.2 to 0.7, docs/SPEED_REVIEW.md). The content area keeps one screen of height from the start. */
+.site-main { min-height: 100vh; min-height: 100svh; }
 .site-footer { padding-bottom: 48px; }
 /* AYK-226: the footer takes the template's own button colour, darker, so it matches every
    template (it was the fixed navy brand-slate, which clashed with brown buttons). */

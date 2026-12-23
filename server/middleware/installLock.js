@@ -26,7 +26,7 @@ async function requireInstalled(req, res, next) {
   if (!(await isInstalled())) {
     return res.status(503).json({
       success: false,
-      message: 'النظام غير جاهز بعد. يرجى التواصل مع الإدارة.',
+      message: 'system_not_ready', // AYK-564: a key of utils/i18n MESSAGES
     });
   }
   next();

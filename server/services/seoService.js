@@ -8,11 +8,33 @@ const env = require('../config/env');
 const { query } = require('../config/database');
 const Category = require('../models/Category');
 const Service = require('../models/Service');
+const { providerName } = require('../utils/providerName');
 
 // AYK-428: the site's main address, from SITE_URL (deploy/docker-compose.yml). Canonical links and
 // the sitemap follow it, so moving to aykdmh.sa (AYK-425) is one setting.
 const SITE = (() => { try { return new URL(process.env.SITE_URL || 'https://aykdmh.sa').origin; } catch (_) { return 'https://aykdmh.sa'; } })();
 const NAME = 'أي خدمة';
+// AYK-569 (the owner: «الاهتمام بالنشر على المتصفحات وباللغات المدرجة … جلب عملاء وفنيين بلغاتهم»): every public page has a copy
+// in each language of the site at the same address with «?lang=xx» (Arabic has none), with its own title, description and text,
+// and links to the others (hreflang), so a search in Urdu, English or Amharic can land on the page in that language. The words
+// come from the server texts (utils/i18n.js, «نصوص الموقع»); the names of professions, services and cities from their translations.
+const { translate } = require('../utils/i18n');
+const LANGS = ['ar', 'en', 'ur', 'bn', 'hi', 'ml', 'fil', 'id', 'ne', 'am', 'tr'];
+const RTL = new Set(['ar', 'ur']);
+const LOCALE = { ar: 'ar_SA', en: 'en_US', ur: 'ur_PK', hi: 'hi_IN', bn: 'bn_BD', ml: 'ml_IN', fil: 'fil_PH', id: 'id_ID', ne: 'ne_NP', am: 'am_ET', tr: 'tr_TR' };
+const langOf = value => (LANGS.includes(String(value || '').toLowerCase()) ? String(value).toLowerCase() : 'ar');
+const withLang = (href, lang) => (lang === 'ar' || !String(href).startsWith('/') ? href : `${href}${href.includes('?') ? '&' : '?'}lang=${lang}`);
+// The name of a profession, service, city or region in the reader's language (its translation, or Arabic).
+const named = (row, lang, field = 'name_ar') => {
+  if (!row) return '';
+  if (lang === 'ar') return row[field] || '';
+  let map = row.name_translations;
+  if (typeof map === 'string') { try { map = JSON.parse(map); } catch (_) { map = null; } }
+  return (map && typeof map[lang] === 'string' && map[lang].trim()) || (lang !== 'ar' && row.name_en) || row[field] || '';
+};
+// A sentence of the page in the reader's language, with the site's name in it.
+const say = (lang, key, vars = {}) => translate(lang, key, { brand: translate(lang, 'seo_brand'), ...vars });
+const sep = lang => (lang === 'ar' ? '، ' : RTL.has(lang) ? '، ' : ', ');
 const CACHE_MS = 5 * 60 * 1000;
 const indexCandidates = () => [process.env.SEO_INDEX_HTML, '/srv/site/current/index.html', path.join(env.PATHS.CLIENT_DIST || '', 'index.html')].filter(Boolean);
 
@@ -65,26 +87,38 @@ async function loadCatalog() {
 const warm = () => renewCatalog().catch(() => null);
 
 async function loadCatalogNow() {
-  const [categories, services, regions, cities, districts, settings] = await Promise.all([
+  const [categories, services, regions, cities, districts, settings, served] = await Promise.all([
     Category.findAll(true), Service.findAll({ activeOnly: true }),
-    query('SELECT id, name_ar FROM regions ORDER BY id').catch(() => []),
-    query(`SELECT c.id, c.name_ar, c.name_en, COALESCE(c.region_id, g.region_id) AS region_id
+    query('SELECT id, name_ar, name_translations FROM regions ORDER BY id').catch(() => []),
+    query(`SELECT c.id, c.name_ar, c.name_en, c.name_translations, COALESCE(c.region_id, g.region_id) AS region_id
       FROM cities c LEFT JOIN governorates g ON g.id = c.governorate_id WHERE c.is_active = 1`).catch(() => []),
-    query('SELECT city_id, name_ar FROM districts WHERE is_active = 1 ORDER BY id').catch(() => []),
+    query('SELECT city_id, name_ar, name_translations FROM districts WHERE is_active = 1 ORDER BY id').catch(() => []),
     query(`SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('google_site_verification', 'bing_site_verification', 'google_play_url', 'app_store_url')`).catch(() => []),
+    // AYK-570: the professions each city really has: a visible provider of that profession works there (their own city,
+    // the city they cover, or a neighbourhood they cover).
+    query(`SELECT DISTINCT cat.id AS category_id, cov.city_id
+      FROM users u JOIN provider_profiles pp ON pp.user_id = u.id
+      CROSS JOIN LATERAL (SELECT COALESCE(pp.coverage_city_id, u.city_id) AS city_id
+        UNION SELECT d.city_id FROM provider_coverage_districts pcd JOIN districts d ON d.id = pcd.district_id WHERE pcd.user_id = u.id) cov
+      JOIN categories cat ON cat.id = pp.category_id
+        OR EXISTS (SELECT 1 FROM services sv WHERE sv.category_id = cat.id AND pp.service_ids @> to_jsonb(sv.id))
+      WHERE u.role = 'provider' AND u.is_active = 1 AND u.is_blocked = 0 AND u.deleted_at IS NULL AND u.hidden_at IS NULL
+        AND cov.city_id IS NOT NULL`).catch(() => []),
   ]);
   const regionName = name => String(name).replace(/^(منطقة|المنطقة)\s+/, '').replace(/^ال(شرقية)$/, 'المنطقة الشرقية');
   const byCity = new Map();
-  for (const d of districts) { if (!byCity.has(Number(d.city_id))) byCity.set(Number(d.city_id), []); byCity.get(Number(d.city_id)).push(d.name_ar); }
-  const regionById = new Map(regions.map(r => [Number(r.id), regionName(r.name_ar)]));
+  for (const d of districts) { if (!byCity.has(Number(d.city_id))) byCity.set(Number(d.city_id), []); byCity.get(Number(d.city_id)).push(d); }
+  const regionById = new Map(regions.map(r => [Number(r.id), { ...r, name_ar: regionName(r.name_ar) }]));
   // The cities with their own neighbourhoods, biggest first: those get their own pages.
-  const cityRows = cities.map(c => ({ ...c, slug: citySlug(c), region: regionById.get(Number(c.region_id)) || '', districts: byCity.get(Number(c.id)) || [] }))
+  const cityRows = cities.map(c => ({ ...c, slug: citySlug(c), regionRow: regionById.get(Number(c.region_id)) || null, region: regionById.get(Number(c.region_id))?.name_ar || '', districtRows: byCity.get(Number(c.id)) || [], districts: (byCity.get(Number(c.id)) || []).map(d => d.name_ar) }))
     .filter(c => c.districts.length >= MIN_CITY_DISTRICTS)
     .sort((a, b) => b.districts.length - a.districts.length || a.id - b.id);
   const setting = key => String(settings.find(row => row.setting_key === key)?.setting_value || '').replace(/^"|"$/g, '').trim();
   const data = {
     categories, services, cities: cityRows,
+    covered: new Set(served.map(row => `${Number(row.category_id)}:${Number(row.city_id)}`)),
     regions: regions.map(r => regionName(r.name_ar)),
+    regionRows: [...regionById.values()],
     verification: { google: setting('google_site_verification'), bing: setting('bing_site_verification') },
     sameAs: ['google_play_url', 'app_store_url'].map(setting).filter(url => /^https:\/\//.test(url)),
   };
@@ -92,125 +126,150 @@ async function loadCatalogNow() {
   return data;
 }
 
-const ORG = { '@type': 'Organization', name: NAME, url: SITE, logo: `${SITE}/icons/android-chrome-512x512.png`,
+const ORG = { '@type': 'Organization', name: NAME, alternateName: 'Ay Khidma', url: SITE, logo: `${SITE}/icons/android-chrome-512x512.png`,
   parentOrganization: { '@type': 'Organization', name: 'تربح', url: 'https://trbhh.sa' } };
-const breadcrumbs = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-  itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, item: `${SITE}${item.path}` })) });
-const link = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
+const breadcrumbs = (items, lang = 'ar') => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, item: `${SITE}${withLang(item.path, lang)}` })) });
+const link = (href, text, lang = 'ar') => `<a href="${esc(withLang(href, lang))}">${esc(text)}</a>`;
 const list = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+// The profession as people search for it: in Arabic the words they type (SEARCH_WORDS), elsewhere its translated name.
+const wordsIn = (category, lang) => (lang === 'ar' ? wordsFor(category) : { person: named(category, lang), alt: [] });
+const brandIn = lang => say(lang, 'seo_brand');
+// AYK-570 (the owner: «نعم» to keeping only the cities with providers): a profession-in-a-city page is offered to search engines
+// only when a provider of that profession works in that city. The others still open for a visitor, kept out of search
+// (noindex, not in the sitemap, not linked): thousands of near-empty pages make search engines rank the whole site lower.
+const isCovered = (data, category, city) => Boolean(data.covered?.has(`${Number(category.id)}:${Number(city.id)}`));
+const coveredCities = (data, category) => (data.cities || []).filter(city => isCovered(data, category, city));
 
-function homePage({ categories, services, regions, cities = [] }) {
-  const byCategory = categories.map(c => `<h2>${link(`/services/category/${c.slug}`, `${c.icon || ''} ${c.name_ar}`)}</h2>`
-    + list(services.filter(s => Number(s.category_id) === Number(c.id)).map(s => link(`/services/${s.id}`, s.name_ar))));
+function homePage(data, lang = 'ar') {
+  const { categories, services, regionRows = [], cities = [] } = data;
+  const byCategory = categories.map(c => `<h2>${link(`/services/category/${c.slug}`, `${c.icon || ''} ${named(c, lang)}`, lang)}</h2>`
+    + list(services.filter(s => Number(s.category_id) === Number(c.id)).map(s => link(`/services/${s.id}`, named(s, lang), lang))));
   return {
-    title: `${NAME} | صيانة منزلية وكهرباء وسباكة ونظافة في السعودية`,
-    description: `${NAME}: اكتب طلبك مجانًا واستقبل عروض أسعار من فنيين ومقدمي خدمة قريبين منك في جميع مناطق المملكة — صيانة كهرباء، سباكة، تكييف، نظافة، نقل وغيرها. قارن وتواصل واختر الأنسب.`,
+    title: say(lang, 'seo_home_title'),
+    description: say(lang, 'seo_home_desc'),
     path: '/',
-    keywords: [...categories.flatMap(c => [wordsFor(c).person, c.name_ar, ...wordsFor(c).alt]), ...services.map(s => s.name_ar)],
-    ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE, inLanguage: 'ar' }, { '@context': 'https://schema.org', ...ORG }],
-    body: `<h1>${NAME} — اطلب أي خدمة منزلية وقارن عروض الأسعار</h1>
-<p>منصة سعودية تربطك بمقدمي الخدمة القريبين منك: اكتب ما تحتاجه، وتصلك العروض، وتتواصل بالمحادثة والمكالمة داخل الموقع دون كشف رقمك. متاحة في: ${esc(regions.join('، '))}.</p>
+    keywords: [...categories.flatMap(c => [wordsIn(c, lang).person, named(c, lang), ...wordsIn(c, lang).alt]), ...services.map(s => named(s, lang))],
+    ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: brandIn(lang), alternateName: [NAME, 'Ay Khidma'], url: SITE, inLanguage: lang },
+      { '@context': 'https://schema.org', ...ORG }],
+    body: `<h1>${esc(say(lang, 'seo_home_h1'))}</h1>
+<p>${esc(say(lang, 'seo_home_intro'))} ${esc(regionRows.map(r => named(r, lang)).join(sep(lang)))}.</p>
+<p>${esc(say(lang, 'seo_home_join'))} ${link('/register?role=provider', say(lang, 'seo_link_join'), lang)}</p>
 ${byCategory.join('\n')}
-${cities.length ? `<h2>الخدمات في أكبر المدن</h2>${cities.slice(0, 12).map(city => `<h3>${esc(city.name_ar)}</h3>${list(categories.filter(c => SEARCH_WORDS[c.slug]).map(c => link(`/services/category/${c.slug}/${city.slug}`, `${wordsFor(c).person} في ${city.name_ar}`)))}`).join('\n')}` : ''}
-<p>${link('/services', 'كل الخدمات')} · ${link('/providers/map', 'خريطة مقدمي الخدمة')} · ${link('/guide', 'دليل الاستخدام')} · ${link('/register', 'سجّل كمقدم خدمة')}</p>`,
+${cities.some(city => categories.some(c => isCovered(data, c, city))) ? `<h2>${esc(say(lang, 'seo_home_cities'))}</h2>${cities.filter(city => categories.some(c => isCovered(data, c, city))).slice(0, 12).map(city => `<h3>${esc(named(city, lang))}</h3>${list(categories.filter(c => isCovered(data, c, city)).map(c => link(`/services/category/${c.slug}/${city.slug}`, say(lang, 'seo_in_city', { what: wordsIn(c, lang).person, city: named(city, lang) }), lang)))}`).join('\n')}` : ''}
+<p>${link('/services', say(lang, 'seo_link_services'), lang)} · ${link('/providers/map', say(lang, 'seo_link_map'), lang)} · ${link('/guide', say(lang, 'seo_link_guide'), lang)} · ${link('/register?role=provider', say(lang, 'seo_link_join'), lang)}</p>`,
   };
 }
 
-function servicesPage({ categories, services }) {
+function servicesPage({ categories, services }, lang = 'ar') {
   return {
-    title: `جميع الخدمات المنزلية والصيانة | ${NAME}`,
-    description: `قائمة خدمات ${NAME}: ${services.slice(0, 12).map(s => s.name_ar).join('، ')} وغيرها، في جميع مناطق السعودية.`,
+    title: say(lang, 'seo_services_title'),
+    description: say(lang, 'seo_services_desc', { list: services.slice(0, 12).map(s => named(s, lang)).join(sep(lang)) }),
     path: '/services',
-    keywords: [...categories.map(c => c.name_ar), ...services.map(s => s.name_ar)],
-    ld: [breadcrumbs([{ name: NAME, path: '/' }, { name: 'الخدمات', path: '/services' }])],
-    body: `<h1>جميع الخدمات</h1>${categories.map(c => `<h2>${link(`/services/category/${c.slug}`, c.name_ar)}</h2>`
-      + list(services.filter(s => Number(s.category_id) === Number(c.id)).map(s => link(`/services/${s.id}`, s.name_ar)))).join('\n')}`,
+    keywords: [...categories.map(c => named(c, lang)), ...services.map(s => named(s, lang))],
+    ld: [breadcrumbs([{ name: brandIn(lang), path: '/' }, { name: say(lang, 'seo_services_h1'), path: '/services' }], lang)],
+    body: `<h1>${esc(say(lang, 'seo_services_h1'))}</h1>${categories.map(c => `<h2>${link(`/services/category/${c.slug}`, named(c, lang), lang)}</h2>`
+      + list(services.filter(s => Number(s.category_id) === Number(c.id)).map(s => link(`/services/${s.id}`, named(s, lang), lang)))).join('\n')}`,
   };
 }
 
-function categoryPage({ categories, services, regions, cities = [] }, slug) {
+function categoryPage(data, slug, lang = 'ar') {
+  const { categories, services } = data;
   const category = categories.find(c => c.slug === slug);
   if (!category) return null;
   const items = services.filter(s => Number(s.category_id) === Number(category.id));
   const path = `/services/category/${category.slug}`;
-  const words = wordsFor(category);
-  const topCities = cities.slice(0, 30);
+  const words = wordsIn(category, lang);
+  const name = named(category, lang);
+  const topCities = coveredCities(data, category).slice(0, 30);
+  const who = lang === 'ar' ? `${words.person}${words.alt.length ? ` و${words.alt.slice(0, 2).join(' و')}` : ''}` : name;
   return {
-    title: `${words.person} في السعودية | ${category.name_ar} — اطلب عروض أسعار | ${NAME}`,
-    description: `${words.person} و${words.alt.slice(0, 2).join(' و') || category.name_ar} قريب منك: ${items.slice(0, 6).map(s => s.name_ar).join('، ')}. اطلب مجانًا واستقبل عروضًا في ${topCities.slice(0, 5).map(c => c.name_ar).join('، ') || regions.slice(0, 5).join('، ')} وبقية المدن.`,
+    title: lang === 'ar' ? `${words.person} في السعودية | ${category.name_ar} — اطلب عروض أسعار | ${NAME}` : say(lang, 'seo_category_title', { name }),
+    description: say(lang, 'seo_category_desc', { name: who, list: items.slice(0, 6).map(s => named(s, lang)).join(sep(lang)), cities: (topCities.length ? topCities : (data.cities || [])).slice(0, 5).map(c => named(c, lang)).join(sep(lang)) }),
     path,
-    keywords: [words.person, category.name_ar, ...words.alt, ...items.map(s => s.name_ar), ...topCities.slice(0, 10).map(c => `${words.person} في ${c.name_ar}`)],
-    ld: [breadcrumbs([{ name: NAME, path: '/' }, { name: 'الخدمات', path: '/services' }, { name: category.name_ar, path }]),
-      { '@context': 'https://schema.org', '@type': 'ItemList', name: category.name_ar,
-        itemListElement: items.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/services/${s.id}`, name: s.name_ar })) }],
-    body: `<h1>${esc(words.person)} و${esc(category.name_ar)} في جميع مناطق السعودية</h1>
-<p>تبحث عن ${esc([words.person, ...words.alt].join(' أو '))}؟ اختر الخدمة واكتب طلبك مجانًا، وتصلك عروض الأسعار من مقدمي ${esc(category.name_ar)} القريبين منك.</p>
-${list(items.map(s => link(`/services/${s.id}`, s.name_ar)))}
-${topCities.length ? `<h2>${esc(words.person)} حسب المدينة</h2>${list(topCities.map(c => link(`${path}/${c.slug}`, `${words.person} في ${c.name_ar}`)))}` : ''}`,
+    keywords: [words.person, name, ...words.alt, ...items.map(s => named(s, lang)), ...topCities.slice(0, 10).map(c => say(lang, 'seo_in_city', { what: words.person, city: named(c, lang) }))],
+    ld: [breadcrumbs([{ name: brandIn(lang), path: '/' }, { name: say(lang, 'seo_services_h1'), path: '/services' }, { name, path }], lang),
+      { '@context': 'https://schema.org', '@type': 'ItemList', name,
+        itemListElement: items.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${withLang(`/services/${s.id}`, lang)}`, name: named(s, lang) })) }],
+    body: `<h1>${esc(lang === 'ar' ? `${words.person} و${category.name_ar} في جميع مناطق السعودية` : say(lang, 'seo_category_h1', { name }))}</h1>
+<p>${esc(say(lang, 'seo_category_intro', { name: lang === 'ar' ? [words.person, ...words.alt].join(' أو ') : name }))}</p>
+${list(items.map(s => link(`/services/${s.id}`, named(s, lang), lang)))}
+${topCities.length ? `<h2>${esc(say(lang, 'seo_by_city', { name: words.person }))}</h2>${list(topCities.map(c => link(`${path}/${c.slug}`, say(lang, 'seo_in_city', { what: words.person, city: named(c, lang) }), lang)))}` : ''}`,
   };
 }
 
 // One page per profession and city (AYK-239): «سباك في الرياض», with the city's own
 // neighbourhoods and the same profession in the nearby cities.
-function cityCategoryPage({ categories, services, cities }, slug, cityPart) {
+function cityCategoryPage(data, slug, cityPart, lang = 'ar') {
+  const { categories, services, cities } = data;
   const category = categories.find(c => c.slug === slug);
   const cityId = Number(String(cityPart).split('-')[0]);
   const city = cities.find(c => Number(c.id) === cityId);
   if (!category || !city) return null;
-  const words = wordsFor(category);
+  const words = wordsIn(category, lang);
+  const name = named(category, lang);
+  const cityName = named(city, lang);
   const items = services.filter(s => Number(s.category_id) === Number(category.id));
   const base = `/services/category/${category.slug}`;
   const path = `${base}/${city.slug}`;
-  const nearby = cities.filter(c => c.id !== city.id && c.region === city.region).slice(0, 8);
-  const others = categories.filter(c => c.id !== category.id).slice(0, 8);
+  const nearby = cities.filter(c => c.id !== city.id && c.region === city.region && isCovered(data, category, c)).slice(0, 8);
+  const others = categories.filter(c => c.id !== category.id && isCovered(data, c, city)).slice(0, 8);
+  const districts = (city.districtRows || []).map(d => named(d, lang));
+  const inCity = what => say(lang, 'seo_in_city', { what, city: cityName });
   return {
-    title: `${words.person} في ${city.name_ar} | ${[words.alt[0], words.alt[2]].filter(Boolean).join(' و') || category.name_ar} — ${NAME}`,
-    description: `تحتاج ${words.person} في ${city.name_ar}؟ اكتب طلبك مجانًا في ${NAME} وتصلك عروض أسعار من مقدمي ${category.name_ar} القريبين منك في أحياء ${city.name_ar}: ${city.districts.slice(0, 4).join('، ')} وغيرها.${words.alt.length ? ` ${words.alt.join('، ')}.` : ''}`,
-    path,
-    keywords: [...[words.person, ...words.alt, category.name_ar].map(w => `${w} في ${city.name_ar}`), ...items.map(s => `${s.name_ar} في ${city.name_ar}`), ...city.districts.slice(0, 8).map(d => `${words.person} ${d}`)],
-    ld: [breadcrumbs([{ name: NAME, path: '/' }, { name: category.name_ar, path: base }, { name: `${words.person} في ${city.name_ar}`, path }]),
-      { '@context': 'https://schema.org', '@type': 'Service', name: `${words.person} في ${city.name_ar}`, serviceType: category.name_ar,
-        provider: ORG, url: `${SITE}${path}`,
-        areaServed: { '@type': 'City', name: city.name_ar, containedInPlace: { '@type': 'Country', name: 'المملكة العربية السعودية' } } }],
-    body: `<h1>${esc(words.person)} في ${esc(city.name_ar)}</h1>
-<p>تبحث عن ${esc([words.person, ...words.alt].join(' أو '))} في ${esc(city.name_ar)}${city.region ? ` (${esc(city.region)})` : ''}؟ في ${NAME} تكتب طلبك مجانًا مع الحي والموعد المناسب، فيصل لمقدمي ${esc(category.name_ar)} القريبين منك، وتقارن العروض والتقييمات وتتواصل معهم بالمحادثة والمكالمة داخل الموقع دون كشف رقمك.</p>
-<h2>خدمات ${esc(category.name_ar)} في ${esc(city.name_ar)}</h2>${list(items.map(s => link(`/services/${s.id}`, `${s.name_ar} في ${city.name_ar}`)))}
-<h2>أحياء ${esc(city.name_ar)}</h2><p>${esc(city.districts.slice(0, 40).join('، '))}</p>
-${nearby.length ? `<h2>${esc(words.person)} في مدن قريبة</h2>${list(nearby.map(c => link(`${base}/${c.slug}`, `${words.person} في ${c.name_ar}`)))}` : ''}
-${others.length ? `<h2>خدمات أخرى في ${esc(city.name_ar)}</h2>${list(others.map(c => link(`/services/category/${c.slug}/${city.slug}`, `${wordsFor(c).person} في ${city.name_ar}`)))}` : ''}
-<p>${link('/requests/new', `اطلب ${words.person} في ${city.name_ar} الآن`)}</p>`,
+    title: lang === 'ar'
+      ? `${words.person} في ${city.name_ar} | ${[words.alt[0], words.alt[2]].filter(Boolean).join(' و') || category.name_ar} — ${NAME}`
+      : `${inCity(name)} | ${brandIn(lang)}`,
+    description: say(lang, 'seo_city_desc', { name: words.person, city: cityName, districts: districts.slice(0, 8).join(sep(lang)) }),
+    path, noindex: !isCovered(data, category, city),
+    keywords: [...[words.person, ...words.alt, name].map(inCity), ...items.map(s => inCity(named(s, lang))), ...districts.slice(0, 8).map(d => `${words.person} ${d}`)],
+    ld: [breadcrumbs([{ name: brandIn(lang), path: '/' }, { name, path: base }, { name: inCity(words.person), path }], lang),
+      { '@context': 'https://schema.org', '@type': 'Service', name: inCity(words.person), serviceType: name,
+        provider: ORG, url: `${SITE}${withLang(path, lang)}`, availableLanguage: LANGS,
+        areaServed: { '@type': 'City', name: cityName, containedInPlace: { '@type': 'Country', name: say(lang, 'seo_country') } } }],
+    body: `<h1>${esc(inCity(words.person))}</h1>
+<p>${esc(say(lang, 'seo_city_intro', { name: lang === 'ar' ? [words.person, ...words.alt].join(' أو ') : name, city: city.regionRow && lang === 'ar' ? `${city.name_ar} (${city.region})` : cityName }))}</p>
+${items.length ? `<h2>${esc(inCity(name))}</h2>${list(items.map(s => link(`/services/${s.id}`, inCity(named(s, lang)), lang)))}` : ''}
+<h2>${esc(say(lang, 'seo_city_districts', { city: cityName }))}</h2><p>${esc(districts.slice(0, 40).join(sep(lang)))}</p>
+${nearby.length ? `<h2>${esc(say(lang, 'seo_city_nearby', { name: words.person }))}</h2>${list(nearby.map(c => link(`${base}/${c.slug}`, say(lang, 'seo_in_city', { what: words.person, city: named(c, lang) }), lang)))}` : ''}
+${others.length ? `<h2>${esc(say(lang, 'seo_city_others', { city: cityName }))}</h2>${list(others.map(c => link(`/services/category/${c.slug}/${city.slug}`, inCity(wordsIn(c, lang).person), lang)))}` : ''}
+<p>${link('/requests/new', say(lang, 'seo_request_now', { what: inCity(words.person) }), lang)}</p>`,
   };
 }
 
-function servicePage({ services, regions }, id) {
+function servicePage({ services, regionRows = [] }, id, lang = 'ar') {
   const service = services.find(s => String(s.id) === String(id));
   if (!service) return null;
   const path = `/services/${service.id}`;
   const related = services.filter(s => s.category_id === service.category_id && s.id !== service.id).slice(0, 8);
-  const description = service.description || '';
+  const name = named(service, lang);
+  let descriptions = service.description_translations;
+  if (typeof descriptions === 'string') { try { descriptions = JSON.parse(descriptions); } catch (_) { descriptions = null; } }
+  const description = (lang === 'ar' ? service.description : descriptions?.[lang]) || '';
+  const regions = regionRows.map(r => named(r, lang));
   return {
-    title: `${service.name_ar} — فنيون قريبون منك في السعودية | ${NAME}`,
-    description: `اطلب ${service.name_ar} من ${NAME}: اكتب طلبك مجانًا واستقبل عروض أسعار من مقدمي خدمة قريبين منك، قارن التقييمات وتواصل واختر الأنسب. متاح في ${regions.slice(0, 6).join('، ')} وغيرها.`,
+    title: say(lang, 'seo_service_title', { name }),
+    description: say(lang, 'seo_service_desc', { name }),
     path,
-    keywords: [service.name_ar, `${service.name_ar} في السعودية`, service.category_name, ...related.map(s => s.name_ar), ...regions.slice(0, 6).map(r => `${service.name_ar} ${r}`)].filter(Boolean),
-    ld: [breadcrumbs([{ name: NAME, path: '/' }, { name: service.category_name || 'الخدمات', path: service.category_slug ? `/services/category/${service.category_slug}` : '/services' }, { name: service.name_ar, path }]),
-      { '@context': 'https://schema.org', '@type': 'Service', name: service.name_ar, serviceType: service.name_ar,
-        category: service.category_name || undefined, provider: ORG, url: `${SITE}${path}`,
-        areaServed: { '@type': 'Country', name: 'المملكة العربية السعودية' }, availableLanguage: ['ar', 'en', 'ur', 'hi', 'bn'] }],
-    body: `<h1>${esc(service.name_ar)}</h1>
+    keywords: [name, say(lang, 'seo_in_city', { what: name, city: say(lang, 'seo_country') }), service.category_name, ...related.map(s => named(s, lang)), ...regions.slice(0, 6).map(r => `${name} ${r}`)].filter(Boolean),
+    ld: [breadcrumbs([{ name: brandIn(lang), path: '/' }, { name: service.category_name || say(lang, 'seo_services_h1'), path: service.category_slug ? `/services/category/${service.category_slug}` : '/services' }, { name, path }], lang),
+      { '@context': 'https://schema.org', '@type': 'Service', name, serviceType: name,
+        category: service.category_name || undefined, provider: ORG, url: `${SITE}${withLang(path, lang)}`,
+        areaServed: { '@type': 'Country', name: say(lang, 'seo_country') }, availableLanguage: LANGS }],
+    body: `<h1>${esc(name)}</h1>
 ${description ? `<p>${esc(description)}</p>` : ''}
-<p>تحتاج ${esc(service.name_ar)}؟ اكتب طلبك في ${NAME} مع الحي والموعد المناسب، وتصلك عروض من مقدمي خدمة قريبين منك، وتتواصل معهم بالمحادثة والمكالمة داخل الموقع.</p>
-<h2>المناطق</h2><p>${esc(regions.join('، '))}</p>
-${related.length ? `<h2>خدمات ذات صلة</h2>${list(related.map(s => link(`/services/${s.id}`, s.name_ar)))}` : ''}
-<p>${link('/requests/new', `اطلب ${service.name_ar} الآن`)}</p>`,
+<p>${esc(say(lang, 'seo_service_intro', { name }))}</p>
+<h2>${esc(say(lang, 'seo_regions'))}</h2><p>${esc(regions.join(sep(lang)))}</p>
+${related.length ? `<h2>${esc(say(lang, 'seo_related'))}</h2>${list(related.map(s => link(`/services/${s.id}`, named(s, lang), lang)))}` : ''}
+<p>${link('/requests/new', say(lang, 'seo_request_now', { what: name }), lang)}</p>`,
   };
 }
 
 const STATIC = {
-  '/guide': { title: `دليل استخدام ${NAME}`, description: `كيف تطلب خدمة أو تسجل كمقدم خدمة في ${NAME}: التسجيل، الطلبات والعروض، المحادثة والمكالمات، المحفظة ورقم الدعوة.`, h1: `دليل استخدام ${NAME}` },
-  '/providers/map': { title: `خريطة مقدمي الخدمة القريبين منك | ${NAME}`, description: `اعرض مقدمي الخدمة القريبين منك على الخريطة في ${NAME} واطلب منهم مباشرة.`, h1: 'خريطة مقدمي الخدمة' },
-  '/privacy': { title: `سياسة الخصوصية | ${NAME}`, description: `سياسة الخصوصية في ${NAME}.`, h1: 'سياسة الخصوصية' },
-  '/terms': { title: `الشروط والأحكام | ${NAME}`, description: `الشروط والأحكام لاستخدام ${NAME}.`, h1: 'الشروط والأحكام' },
+  '/guide': { title: 'seo_guide_title', description: 'seo_guide_desc', h1: 'seo_link_guide' },
+  '/providers/map': { title: 'seo_map_title', description: 'seo_map_desc', h1: 'seo_link_map' },
+  '/privacy': { title: 'seo_privacy_title', description: 'seo_privacy_title', h1: 'seo_privacy_title' },
+  '/terms': { title: 'seo_terms_title', description: 'seo_terms_title', h1: 'seo_terms_title' },
 };
 
 // Search Console / Bing ownership tags and the store links (AYK-239), on every page.
@@ -232,7 +291,7 @@ async function providerPage(id) {
     LEFT JOIN cities c ON c.id = u.city_id LEFT JOIN categories cat ON cat.id = pp.category_id
     WHERE u.id = ? AND u.role = 'provider' AND u.deleted_at IS NULL AND u.is_active = 1 AND u.is_blocked = 0 AND u.hidden_at IS NULL`, [id]))[0];
   if (!row) return null;
-  const name = String(row.business_name || row.full_name || '').trim() || 'مقدم خدمة';
+  const name = providerName(row) || 'مقدم خدمة';
   const what = [row.category_name, row.city_name].filter(Boolean).join(' — ');
   const count = Number(row.rating_count) || 0;
   const rating = count ? `⭐ ${Number(row.rating_avg || 0).toFixed(1)} (${count} تقييم)` : '';
@@ -247,25 +306,30 @@ async function providerPage(id) {
 }
 
 // Returns { status, page } for a public path, or null when the path is not one of them.
-async function pageFor(pathname) {
+async function pageFor(pathname, langCode = 'ar') {
+  const lang = langOf(langCode);
   let clean = String(pathname || '/').slice(0, 300);
   while (clean.length > 1 && clean.endsWith('/')) clean = clean.slice(0, -1);
   if (clean === '') clean = '/';
   const data = await loadCatalog();
   if (STATIC[clean]) {
-    const s = STATIC[clean];
-    return { status: 200, page: withSite({ ...s, path: clean, ld: [breadcrumbs([{ name: NAME, path: '/' }, { name: s.h1, path: clean }])], body: `<h1>${esc(s.h1)}</h1><p>${esc(s.description)}</p>` }, data) };
+    const keys = STATIC[clean];
+    const title = say(lang, keys.title);
+    const h1 = say(lang, keys.h1).split(' | ')[0];
+    const description = say(lang, keys.description);
+    return { status: 200, page: withSite({ title, description, path: clean, lang, ld: [breadcrumbs([{ name: brandIn(lang), path: '/' }, { name: h1, path: clean }], lang)], body: `<h1>${esc(h1)}</h1><p>${esc(description)}</p>` }, data) };
   }
-  if (clean === '/') return { status: 200, page: withSite(homePage(data), data) };
-  if (clean === '/services') return { status: 200, page: withSite(servicesPage(data), data) };
+  const done = page => (page ? { status: 200, page: withSite({ ...page, lang: page.lang || lang }, data) } : { status: 404, page: null });
+  if (clean === '/') return done(homePage(data, lang));
+  if (clean === '/services') return done(servicesPage(data, lang));
   let match = clean.match(/^\/services\/category\/([A-Za-z0-9_-]{1,100})\/(\d{1,9}(?:-[a-z0-9-]{0,80})?)$/);
-  if (match) { const page = cityCategoryPage(data, match[1], match[2]); return page ? { status: 200, page: withSite(page, data) } : { status: 404, page: null }; }
+  if (match) return done(cityCategoryPage(data, match[1], match[2], lang));
   match = clean.match(/^\/services\/category\/([A-Za-z0-9_-]{1,100})$/);
-  if (match) { const page = categoryPage(data, match[1]); return page ? { status: 200, page: withSite(page, data) } : { status: 404, page: null }; }
+  if (match) return done(categoryPage(data, match[1], lang));
   match = clean.match(/^\/providers\/(\d{1,9})$/);
-  if (match) { const page = await providerPage(match[1]); return page ? { status: 200, page: withSite(page, data) } : null; }
+  if (match) { const page = await providerPage(match[1]); return page ? { status: 200, page: withSite({ ...page, lang: 'ar', single: true }, data) } : null; }
   match = clean.match(/^\/services\/(\d{1,9})$/);
-  if (match) { const page = servicePage(data, match[1]); return page ? { status: 200, page: withSite(page, data) } : { status: 404, page: null }; }
+  if (match) return done(servicePage(data, match[1], lang));
   return null;
 }
 
@@ -281,8 +345,15 @@ function render(page) {
   // AYK-532: the domain-ownership token set from the admin panel, in the HTML the crawler receives (it runs no JavaScript).
   html = require('./domainVerification').inject(html);
   if (!page) return html.replace('<head>', '<head>\n    <meta name="robots" content="noindex" />');
-  const url = `${SITE}${page.path === '/' ? '/' : page.path}`;
+  const lang = langOf(page.lang);
+  const address = code => `${SITE}${withLang(page.path === '/' ? '/' : page.path, code)}`;
+  const url = address(lang);
+  // AYK-569: the same page in every language (hreflang), Arabic as the default; not for a page kept out of search.
+  const alternates = page.noindex || page.single ? '' : `${LANGS.map(code => `    <link rel="alternate" hreflang="${code}" href="${esc(address(code))}" />`).join('\n')}\n    <link rel="alternate" hreflang="x-default" href="${esc(address('ar'))}" />\n`;
   html = html
+    .replace(/<html([^>]*)>/, (whole, attrs) => `<html${attrs.replace(/\s(lang|dir)="[^"]*"/g, '')} lang="${lang}" dir="${RTL.has(lang) ? 'rtl' : 'ltr'}">`)
+    .replace(/<meta property="og:locale" content="[^"]*"\s*\/?>/, `<meta property="og:locale" content="${LOCALE[lang]}" />`)
+    .replace(/<meta property="og:site_name" content="[^"]*"\s*\/?>/, `<meta property="og:site_name" content="${esc(brandIn(lang))}" />`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(page.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(page.description)}" />`)
     // The page's own search words (AYK-337): the profession as people write it, its services and
@@ -291,24 +362,33 @@ function render(page) {
       ? `<meta name="keywords" content="${esc([...new Set(['أي خدمة', 'اي خدمة', 'aykdmh', ...page.keywords.map(w => String(w).trim()).filter(Boolean)])].slice(0, 60).join(', '))}" />` : found))
     .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${esc(page.title)}" />`)
     .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(page.description)}" />`)
-    .replace('</head>', `${page.noindex ? '    <meta name="robots" content="noindex" />\n' : ''}${verificationTags(page.verification)}    <link rel="canonical" href="${esc(url)}" />\n    <meta property="og:url" content="${esc(url)}" />\n    ${page.ld.map(jsonLd).join('\n    ')}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root"><main class="seo-static" dir="rtl" style="max-width:56rem;margin:0 auto;padding:1rem;font-family:Cairo,Tahoma,sans-serif;line-height:1.9">${page.body}</main></div>`);
+    .replace('</head>', `${page.noindex ? '    <meta name="robots" content="noindex" />\n' : ''}${verificationTags(page.verification)}    <meta name="ayk-seo" content="${lang}" />\n${alternates}    <link rel="canonical" href="${esc(url)}" />\n    <meta property="og:url" content="${esc(url)}" />\n    ${page.ld.map(jsonLd).join('\n    ')}\n  </head>`)
+    .replace('<div id="root"></div>', `<div id="root"><main class="seo-static" dir="${RTL.has(lang) ? 'rtl' : 'ltr'}" lang="${lang}" style="max-width:56rem;margin:0 auto;padding:1rem;font-family:Cairo,Tahoma,sans-serif;line-height:1.9">${page.body}</main></div>`);
   return html;
 }
 
 async function sitemap() {
-  const { categories, services, cities } = await loadCatalog();
-  const today = new Date().toISOString().slice(0, 10);
-  const urls = [
+  const data = await loadCatalog();
+  const { categories, services, cities } = data;
+  // AYK-569: each page with its copy in every language listed beside it (hreflang). The profession-by-city pages
+  // are listed in Arabic only (35 × 114 cities in eleven languages would be tens of thousands of near-identical pages);
+  // their other languages are reached from the links of the profession pages. No «lastmod»: a date that is always
+  // today tells search engines nothing.
+  const translated = [
     ['/', '1.0', 'daily'], ['/services', '0.9', 'weekly'], ['/providers/map', '0.6', 'weekly'], ['/guide', '0.5', 'monthly'],
     ...categories.map(c => [`/services/category/${c.slug}`, '0.8', 'weekly']),
     ...services.map(s => [`/services/${s.id}`, '0.8', 'weekly']),
-    // Every profession in every city with its own neighbourhoods (AYK-239).
-    ...categories.flatMap(c => cities.map(city => [`/services/category/${c.slug}/${city.slug}`, '0.7', 'weekly'])),
+  ];
+  const arabicOnly = [
+    ...categories.flatMap(c => coveredCities(data, c).map(city => [`/services/category/${c.slug}/${city.slug}`, '0.7', 'weekly'])),
     ['/privacy', '0.2', 'yearly'], ['/terms', '0.2', 'yearly'],
   ];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([p, priority, freq]) =>
-    `  <url><loc>${esc(SITE + p)}</loc><lastmod>${today}</lastmod><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`).join('\n')}\n</urlset>\n`;
+  const others = p => `${LANGS.map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${esc(SITE + withLang(p, code))}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${esc(SITE + p)}"/>`;
+  const entries = [
+    ...translated.flatMap(([p, priority, freq]) => LANGS.map(code => `  <url><loc>${esc(SITE + withLang(p, code))}</loc>${others(p)}<changefreq>${freq}</changefreq><priority>${code === 'ar' ? priority : (Number(priority) * 0.9).toFixed(1)}</priority></url>`)),
+    ...arabicOnly.map(([p, priority, freq]) => `  <url><loc>${esc(SITE + p)}</loc><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`;
 }
 
-module.exports = { pageFor, render, sitemap, warm };
+module.exports = { pageFor, render, sitemap, warm, LANGS };

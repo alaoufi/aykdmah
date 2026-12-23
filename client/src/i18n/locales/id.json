@@ -37,7 +37,8 @@
     "kilometer_short": "km",
     "scroll_left": "Gulir ke kiri",
     "scroll_right": "Gulir ke kanan",
-    "more_info": "Penjelasan"
+    "more_info": "Penjelasan",
+    "page_n": "Halaman {{page}}"
   },
   "nav": {
     "home": "Beranda",
@@ -240,7 +241,16 @@
     "pick_clear": "Hapus pilihan",
     "guest_none_requests": "Belum ada permintaan terbuka untuk pilihan ini.",
     "guest_none_providers": "Belum ada penyedia layanan untuk pilihan ini.",
-    "guest_show_all": "Tampilkan semua"
+    "guest_show_all": "Tampilkan semua",
+    "popular_1": "Ledeng",
+    "popular_2": "Listrik",
+    "popular_3": "Bersih halaman",
+    "default_ad_title": "Selamat datang di platform layanan",
+    "default_ad_description": "Minta layanan lokal apa pun dengan cepat dan mudah",
+    "requests_similar_title": "Permintaan serupa milik Anda",
+    "requests_similar_area_title": "Permintaan serupa di area Anda",
+    "board_none_now": "Belum ada permintaan yang cocok.",
+    "recent_none_all": "Belum ada kesepakatan di periode ini. Coba periode lebih panjang."
   },
   "location": {
     "country": "Negara",
@@ -393,7 +403,7 @@
     "terms_by_signup": "Dengan membuat akun, Anda menyetujui",
     "admin_use_panel": "Ini akun admin: masuk di aykdmh.sa/admin. Untuk situs, gunakan akun pengguna biasa.",
     "forgot_login_info": "Lupa detail masuk?",
-    "registration_success": "Akun berhasil dibuat",
+    "registration_success": "Anda berhasil terdaftar",
     "registration_login": "Ketuk di sini untuk masuk",
     "password_advice": "Agar lebih aman, gunakan minimal 6 karakter",
     "provider_extras": "Jam kerja dan tempat kerja (opsional)",
@@ -411,10 +421,11 @@
     "send_code_button": "Kirim kode verifikasi ke ponsel saya",
     "code_confirm": "Konfirmasi kode",
     "who_are_you": "Apakah Anda pencari layanan atau penyedia layanan?",
-    "own_profession_label": "Profesi saya tidak ada? Tulis di sini",
-    "own_profession_send": "Kirim",
+    "provider_name_label": "Nama Anda",
+    "provider_name_hint": "Tulis nama Anda saja. Pilih profesi Anda dari daftar di bawah.",
     "own_profession_message": "Profesi saya tidak ada di daftar, mohon ditambahkan: {{name}}",
-    "sms_otp": "Kode verifikasi Anda: {{code}}\nJangan bagikan kode ini kepada siapa pun\ntrbhh.sa"
+    "sms_otp": "Kode verifikasi Anda: {{code}}\nJangan bagikan kode ini kepada siapa pun\ntrbhh.sa",
+    "complete_registration": "Selesaikan pendaftaran"
   },
   "request": {
     "create_title": "Buat permintaan baru",
@@ -468,7 +479,7 @@
     "contact_owner": "Hubungi pemilik permintaan",
     "contact_hint": "Tidak ada penawaran harga di sini: hubungi pemilik permintaan dan sepakati harga serta waktu di chat.",
     "join_reminder": "Daftar bersama kami untuk menikmati manfaat Ay Khidma",
-    "matching_title": "Penyedia layanan di dekat Anda yang sedang bekerja",
+    "matching_title": "Penyedia jasa di dekat permintaan Anda yang sedang bekerja",
     "contacts_title": "Penyedia layanan yang sudah Anda hubungi",
     "agreed": "Sudah sepakat",
     "manage_title": "Kelola permintaan ini",
@@ -520,7 +531,8 @@
     "flow_confirm_yes": "Saya konfirmasi sudah selesai",
     "flow_asked_provider": "Penyedia jasa sedang ditanya apakah sudah selesai",
     "flow_blocked_q": "Masalah apa yang menghambat penyelesaian?",
-    "flow_blocked_ph": "Jelaskan masalahnya secara singkat…"
+    "flow_blocked_ph": "Jelaskan masalahnya secara singkat…",
+    "location_saved_to_account": "Lokasi permintaan Anda tersimpan di akun Anda"
   },
   "offer": {
     "submit_title": "Kirim penawaran harga",
@@ -628,14 +640,24 @@
     "forgot_current_password": "Lupa kata sandi saat ini? Pulihkan dengan kode ke ponsel Anda",
     "change_password_save": "Simpan kata sandi baru",
     "password_changed_here": "Kata sandi diubah. Anda tetap masuk di perangkat ini; perangkat lain telah keluar.",
-    "saved_toast": "Tersimpan",
+    "saved_toast": "Berhasil disimpan",
     "missing_title": "Lengkapi yang berikut",
     "missing_region": "Pilih wilayah",
     "missing_city": "Pilih kota",
     "missing_district": "Pilih lingkungan",
     "not_saved": "Tidak tersimpan",
     "area_first_hint": "Pilih dulu wilayah dan kota Anda, agar distriknya muncul dan Anda memilih cakupan dari situ.",
-    "area_first_save": "Simpan wilayah dan kota saya"
+    "area_first_save": "Simpan wilayah dan kota saya",
+    "saved_what": "{{what}} berhasil disimpan",
+    "not_saved_check": "Perubahan tidak dapat dipastikan tersimpan, jadi tidak disimpan. Coba lagi; jika terus terjadi, hubungi bantuan.",
+    "nothing_to_save": "Tidak ada perubahan baru. Data Anda sudah tersimpan.",
+    "location_captured_save": "Lokasi ditemukan, belum disimpan. Ketuk «Simpan» untuk menyimpannya di akun Anda.",
+    "location_unsaved": "Lokasi baru belum disimpan. Ketuk «Simpan».",
+    "unsaved_title": "Perubahan belum disimpan",
+    "unsaved_message": "Ada perubahan di halaman ini yang belum disimpan. Jika keluar sekarang, perubahan akan hilang.",
+    "unsaved_leave": "Keluar tanpa menyimpan",
+    "unsaved_stay": "Tetap di sini dan simpan",
+    "photo_removed": "Foto Anda telah dihapus"
   },
   "chat": {
     "title": "Pesan",
@@ -776,7 +798,9 @@
     "delete_for_me_body": "Pesan hanya dihapus dari layar Anda. Pihak lain tetap melihatnya, dan administrasi menyimpannya jika terjadi sengketa.",
     "message_was_deleted": "Pesan ini telah dihapus",
     "you_deleted_message": "Anda menghapus pesan ini",
-    "delete_choice_body": "“Hapus untuk semua”: dihapus untuk Anda dan pihak lain, tersisa “Pesan ini telah dihapus”.\n“Hapus untuk saya”: hanya dari layar Anda.\nKeduanya tetap disimpan administrasi jika terjadi sengketa."
+    "delete_choice_body": "“Hapus untuk semua”: dihapus untuk Anda dan pihak lain, tersisa “Pesan ini telah dihapus”.\n“Hapus untuk saya”: hanya dari layar Anda.\nKeduanya tetap disimpan administrasi jika terjadi sengketa.",
+    "search_none": "Tidak ada hasil untuk pencarian Anda.",
+    "pick_conversation": "Pilih percakapan dari daftar."
   },
   "tracking": {
     "title": "Pelacakan langsung",
@@ -886,6 +910,7 @@
     "venue_point_set": "Lokasi tempat layanan ditentukan:",
     "venue_point_required": "Tentukan lokasi tempat layanan di peta, atau pilih «Saya datang ke pelanggan».",
     "professions": "Profesi Anda",
+    "profession_line_label": "Profesi",
     "professions_hint": "Pilih satu atau lebih profesi; layanannya dipilihkan untuk Anda. Ketuk “Layanan” untuk menghapus yang tidak Anda tawarkan.",
     "professions_required": "Pilih minimal satu profesi.",
     "edit_services": "Layanan",
@@ -1047,7 +1072,9 @@
     "lots_messages": "{{count}} pesan baru",
     "pair_new": "2 notifikasi baru",
     "few_new": "{{count}} notifikasi baru",
-    "lots_new": "{{count}} notifikasi baru"
+    "lots_new": "{{count}} notifikasi baru",
+    "mark_read_action": "Tandai sudah dibaca",
+    "unread_count": "Belum dibaca: {{count}}"
   },
   "admin": {
     "panel": "Panel Admin",
@@ -1811,6 +1838,8 @@
     "visitors_today": "Pengunjung hari ini",
     "visitors_total": "Total pengunjung",
     "visitors_online": "Online sekarang",
+    "members_clients": "Pelanggan",
+    "members_providers": "Penyedia layanan",
     "sbc_title": "Terverifikasi oleh Saudi Business Center",
     "sbc_number": "No. sertifikat",
     "sbc_verified_store": "Toko terverifikasi"
@@ -2160,7 +2189,9 @@
     "mobile_provider": "Datang ke lokasi pelanggan",
     "show_location": "Tampilkan lokasi",
     "location_private": "Lokasi tepat penyedia layanan bersifat pribadi. Lokasi ditampilkan setelah permintaan diterima, sesuai izin berbagi.",
-    "nav_link": "Peta"
+    "nav_link": "Peta",
+    "no_providers_available": "Tidak ada yang tersedia di jangkauan ini. Matikan «Tersedia sekarang» untuk melihat semua.",
+    "no_providers_category": "Tidak ada penyedia jasa profesi ini di jangkauan ini. Coba jangkauan lebih luas atau semua profesi."
   },
   "calls": {
     "title": "Panggilan",
@@ -2474,8 +2505,9 @@
     "failed": "Operasi gagal. Silakan coba lagi."
   },
   "opportunities": {
-    "matching": "Yang cocok untuk saya",
-    "all": "Semua permintaan"
+    "matching": "Profesi & wilayah saya",
+    "all": "Semua permintaan",
+    "chosen_filter": "Sesuai pilihan Anda: {{names}}"
   },
   "availability": {
     "title": "Ketersediaan dan jam kerja",
@@ -2621,7 +2653,9 @@
     "iphone_hint": "Di iPhone: ketuk tombol Bagikan lalu «Tambahkan ke Layar Utama», buka Ay Khidma dari ikon baru, lalu aktifkan peringatan dari akun Anda.",
     "banner": "Aktifkan peringatan panggilan agar perangkat Anda berdering saat pelanggan atau penyedia layanan menelepon, meskipun situs tertutup.",
     "later": "Nanti",
-    "no_service": "Perangkat Anda tidak mendukung notifikasi saat situs ditutup (misalnya ponsel Huawei tanpa layanan Google). Notifikasi dan panggilan tetap muncul di dalam situs saat dibuka."
+    "no_service": "Perangkat Anda tidak mendukung notifikasi saat situs ditutup (misalnya ponsel Huawei tanpa layanan Google). Notifikasi dan panggilan tetap muncul di dalam situs saat dibuka.",
+    "enabled_ok": "Notifikasi berhasil diaktifkan",
+    "not_allowed_yet": "Notifikasi belum aktif. Ketuk tombol lagi dan pilih «Izinkan» di jendela browser."
   },
   "for_you": {
     "your_area": "Wilayah Anda: {{area}}",
@@ -2659,20 +2693,27 @@
     "city_none_now": "Tidak ada yang tersedia sekarang di lingkungan Anda maupun di {{city}}.",
     "request_and_we_alert": "Pasang permintaan Anda, dan kami akan memberi tahu penyedia layanan begitu mereka tersedia.",
     "city_box_title": "Semua yang melayani {{city}} ({{count}})",
-    "city_box_hint": "Salah satu dari mereka mungkin bersedia melayani lingkungan Anda. Hubungi langsung."
+    "city_box_hint": "Salah satu dari mereka mungkin bersedia melayani lingkungan Anda. Hubungi langsung.",
+    "providers_all_title": "Semua penyedia jasa",
+    "providers_similar_title": "Penyedia jasa untuk kebutuhan Anda",
+    "providers_similar_area_title": "Penyedia jasa untuk kebutuhan Anda di area Anda",
+    "none_available_now": "Belum ada yang tersedia. Tampilkan semua dan kirim pesan ke siapa saja; mereka akan membalas saat senggang.",
+    "show_all_providers": "Tampilkan semua"
   },
   "market": {
     "title": "Pasar Anda di wilayah Anda",
     "hint": "Angka untuk lingkungan yang Anda layani ({{count}}) di profesi Anda",
     "requesters_in_area": "pencari layanan terdaftar di wilayah Anda",
-    "open_now": "permintaan terbuka sekarang di profesi Anda",
+    "open_now": "permintaan terbuka sekarang di profesi dan wilayah Anda",
     "requesters_30d": "pencari layanan di profesi Anda, 30 hari terakhir",
     "competitors": "penyedia layanan lain di profesi dan wilayah Anda",
     "open_now_short": "Terbuka sekarang",
     "requests_30d_short": "Permintaan (30 hari)",
     "competitors_short": "Kompetitor",
     "setup_hint": "Lengkapi profesi dan lingkungan yang Anda layani di profil untuk melihat angka pasar Anda.",
-    "requesters_note": "Jumlah pencari layanan yang terdaftar di lingkungan yang Anda layani. Nama mereka tidak ditampilkan demi privasi, dan permintaan mereka langsung sampai ke Anda di «Permintaan profesi saya» begitu dipasang."
+    "requesters_note": "Jumlah pencari layanan yang terdaftar di lingkungan yang Anda layani. Nama mereka tidak ditampilkan demi privasi, dan permintaan mereka langsung sampai ke Anda di «Permintaan profesi saya» begitu dipasang.",
+    "hint_city": "Angka kota Anda di profesi Anda",
+    "requesters_30d_note": "Orang yang meminta jasa profesi Anda di area Anda dalam 30 hari terakhir, apa pun status permintaannya. Yang masih terbuka ada di «Permintaan profesi saya»."
   },
   "work": {
     "title": "Pengaturan kerja saya",
@@ -2723,7 +2764,11 @@
     "alerts_ask": "Ingin diingatkan saat ada permintaan yang cocok untuk Anda?",
     "alerts_yes": "Ya, ingatkan saya",
     "alerts_on": "Pengingat aktif: Anda mendapat notifikasi begitu ada permintaan di profesi dan wilayah Anda, bahkan di luar jam kerja, beserta cara menghubungi pemiliknya.",
-    "alerts_stop": "Hentikan pengingat"
+    "alerts_stop": "Hentikan pengingat",
+    "requests_title_profession": "Permintaan di profesi Anda",
+    "requests_title_area": "Permintaan di wilayah Anda",
+    "requests_count": "Permintaan: {{count}}",
+    "previous_clients_none_found": "Tidak ada klien yang cocok."
   },
   "requester": {
     "all_professions": "Semua profesi",
@@ -2780,7 +2825,8 @@
     "details_label": "Detail permintaan",
     "details_ph": "Tulis kebutuhan Anda secara rinci: masalahnya, ukuran, waktu yang cocok…",
     "details_hint": "Diterjemahkan otomatis ke bahasa penyedia layanan saat ia membuka permintaan.",
-    "publish_note": "Tidak perlu menulis semua detail sekarang: jelaskan saat berkomunikasi dengan penyedia layanan, rekam dengan suara, atau tulis di «Detail permintaan»."
+    "publish_note": "Tidak perlu menulis semua detail sekarang: jelaskan saat berkomunikasi dengan penyedia layanan, rekam dengan suara, atau tulis di «Detail permintaan».",
+    "stat_total_plain": "Penyedia jasa: {{count}}"
   },
   "subrules": {
     "title": "Di mana langganan bulanan berlaku",
@@ -2836,7 +2882,7 @@
     "microphone": "Mikrofon",
     "notifications": "Notifikasi",
     "allow": "Izinkan semua",
-    "location": "Lokasi",
+    "location": "Izin lokasi",
     "camera": "Kamera",
     "bar": "Izinkan lokasi, mikrofon, kamera, dan notifikasi agar pesan dan panggilan berfungsi.",
     "blocked": "Browser sudah memblokir izin ini sebelumnya dan tidak akan bertanya lagi. Ketuk 🔒 di samping aykdmh.sa di bagian atas → «Izin» → ubah ke «Izinkan», lalu ketuk «Izinkan semua».",
@@ -3216,11 +3262,70 @@
     "support_visitor": "Halo, saya menghubungi dukungan teknis Ay Khidma."
   },
   "profession_suggest": {
-    "not_found": "Profesi saya tidak ada",
+    "not_found": "Tambahkan profesi yang belum terdaftar",
     "title": "Usulkan profesi baru",
     "placeholder": "Tulis nama profesi Anda",
     "send": "Kirim untuk persetujuan",
     "hint": "Profesi akan muncul di daftar setelah disetujui, dan kami akan memberi tahu hasilnya.",
     "cancel": "Batal"
+  },
+  "notif_text": {
+    "new_offer_title": "Penawaran harga baru",
+    "new_offer_body": "{{name}} mengajukan penawaran sebesar {{price}}",
+    "offer_accepted_title": "Penawaran Anda diterima",
+    "offer_accepted_body": "Klien menerima penawaran Anda untuk: {{title}}",
+    "offer_rejected_title": "Penawaran Anda ditolak",
+    "offer_rejected_body": "Mohon maaf, penawaran Anda ditolak",
+    "request_contact_title": "Ada yang menghubungi Anda tentang permintaan",
+    "request_contact_body": "{{name}} menghubungi Anda tentang \"{{title}}\"",
+    "request_reminder_title": "Sudah menemukan yang bisa membantu Anda?",
+    "request_reminder_body": "Permintaan Anda «{{title}}» masih terbuka. Jika sudah sepakat dengan seseorang, hentikan permintaannya, atau matikan pengingat ini.",
+    "request_completed_title": "Permintaan selesai",
+    "request_completed_body": "Permintaan Anda telah diselesaikan: {{title}}",
+    "new_review_title": "Ulasan baru",
+    "admin_assigned_title": "Status diperbarui",
+    "dispute_opened_title": "Sengketa dibuka",
+    "dispute_resolved_title": "Sengketa telah diselesaikan",
+    "dispute_status_title": "Status sengketa diperbarui",
+    "dispute_message_title": "Pesan baru dalam sengketa",
+    "subscription_activated_title": "Langganan Anda telah diaktifkan",
+    "subscription_activated_body": "Terima kasih telah berlangganan platform kami",
+    "payment_success_title": "Pembayaran berhasil",
+    "payment_success_body": "Dibayar {{amount}} {{currency}}",
+    "new_message_title": "Pesan baru",
+    "attachment": "Lampiran baru",
+    "dispute_open": "Terbuka",
+    "dispute_under_review": "Sedang ditinjau",
+    "dispute_waiting_response": "Menunggu jawaban",
+    "dispute_escalated": "Diteruskan ke admin",
+    "dispute_resolved": "Selesai",
+    "dispute_rejected": "Ditolak",
+    "dispute_closed": "Ditutup"
+  },
+  "saved_what": {
+    "location": "Lokasi",
+    "account": "Data akun Anda",
+    "interests": "Minat Anda",
+    "alerts": "Pengaturan pemberitahuan",
+    "privacy": "Pengaturan kontak",
+    "provider": "Profil layanan Anda",
+    "request": "Permintaan",
+    "photo": "Foto Anda"
+  },
+  "search": {
+    "placeholder": "Cari profesi: tukang ledeng, listrik, kebersihan…",
+    "no_profession": "Tidak ada profesi dengan nama itu. Coba kata lain.",
+    "results_for": "Hasil untuk «{{name}}»",
+    "providers_title": "Penyedia jasa {{name}}",
+    "requests_title": "Permintaan terbuka {{name}}",
+    "no_providers": "Belum ada penyedia jasa {{name}}.",
+    "no_requests": "Belum ada permintaan terbuka {{name}}.",
+    "pick_profession": "Profesi yang cocok dengan «{{q}}»: pilih satu",
+    "nothing": "Tidak ada profesi yang cocok dengan «{{q}}». Coba kata lain, seperti «ledeng» atau «listrik»."
+  },
+  "app_bar": {
+    "text": "Unduh aplikasi «Ay Khidma» di Google Play: notifikasi langsung, dan panggilan tetap berdering walau aplikasi tertutup.",
+    "install": "Unduh",
+    "later": "Nanti"
   }
 }

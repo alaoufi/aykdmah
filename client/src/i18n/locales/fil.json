@@ -37,7 +37,8 @@
     "kilometer_short": "km",
     "scroll_left": "Mag-scroll pakaliwa",
     "scroll_right": "Mag-scroll pakanan",
-    "more_info": "Paliwanag"
+    "more_info": "Paliwanag",
+    "page_n": "Pahina {{page}}"
   },
   "nav": {
     "home": "Home",
@@ -240,7 +241,16 @@
     "pick_clear": "I-clear",
     "guest_none_requests": "Walang bukas na request para sa piling ito ngayon.",
     "guest_none_providers": "Walang service provider para sa piling ito ngayon.",
-    "guest_show_all": "Ipakita lahat"
+    "guest_show_all": "Ipakita lahat",
+    "popular_1": "Tubero",
+    "popular_2": "Elektrisyan",
+    "popular_3": "Paglilinis ng bakuran",
+    "default_ad_title": "Maligayang pagdating sa platform ng mga serbisyo",
+    "default_ad_description": "Humiling ng anumang lokal na serbisyo nang mabilis at madali",
+    "requests_similar_title": "Mga request na katulad ng sa iyo",
+    "requests_similar_area_title": "Mga request na katulad ng sa iyo sa inyong lugar",
+    "board_none_now": "Walang tugmang request ngayon.",
+    "recent_none_all": "Wala pang kasunduan sa panahong ito. Subukan ang mas mahabang panahon."
   },
   "location": {
     "country": "Bansa",
@@ -411,10 +421,11 @@
     "send_code_button": "Ipadala ang verification code sa aking mobile",
     "code_confirm": "Kumpirmahin ang code",
     "who_are_you": "Ikaw ba ay humihingi ng serbisyo o nagbibigay ng serbisyo?",
-    "own_profession_label": "Hindi nakita ang aking propesyon? Isulat dito",
-    "own_profession_send": "Ipadala",
+    "provider_name_label": "Ang pangalan mo",
+    "provider_name_hint": "Pangalan mo lang ang ilagay. Piliin ang propesyon mo sa listahan sa ibaba.",
     "own_profession_message": "Wala sa listahan ang aking propesyon, pakidagdag: {{name}}",
-    "sms_otp": "Ang iyong verification code ay: {{code}}\nHuwag ibahagi ang code na ito kaninuman\ntrbhh.sa"
+    "sms_otp": "Ang iyong verification code ay: {{code}}\nHuwag ibahagi ang code na ito kaninuman\ntrbhh.sa",
+    "complete_registration": "Tapusin ang pagpaparehistro"
   },
   "request": {
     "create_title": "Gumawa ng bagong kahilingan",
@@ -468,7 +479,7 @@
     "contact_owner": "Kontakin ang may-ari ng kahilingan",
     "contact_hint": "Walang alok na presyo dito: kontakin ang may-ari ng kahilingan at magkasundo kayo sa presyo at oras sa chat.",
     "join_reminder": "Magrehistro sa amin para makuha ang mga benepisyo ng Ay Khidma",
-    "matching_title": "Mga provider na malapit sa iyo na available ngayon",
+    "matching_title": "Mga provider malapit sa request mo na available ngayon",
     "contacts_title": "Mga provider na nakausap mo",
     "agreed": "Nagkasundo",
     "manage_title": "Pamahalaan ang kahilingang ito",
@@ -520,7 +531,8 @@
     "flow_confirm_yes": "Kinukumpirma kong tapos na",
     "flow_asked_provider": "Tinatanong na ngayon ang nagseserbisyo kung tapos na",
     "flow_blocked_q": "Ano ang mga hadlang sa pagtapos?",
-    "flow_blocked_ph": "Ilarawan nang maikli ang problema…"
+    "flow_blocked_ph": "Ilarawan nang maikli ang problema…",
+    "location_saved_to_account": "Na-save sa account mo ang lokasyon ng iyong request"
   },
   "offer": {
     "submit_title": "Mag-alok ng presyo",
@@ -628,14 +640,24 @@
     "forgot_current_password": "Nakalimutan ang kasalukuyang password? Bawiin ito gamit ang code sa iyong mobile",
     "change_password_save": "I-save ang bagong password",
     "password_changed_here": "Napalitan ang password. Naka-sign in ka pa rin sa device na ito; na-sign out ang ibang device.",
-    "saved_toast": "Na-save",
+    "saved_toast": "Matagumpay na na-save",
     "missing_title": "Pakikumpleto ang mga ito",
     "missing_region": "Piliin ang rehiyon",
     "missing_city": "Piliin ang lungsod",
     "missing_district": "Piliin ang kapitbahayan",
     "not_saved": "Hindi na-save",
     "area_first_hint": "Piliin muna ang iyong rehiyon at lungsod, para lumabas ang mga distrito nito at mapili mo roon ang iyong sakop.",
-    "area_first_save": "I-save ang aking rehiyon at lungsod"
+    "area_first_save": "I-save ang aking rehiyon at lungsod",
+    "saved_what": "Matagumpay na na-save ang {{what}}",
+    "not_saved_check": "Hindi nakumpirmang na-save ang pagbabago, kaya hindi ito na-save. Subukan ulit; kung maulit, kontakin ang support.",
+    "nothing_to_save": "Walang bagong pagbabago. Naka-save na ang iyong detalye.",
+    "location_captured_save": "Nahanap ang lokasyon mo, pero hindi pa naka-save. Pindutin ang «I-save» para itago sa account mo.",
+    "location_unsaved": "Hindi pa naka-save ang bagong lokasyon. Pindutin ang «I-save».",
+    "unsaved_title": "Hindi pa naka-save ang mga pagbabago",
+    "unsaved_message": "May mga pagbabago sa pahinang ito na hindi pa naka-save. Kung aalis ka ngayon, mawawala ang mga ito.",
+    "unsaved_leave": "Umalis nang hindi nagse-save",
+    "unsaved_stay": "Manatili at i-save",
+    "photo_removed": "Natanggal na ang iyong larawan"
   },
   "chat": {
     "title": "Mga Mensahe",
@@ -776,7 +798,9 @@
     "delete_for_me_body": "Sa screen mo lang aalisin ang mensahe. Makikita pa rin ito ng kabilang panig, at itinatago ito ng administrasyon kung may alitan.",
     "message_was_deleted": "Binura ang mensaheng ito",
     "you_deleted_message": "Binura mo ang mensaheng ito",
-    "delete_choice_body": "“Burahin para sa lahat”: aalisin sa iyo at sa kabilang panig, at “Binura ang mensaheng ito” ang matitira.\n“Burahin para sa akin”: sa screen mo lang.\nSa parehong paraan, itinatago ito ng administrasyon kung may alitan."
+    "delete_choice_body": "“Burahin para sa lahat”: aalisin sa iyo at sa kabilang panig, at “Binura ang mensaheng ito” ang matitira.\n“Burahin para sa akin”: sa screen mo lang.\nSa parehong paraan, itinatago ito ng administrasyon kung may alitan.",
+    "search_none": "Walang resulta sa iyong hinanap.",
+    "pick_conversation": "Pumili ng usapan sa listahan."
   },
   "tracking": {
     "title": "Live tracking",
@@ -886,6 +910,7 @@
     "venue_point_set": "Naitakda ang lugar ng serbisyo:",
     "venue_point_required": "Itakda sa mapa ang lugar ng iyong serbisyo, o piliin ang «Walang permanenteng lugar, ako ang pupunta sa kliyente».",
     "professions": "Mga trabahong ginagawa mo",
+    "profession_line_label": "Propesyon",
     "professions_hint": "Pumili ng isa o higit pang trabaho, at awtomatikong mapipili ang mga serbisyo nito. Pindutin ang «Mga serbisyo» para alisin ang hindi mo ginagawa.",
     "professions_required": "Pumili ng kahit isang trabaho.",
     "edit_services": "Mga serbisyo",
@@ -1047,7 +1072,9 @@
     "lots_messages": "{{count}} bagong mensahe",
     "pair_new": "2 bagong notification",
     "few_new": "{{count}} bagong notification",
-    "lots_new": "{{count}} bagong notification"
+    "lots_new": "{{count}} bagong notification",
+    "mark_read_action": "Markahang nabasa",
+    "unread_count": "Hindi pa nababasa: {{count}}"
   },
   "admin": {
     "panel": "Admin panel",
@@ -1811,6 +1838,8 @@
     "visitors_today": "Mga bisita ngayon",
     "visitors_total": "Kabuuang bisita",
     "visitors_online": "Online ngayon",
+    "members_clients": "Mga kliyente",
+    "members_providers": "Mga provider",
     "sbc_title": "Beripikado ng Saudi Business Center",
     "sbc_number": "Blg. ng sertipiko",
     "sbc_verified_store": "Beripikadong tindahan"
@@ -2160,7 +2189,9 @@
     "mobile_provider": "Pumupunta sa lokasyon ng kliyente",
     "show_location": "Ipakita ang lokasyon",
     "location_private": "Pribado ang eksaktong lokasyon ng provider. Ipapakita ito pagkatanggap ng kahilingan, ayon sa pahintulot sa pagbabahagi.",
-    "nav_link": "Mapa"
+    "nav_link": "Mapa",
+    "no_providers_available": "Walang available ngayon sa saklaw na ito. I-off ang «Available ngayon» para makita ang lahat.",
+    "no_providers_category": "Walang provider sa propesyong ito sa saklaw na ito. Subukan ang mas malawak na saklaw o lahat ng propesyon."
   },
   "calls": {
     "title": "Tawag",
@@ -2474,8 +2505,9 @@
     "failed": "Hindi magawa ang transaksyon. Subukan ulit."
   },
   "opportunities": {
-    "matching": "Tugma sa akin",
-    "all": "Lahat ng kahilingan"
+    "matching": "Propesyon at lugar ko",
+    "all": "Lahat ng kahilingan",
+    "chosen_filter": "Ayon sa pinili mo: {{names}}"
   },
   "availability": {
     "title": "Availability at oras ng trabaho",
@@ -2621,7 +2653,9 @@
     "iphone_hint": "Sa iPhone: pindutin ang Share, saka ang «Add to Home Screen», buksan ang «Ay Khidma» mula sa bagong icon, saka i-on ang paalala mula sa iyong account.",
     "banner": "I-on ang paalala sa tawag para mag-ring ang device mo kapag tumawag ang sinumang kliyente o provider, kahit sarado ang site.",
     "later": "Mamaya",
-    "no_service": "Hindi sinusuportahan ng iyong device ang notification habang sarado ang site (hal. mga Huawei na walang Google services). Makakatanggap ka ng notification at tawag sa loob ng site habang bukas ito."
+    "no_service": "Hindi sinusuportahan ng iyong device ang notification habang sarado ang site (hal. mga Huawei na walang Google services). Makakatanggap ka ng notification at tawag sa loob ng site habang bukas ito.",
+    "enabled_ok": "Matagumpay na na-on ang mga notification",
+    "not_allowed_yet": "Hindi pa naka-on ang mga notification. Pindutin ulit ang button at piliin ang «Allow» sa window ng browser."
   },
   "for_you": {
     "your_area": "Iyong lugar: {{area}}",
@@ -2659,20 +2693,27 @@
     "city_none_now": "Walang available ngayon sa iyong distrito o sa {{city}}.",
     "request_and_we_alert": "I-post ang iyong kahilingan, at aabisuhan namin ang mga provider kapag available na sila.",
     "city_box_title": "Lahat ng nagseserbisyo sa {{city}} ({{count}})",
-    "city_box_hint": "Maaaring pumayag ang isa sa kanila na magserbisyo sa iyong distrito. Kontakin siya nang direkta."
+    "city_box_hint": "Maaaring pumayag ang isa sa kanila na magserbisyo sa iyong distrito. Kontakin siya nang direkta.",
+    "providers_all_title": "Lahat ng service provider",
+    "providers_similar_title": "Mga provider para sa kailangan mo",
+    "providers_similar_area_title": "Mga provider para sa kailangan mo sa inyong lugar",
+    "none_available_now": "Walang available ngayon. Ipakita ang lahat at mag-message sa gusto mo; sasagot sila kapag bakante na.",
+    "show_all_providers": "Ipakita ang lahat"
   },
   "market": {
     "title": "Ang merkado mo sa iyong lugar",
     "hint": "Mga numero ng mga distritong sakop mo ({{count}}) sa iyong mga trabaho",
     "requesters_in_area": "kliyenteng naka-register sa saklaw mo",
-    "open_now": "bukas na kahilingan ngayon sa iyong trabaho",
+    "open_now": "bukas na request ngayon sa iyong propesyon at lugar",
     "requesters_30d": "kliyente sa iyong trabaho sa huling 30 araw",
     "competitors": "ibang provider sa iyong trabaho at saklaw",
     "open_now_short": "Bukas ngayon",
     "requests_30d_short": "Mga kahilingan (30 araw)",
     "competitors_short": "Mga kakumpitensya",
     "setup_hint": "Kumpletuhin sa profile ang iyong trabaho at ang mga distritong sakop mo para makita ang mga numero ng merkado mo.",
-    "requesters_note": "Bilang ng mga kliyenteng naka-register sa mga distritong sakop mo. Hindi namin ipinapakita ang kanilang pangalan para sa kanilang privacy, at darating sa iyo ang kanilang kahilingan sa «Mga trabaho para sa akin» kapag na-post nila ito."
+    "requesters_note": "Bilang ng mga kliyenteng naka-register sa mga distritong sakop mo. Hindi namin ipinapakita ang kanilang pangalan para sa kanilang privacy, at darating sa iyo ang kanilang kahilingan sa «Mga trabaho para sa akin» kapag na-post nila ito.",
+    "hint_city": "Mga numero ng iyong lungsod sa iyong mga trabaho",
+    "requesters_30d_note": "Mga taong humingi ng serbisyo sa iyong propesyon sa inyong lugar sa nakaraang 30 araw, anuman ang status ng request. Nasa «Mga trabaho para sa akin» ang mga bukas pa."
   },
   "work": {
     "title": "Mga setting ng trabaho ko",
@@ -2723,7 +2764,11 @@
     "alerts_ask": "Gusto mo bang paalalahanan kapag may dumating na request na bagay sa iyo?",
     "alerts_yes": "Oo, paalalahanan mo ako",
     "alerts_on": "Naka-on ang paalala: makakatanggap ka ng abiso agad kapag may request sa propesyon at lugar mo, kahit labas ng oras ng trabaho, kasama kung paano kontakin ang may-ari.",
-    "alerts_stop": "Itigil ang paalala"
+    "alerts_stop": "Itigil ang paalala",
+    "requests_title_profession": "Mga kahilingan sa propesyon mo",
+    "requests_title_area": "Mga kahilingan sa lugar mo",
+    "requests_count": "Mga kahilingan: {{count}}",
+    "previous_clients_none_found": "Walang kliyenteng tugma sa hinanap mo."
   },
   "requester": {
     "all_professions": "Lahat ng trabaho",
@@ -2780,7 +2825,8 @@
     "details_label": "Detalye ng kahilingan",
     "details_ph": "Ilarawan ang kailangan mo: ang problema, sukat, angkop na oras…",
     "details_hint": "Awtomatiko itong isasalin sa wika ng provider kapag binuksan niya ang kahilingan.",
-    "publish_note": "Hindi kailangang isulat ang lahat ng detalye ngayon: puwede mo itong ipaliwanag kapag kausap mo na ang provider, i-record gamit ang boses, o isulat sa «Detalye ng kahilingan»."
+    "publish_note": "Hindi kailangang isulat ang lahat ng detalye ngayon: puwede mo itong ipaliwanag kapag kausap mo na ang provider, i-record gamit ang boses, o isulat sa «Detalye ng kahilingan».",
+    "stat_total_plain": "Mga provider: {{count}}"
   },
   "subrules": {
     "title": "Saan ipinapatupad ang buwanang subscription",
@@ -2836,7 +2882,7 @@
     "microphone": "Mikropono",
     "notifications": "Mga notification",
     "allow": "Payagan lahat",
-    "location": "Lokasyon",
+    "location": "Pahintulot sa lokasyon",
     "camera": "Camera",
     "bar": "Payagan ang site na gamitin ang lokasyon, mikropono, camera at notification para gumana ang mga mensahe at tawag.",
     "blocked": "Hinarang ng browser ang pahintulot dati at hindi na ito magtatanong ulit. Pindutin ang 🔒 sa tabi ng aykdmh.sa sa itaas ← «Permissions» ← gawing «Allow», saka pindutin ang «Payagan lahat».",
@@ -3216,11 +3262,70 @@
     "support_visitor": "Kumusta, kinokontak ko ang technical support ng Ay Khidma."
   },
   "profession_suggest": {
-    "not_found": "Hindi ko makita ang trabaho ko",
+    "not_found": "Magdagdag ng propesyon na wala sa listahan",
     "title": "Magmungkahi ng bagong trabaho",
     "placeholder": "Isulat ang trabaho mo",
     "send": "Ipadala para sa pag-apruba",
     "hint": "Lalabas ang trabaho sa listahan kapag naaprubahan, at aabisuhan ka namin sa resulta.",
     "cancel": "Kanselahin"
+  },
+  "notif_text": {
+    "new_offer_title": "Bagong alok na presyo",
+    "new_offer_body": "Nagpadala si {{name}} ng alok na {{price}}",
+    "offer_accepted_title": "Tinanggap ang iyong alok",
+    "offer_accepted_body": "Tinanggap ng kliyente ang iyong alok sa: {{title}}",
+    "offer_rejected_title": "Tinanggihan ang iyong alok",
+    "offer_rejected_body": "Paumanhin, tinanggihan ang iyong alok",
+    "request_contact_title": "May nakikipag-ugnayan tungkol sa kahilingan",
+    "request_contact_body": "Nakikipag-ugnayan sa iyo si {{name}} tungkol sa «{{title}}»",
+    "request_reminder_title": "May nakita ka na bang magseserbisyo sa iyo?",
+    "request_reminder_body": "Bukas pa rin ang iyong kahilingang «{{title}}». Kung may nakasundo ka na, itigil ang kahilingan, o itigil ang paalalang ito.",
+    "request_completed_title": "Nakumpleto ang kahilingan",
+    "request_completed_body": "Ang iyong kahilingan ay nasusumpungan: {{title}}",
+    "new_review_title": "Bagong review",
+    "admin_assigned_title": "Na-update ang status",
+    "dispute_opened_title": "May binuksang dispute",
+    "dispute_resolved_title": "Naresolba na ang dispute",
+    "dispute_status_title": "Na-update ang status ng dispute",
+    "dispute_message_title": "Bagong mensahe sa dispute",
+    "subscription_activated_title": "Aktibo na ang iyong subscription",
+    "subscription_activated_body": "Salamat sa pag-subscribe sa aming platform",
+    "payment_success_title": "Matagumpay ang pagbabayad",
+    "payment_success_body": "Nagbabayad {{amount}} {{currency}}",
+    "new_message_title": "Bagong mensahe",
+    "attachment": "Bagong attachment",
+    "dispute_open": "Bukas",
+    "dispute_under_review": "Sinusuri",
+    "dispute_waiting_response": "Naghihintay ng sagot",
+    "dispute_escalated": "Iniakyat sa admin",
+    "dispute_resolved": "Nalutas",
+    "dispute_rejected": "Tinanggihan",
+    "dispute_closed": "Sarado"
+  },
+  "saved_what": {
+    "location": "lokasyon",
+    "account": "detalye ng iyong account",
+    "interests": "iyong mga interes",
+    "alerts": "mga setting ng alerto",
+    "privacy": "mga setting ng pakikipag-ugnayan",
+    "provider": "iyong service profile",
+    "request": "request",
+    "photo": "iyong larawan"
+  },
+  "search": {
+    "placeholder": "Maghanap ng propesyon: tubero, elektrisyan, paglilinis…",
+    "no_profession": "Walang propesyon sa pangalang iyan. Subukan ang ibang salita.",
+    "results_for": "Mga resulta para sa «{{name}}»",
+    "providers_title": "Mga provider sa {{name}}",
+    "requests_title": "Mga bukas na request sa {{name}}",
+    "no_providers": "Wala pang provider sa {{name}}.",
+    "no_requests": "Walang bukas na request sa {{name}} ngayon.",
+    "pick_profession": "Mga propesyong tugma sa «{{q}}»: pumili ng isa",
+    "nothing": "Walang propesyong tugma sa «{{q}}». Subukan ang ibang salita, gaya ng «tubero» o «kuryente»."
+  },
+  "app_bar": {
+    "text": "Kunin ang «Ay Khidma» app sa Google Play: agarang alerto, at tumutunog ang tawag kahit sarado ang app.",
+    "install": "I-install",
+    "later": "Mamaya"
   }
 }

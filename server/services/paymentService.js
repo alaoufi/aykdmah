@@ -1,6 +1,7 @@
 const env = require('../config/env');
 
-const UNAVAILABLE_MESSAGE = 'الدفع الإلكتروني غير مفعّل حاليًا. لن يتم تحصيل أي مبلغ؛ يلزم ربط بوابة دفع فعلية قبل تفعيل الاشتراكات المدفوعة.';
+// AYK-564: a key of utils/i18n MESSAGES; the refusal is translated for the reader on the way out.
+const UNAVAILABLE_MESSAGE = 'payment_unavailable';
 
 // Test mode (PAYMENT_PROVIDER=test): the whole checkout flow runs on an internal
 // page and no money moves. Live gateways get their own adapter later; test mode

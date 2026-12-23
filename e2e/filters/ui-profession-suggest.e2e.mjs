@@ -18,7 +18,7 @@ for (const viewport of wanted) {
   const select = page.getByTestId('request-category');
   await select.waitFor({ timeout: 30000 });
   const options = await select.locator('option').allInnerTexts();
-  check(`${label}: the last choice of the list is «لم أجد المهنة المناسبة لي»`, options[options.length - 1].includes('لم أجد'), options.slice(-2).join(' | '));
+  check(`${label}: the last choice of the list is «إضافة مهنة غير مدرجة»`, options[options.length - 1].includes('إضافة مهنة غير مدرجة'), options.slice(-2).join(' | '));
   check(`${label}: the field is closed at first`, (await page.getByTestId('profession-suggest').count()) === 0, '');
   await select.selectOption({ value: '__other__' }); await settle(page, 300);
   check(`${label}: choosing it opens the field`, await page.getByTestId('profession-suggest').isVisible(), '');
@@ -40,6 +40,17 @@ for (const viewport of wanted) {
   await open.first().waitFor({ timeout: 30000 }).catch(() => {});
   check(`${label}: the provider's list ends with the same choice`, (await open.count()) >= 1, '');
   if (await open.count()) {
+    // AYK-556: under the list, one full-width choice (not a chip inside it)
+    const geometry = await prov.evaluate(() => {
+      const block = document.querySelector('[data-testid="profession-suggest-block"]');
+      const picker = block?.closest('[data-professions-picker]');
+      const buttons = picker ? [...picker.querySelectorAll('button[aria-pressed]')] : [];
+      const last = buttons.at(-1)?.getBoundingClientRect(); const box = block?.getBoundingClientRect(); const wide = picker?.getBoundingClientRect();
+      return { below: Boolean(last && box && box.top >= last.bottom - 1), full: Boolean(box && wide && box.width >= wide.width * 0.95) };
+    });
+    check(`${label}: «إضافة مهنة غير مدرجة» sits under the professions list`, geometry.below, JSON.stringify(geometry));
+    check(`${label}: it takes the full width`, geometry.full, JSON.stringify(geometry));
+    check(`${label}: its words are «إضافة مهنة غير مدرجة»`, (await open.first().innerText()).includes('إضافة مهنة غير مدرجة'), '');
     await open.first().scrollIntoViewIfNeeded(); await open.first().click(); await settle(prov, 300);
     await prov.getByTestId('profession-suggest-name').fill(nameB);
     await prov.getByTestId('profession-suggest-send').click(); await settle(prov, 1200);

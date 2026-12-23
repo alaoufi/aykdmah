@@ -77,6 +77,13 @@ require('./server/services/installService').setupFromEnv().then(r => {
 }).catch(e => { console.error(e.message); process.exit(1); });"
 "${COMPOSE[@]}" up -d --no-deps app
 
+# AYK-569 (the owner approved on 2026-12-18: «موافق» to applying the site rules): the live site rules follow the repository
+# on every deploy. update-site-rules.sh validates the file with the frontend's own Caddy, backs up the live copy, reloads
+# (or restarts the frontend for a second or two), checks the site and puts the old rules back on any failure. Nothing happens
+# when they are already the same. A failure there leaves the previous rules and does not stop this release.
+echo "== Site rules =="
+bash "$REPO_DIR/deploy/update-site-rules.sh" || echo "site rules NOT applied (the previous rules stay); see the lines above"
+
 echo "== Switching to release $STAMP (was $PREVIOUS) =="
 ln -sfn "releases/$STAMP" "$SITE_ROOT/current"
 echo "Done: $APP_VERSION. Roll back the client with:  ln -sfn $PREVIOUS $SITE_ROOT/current"

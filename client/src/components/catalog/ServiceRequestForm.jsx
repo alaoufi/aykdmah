@@ -13,6 +13,7 @@ import { apiError } from '../../services/api';
 import JoinInvite from '../common/JoinInvite';
 import { tx } from '../../utils/localize';
 import ProblemNotice from '../common/ProblemNotice';
+import { flash } from '../common/Flash';
 
 const EMPTY = { desc: '', preferredTime: '', notes: '' };
 export default function ServiceRequestForm({ service, open, onClose }) {
@@ -70,7 +71,9 @@ export default function ServiceRequestForm({ service, open, onClose }) {
       if (form.preferredTime) data.append('preferred_date', form.preferredTime);
       files.forEach(file => data.append('files', file));
       const result = await createRequest(data);
-      if (locationSnapshot.remember_location && current === operation.current) await refresh();
+      // AYK-573: the place kept in the account (chosen, or a first request) is read again and confirmed.
+      if (result?.account_location_saved && current === operation.current) { await refresh(); flash(`✅ ${t('request.location_saved_to_account')}`); }
+      else if (locationSnapshot.remember_location && current === operation.current) await refresh();
       if (current === operation.current) setCreated(result);
     } catch (err) { if (current === operation.current) setError(apiError(err)); }
     finally { if (current === operation.current) setLoading(false); }

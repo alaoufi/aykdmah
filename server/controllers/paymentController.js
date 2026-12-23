@@ -60,16 +60,13 @@ const webhook = asyncHandler(async (req, res) => {
     if (changed) require('../services/walletService').notifyCommission(reward);
     if (changed && verification.status === 'completed') {
       if (payment.subscription_id) {
-        notificationService.notifyUser(payment.user_id, {
-          type: 'subscription_activated',
-          title: req.t('sub_activated'),
-          body: 'شكراً لاشتراكك في منصتنا',
+        notificationService.notifyUserText(payment.user_id, {
+          type: 'subscription_activated', titleKey: 'sub_activated', bodyKey: 'notif_subscription_thanks',
         });
       }
-      notificationService.notifyUser(payment.user_id, {
-        type: 'payment_success',
-        title: req.t('payment_success'),
-        body: `تم دفع ${payment.amount} ${payment.currency}`,
+      notificationService.notifyUserText(payment.user_id, {
+        type: 'payment_success', titleKey: 'payment_success', bodyKey: 'notif_payment_paid_body',
+        vars: { amount: payment.amount, currency: payment.currency },
       });
     }
     return res.json({ ok: true });
@@ -112,8 +109,9 @@ const settleTest = status => asyncHandler(async (req, res) => {
   }
   if (changed && status === 'completed') {
     require('../services/walletService').notifyCommission(reward);
-    notificationService.notifyUser(payment.user_id, {
-      type: 'payment_success', title: req.t('payment_success'), body: `دفع تجريبي: ${payment.amount} ${payment.currency} (لم يُخصم أي مبلغ)`,
+    notificationService.notifyUserText(payment.user_id, {
+      type: 'payment_success', titleKey: 'payment_success', bodyKey: 'notif_payment_test_body',
+      vars: { amount: payment.amount, currency: payment.currency },
     }).catch(() => {});
   }
   return success(res, { id: payment.id, status });

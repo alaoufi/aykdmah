@@ -108,7 +108,8 @@
 	}
 	handle @seo {
 		header Cache-Control "no-cache, no-store, must-revalidate"
-		rewrite * /api/seo/page{path}
+		# AYK-569: the query («?lang=ur») goes along, so each language has its own copy of the page.
+		rewrite * /api/seo/page{path}?{query}
 		reverse_proxy app:5000 {
  header_up X-Forwarded-For {client_ip}
  header_up X-Forwarded-Proto https

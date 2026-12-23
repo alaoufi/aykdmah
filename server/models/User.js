@@ -505,11 +505,12 @@ async function listPaginated({ role, search, visibility, page = 1, limit = 20 })
   if (search && String(search).trim()) {
     const arabicDigits = value => value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
     const text = arabicDigits(String(search).trim()).slice(0, 100);
-    const fold = sql => `translate(lower(COALESCE(${sql}, '')), 'أإآةى', 'اااهي')`;
-    const folded = text.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+    // AYK-566: the site's one way to search (utils/searchFold.js).
+    const { foldSql: fold, foldText, likeEscape } = require('../utils/searchFold');
+    const folded = likeEscape(foldText(text));
     const digits = text.replace(/\D/g, '').replace(/^(00)?966/, '0');
     const parts = [`${fold('u.full_name')} LIKE ?`, `${fold('u.email')} LIKE ?`, `${fold('u.username')} LIKE ?`, `${fold("to_jsonb(u)->>'referral_code'")} = ?`];
-    params.push(`%${folded}%`, `%${folded}%`, `%${folded}%`, folded);
+    params.push(`%${folded}%`, `%${folded}%`, `%${folded}%`, foldText(text));
     if (/^\d{1,9}$/.test(text)) { parts.push('u.id = ?'); params.push(Number(text)); }
     if (digits.length >= 3) { parts.push(`regexp_replace(COALESCE(u.phone, ''), '\\D', '', 'g') LIKE ?`); params.push(`%${digits.replace(/^0/, '')}%`); }
     where.push(`(${parts.join(' OR ')})`);

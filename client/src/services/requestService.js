@@ -181,7 +181,7 @@ export async function getRequestReach(id) {
 
 // AYK-402: the owner edits an open request before any agreement.
 export async function updateRequest(id, payload) {
-  const { data } = await api.put(`/requests/${id}`, payload);
+  const { data } = await api.put(`/requests/${id}`, payload, { saved: 'request' });
   return data.data;
 }
 

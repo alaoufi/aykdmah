@@ -88,7 +88,8 @@ async function validateCreate(data, read = queryOne) {
   if (!data.title) {
     const named = data.service_id ? await read('SELECT name_ar FROM services WHERE id = ?', [data.service_id])
       : data.category_id ? await read('SELECT name_ar FROM categories WHERE id = ?', [data.category_id]) : null;
-    data.title = named?.name_ar || 'طلب خدمة';
+    // AYK-565: the word comes from the server texts («نصوص الموقع»); readers get the title in their language like any title.
+    data.title = named?.name_ar || require('../utils/i18n').translate('ar', 'default_request_title');
   }
   if (!data.description) data.description = data.title;
   return data;
@@ -168,7 +169,8 @@ async function create(data) {
       );
     }
     if (booleanIntent(data.remember_location, 'invalid_data')) await User.saveAccountLocation(conn, clientId, location);
-    else if (!account.city_id && location.city_id && location.latitude != null && location.longitude != null) {
+    // AYK-573: the point is optional since AYK-375, so the form without a map (the request page) keeps its place too.
+    else if (!account.city_id && location.city_id) {
       // An account without a location keeps its first request's place for next time
       // (AYK-044); the address is the district and city names when none was typed.
       const district = location.district_id ? await read('SELECT name_ar FROM districts WHERE id = ?', [location.district_id]) : null;
@@ -192,13 +194,17 @@ async function updateByOwner(id, clientId, input) {
   // A new profession without a service clears the old service; a new city without a district clears the old district.
   if ('category_id' in changes && !('service_id' in changes)) changes.service_id = null;
   if ('city_id' in changes && !('district_id' in changes)) changes.district_id = null;
-  const merged = await validateCreate({ ...current, ...changes, client_id: current.client_id, latitude: current.latitude, longitude: current.longitude,
+  // AYK-573: a request moved to another city or district no longer keeps the old map point and address.
+  const moved = ('city_id' in changes && Number(changes.city_id) !== Number(current.city_id))
+    || ('district_id' in changes && Number(changes.district_id || 0) !== Number(current.district_id || 0));
+  const place = moved ? { address: null, latitude: null, longitude: null } : { address: current.address, latitude: current.latitude, longitude: current.longitude };
+  const merged = await validateCreate({ ...current, ...changes, client_id: current.client_id, ...place,
     budget_min: current.budget_min, budget_max: current.budget_max, preferred_date: current.preferred_date ? new Date(current.preferred_date).toISOString() : null });
   if (!merged.city_id) throw new ApiError('invalid_city', 422);
   await query(`UPDATE requests SET title = ?, description = ?, category_id = ?, service_id = ?, city_id = ?, district_id = ?, is_urgent = ?,
-      updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'open' AND assigned_provider_id IS NULL`,
+      address = ?, latitude = ?, longitude = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'open' AND assigned_provider_id IS NULL`,
     [merged.title, merged.description, merged.category_id || null, merged.service_id || null, merged.city_id, merged.district_id || null,
-      merged.is_urgent ? 1 : 0, id]);
+      merged.is_urgent ? 1 : 0, place.address, place.latitude, place.longitude, id]);
   return findById(id);
 }
 

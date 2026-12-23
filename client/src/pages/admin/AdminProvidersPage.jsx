@@ -12,6 +12,7 @@ import EmptyState from '../../components/admin/EmptyState';
 import AdminListFilters, { VISIBILITY_TABS } from '../../components/admin/AdminListFilters';
 import { ProviderStatus } from '../../components/common/AvailabilityBadge';
 import RatingInline from '../../components/reviews/RatingInline';
+import { providerName } from '../../utils/providerName';
 
 // AYK-361 (the owner: «عرض مقدمي الخدمة، الأحدث بالأعلى، البحث مع فلتر حسب المنطقة والمدينة والمهنة،
 // وفيه الكل، مع إمكانية إخفاء أو حذف»). A hidden provider is not listed to people asking for a
@@ -42,7 +43,7 @@ export default function AdminProvidersPage() {
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [page, search, filters]);
 
   const toggleHidden = async (p) => {
-    if (!(await confirmAdminChange(t, p.business_name || p.full_name || ''))) return;
+    if (!(await confirmAdminChange(t, providerName(p) || ''))) return;
     try { await hideProvider(p.id, !p.hidden_at); load(); } catch (e) { setError(apiError(e)); }
   };
   const askDelete = (p) => setConfirm({
@@ -89,8 +90,11 @@ export default function AdminProvidersPage() {
             <div key={p.id} className="bg-white rounded-card border border-slate-100 p-4 hover:border-brand-300 transition">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <Link to={`/providers/${p.id}`} className="font-extrabold text-ink text-[15px] hover:text-brand-700">{p.business_name || p.full_name || '—'}</Link>
-                  {p.business_name && p.full_name && <div className="text-[12px] text-slate-500">{p.full_name}</div>}
+                  <Link to={`/providers/${p.id}`} className="font-extrabold text-ink text-[15px] hover:text-brand-700">{providerName(p) || '—'}</Link>
+                  {/* AYK-555: the name above, the profession on a line of its own. */}
+                  {p.professions && (p.professions.professions.length > 0
+                    ? <div className="text-[12px] text-slate-600" data-testid="provider-professions-line">🧰 {p.professions.professions.map(x => x.name).join('، ')}</div>
+                    : <div className="text-[12px] text-amber-700 font-semibold" data-testid="provider-no-profession-line">⚠️ بلا مهنة{p.professions.pending.length > 0 ? ` — كتب: ${p.professions.pending.map(n => `«${n}»`).join('، ')}` : ''}</div>)}
                 </div>
                 <span className="text-[10.5px] text-slate-400 shrink-0">{formatRelativeTime(p.created_at)}</span>
               </div>
@@ -107,7 +111,7 @@ export default function AdminProvidersPage() {
                 {p.phone && <span dir="ltr" className="ms-2">{p.phone}</span>}
               </div>
               {/* AYK-366: available by their schedule (with the schedule), in the app now, and coverage. */}
-              <ProviderStatus availability={p.availability} coverage={p.coverage} name={p.business_name || p.full_name} className="mt-2" />
+              <ProviderStatus availability={p.availability} coverage={p.coverage} name={providerName(p)} className="mt-2" />
               <div className="text-[11.5px] text-slate-500 mt-1">
                 {Number(p.rating_count) > 0 && <><RatingInline size={12} average={p.rating_avg} count={p.rating_count} /> · </>}منجز {Number(p.completed_orders || 0)}
               </div>

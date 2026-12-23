@@ -64,6 +64,10 @@ export default defineConfig(({ mode }) => {
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',
+          // AYK-578 (the owner: «عدد التنزيلات في قوقل بلاي ضعيف جدا … اجعله يحسب التنزيلات»): on Android, Chrome offers
+          // the Google Play app instead of installing the site as a web app, so the install counts in the store.
+          related_applications: [{ platform: 'play', url: 'https://play.google.com/store/apps/details?id=sa.aykdmh.app', id: 'sa.aykdmh.app' }],
+          prefer_related_applications: true,
           lang: 'ar',
           dir: 'rtl',
           icons: [
@@ -83,7 +87,9 @@ export default defineConfig(({ mode }) => {
             '**/{am,bn,fil,hi,id,ml,ne,tr,ur}-*.js', 'guide/signup/**',
             // AYK-316: on a weak connection the first open was slow while the worker downloaded 3.2 MB.
             // The admin pages, the map library and English are fetched when used and kept then.
-            '**/Admin*', '**/leaflet-vendor-*', '**/en-*.js'],
+            '**/Admin*', '**/leaflet-vendor-*', '**/en-*.js',
+            // AYK-567: the PDF export of the admin dashboard (about 227 KB gzipped) was saved on every phone.
+            '**/jspdf*', '**/html2canvas*', '**/index.es-*', '**/purify*'],
           // Incoming-call notifications (AYK-008).
           importScripts: ['push-sw.js'],
           // The main bundle passed the 2 MiB default; it must stay in the offline cache.

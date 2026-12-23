@@ -2,7 +2,7 @@ import { HomeScreenGuideButton } from '../common/HomeScreenGuide';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
-import { enablePush, needsHomeScreen, pushState } from '../../services/pushService';
+import { enablePush, needsHomeScreen, pushState, syncPush } from '../../services/pushService';
 import Button from '../common/Button';
 
 const DISMISS_KEY = 'ayk_call_alerts_dismissed';
@@ -18,7 +18,17 @@ export default function CallAlerts({ variant = 'card' }) {
   const [error, setError] = useState('');
   const [hidden, setHidden] = useState(variant === 'banner' && dismissed());
 
-  useEffect(() => { pushState().then(setState); }, [user?.id]);
+  // AYK-573: «مفعّلة» on this device is checked with the server too: the device's subscription is sent again
+  // (the server keeps it once); if the server does not take it, the button to enable shows again.
+  useEffect(() => {
+    let alive = true;
+    pushState().then(next => {
+      if (!alive) return;
+      setState(next);
+      if (next === 'on' && user) syncPush().catch(() => { if (alive) setState('off'); });
+    });
+    return () => { alive = false; };
+  }, [user?.id]);
 
   if (!user || state === null || hidden) return null;
   if (variant === 'banner' && state !== 'off') return null;
@@ -29,6 +39,7 @@ export default function CallAlerts({ variant = 'card' }) {
       const next = await enablePush();
       setState(next);
       if (next === 'denied') setError(t('push.denied'));
+      else if (next === 'off') setError(t('push.not_allowed_yet'));
     } catch (err) {
       // No push service in this browser (e.g. Huawei phones without Google services):
       // say so plainly and stop offering it on this device (AYK-044).

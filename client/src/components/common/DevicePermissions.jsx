@@ -35,9 +35,16 @@ async function askMedia() {
   } catch (err) { return err?.name === 'NotAllowedError' ? 'denied' : 'failed'; }
 }
 
+// AYK-573: a failure of notifications is its own (the server or the push service), not «the microphone is busy».
 async function askPush() {
-  try { return await enablePush(); } catch (_) { return 'failed'; }
+  try { return await enablePush(); } catch (_) { return 'push_failed'; }
 }
+// Why each one did not turn on, said for that one.
+const REASON = {
+  push: { push_failed: 'push.failed', off: 'push.not_allowed_yet', denied: 'permissions.blocked' },
+  media: { failed: 'permissions.busy', denied: 'permissions.blocked' },
+  location: { failed: 'auth.location_failed', denied: 'permissions.blocked' },
+};
 
 const ASK = { location: askLocation, media: askMedia, push: askPush };
 
@@ -84,25 +91,26 @@ export default function DevicePermissions({ variant = 'card' }) {
   const allowAll = async () => {
     if (busy) return;
     // Notifications first, while the tap still counts as the user's own action.
-    const enabled = []; const failed = []; let last = null;
+    const enabled = []; const failed = []; const reasons = [];
     for (const key of ['push', 'media', 'location']) {
       if (ok(state[key]) || state[key] === 'unsupported') continue;
       setBusy(key);
       const value = await ASK[key]();
       setState(previous => ({ ...previous, [key]: value }));
-      if (ok(value)) enabled.push(key); else { failed.push(key); last = value; }
+      if (ok(value)) enabled.push(key); else { failed.push(key); reasons.push(REASON[key]?.[value] || 'permissions.blocked'); }
     }
-    setResult({ enabled, failed, value: last, nothing: !enabled.length && !failed.length });
+    setResult({ enabled, failed, reasons: [...new Set(reasons)], nothing: !enabled.length && !failed.length });
     setBusy('');
-    // Answered: the bar shows its result now and is not shown again at the next opening.
-    if (variant === 'bar') answered();
+    // Answered: the bar shows its result now and is not shown again at the next opening. A failure that
+    // can still be put right (not a refusal the browser remembers) keeps it for the next opening.
+    if (variant === 'bar' && !failed.some((key, i) => reasons[i] !== 'permissions.blocked')) answered();
     sendDeviceReport({ force: true }).catch(() => {});
   };
 
   const chip = (key, label) => {
     const value = state[key];
     const on = ok(value);
-    const bad = value === 'denied' || value === 'failed';
+    const bad = value === 'denied' || value === 'failed' || value === 'push_failed';
     if (value === 'unsupported') return null;
     return (
       <button key={key} type="button" onClick={() => ask(key)} disabled={busy !== ''} data-testid={`perm-${key}`} aria-pressed={on}
@@ -121,7 +129,7 @@ export default function DevicePermissions({ variant = 'card' }) {
     <div role="status" data-testid="permissions-result" className={`text-[13px] font-semibold text-center rounded-card px-3 py-2 ${result.failed.length ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}`}>
       {result.nothing && `✓ ${t('permissions.all_enabled')}`}
       {result.enabled.length > 0 && <div>✓ {t('permissions.result_enabled', { names: names(result.enabled) })}</div>}
-      {result.failed.length > 0 && <div>✗ {t('permissions.result_failed', { names: names(result.failed) })} {t(result.value === 'failed' ? 'permissions.busy' : 'permissions.blocked')}</div>}
+      {result.failed.length > 0 && <div>✗ {t('permissions.result_failed', { names: names(result.failed) })} {result.reasons.map(key => t(key)).join(' ')}</div>}
     </div>
   );
 

@@ -1,4 +1,5 @@
 import { tx } from './localize.js';
+import { foldSearch, searchWords, matchesSearch } from './searchText.js';
 
 export const CATALOG_FILTER_KEYS = ['q', 'region', 'governorate', 'city', 'district', 'sort'];
 export const CATALOG_SORTS = ['default', 'name_asc', 'name_desc'];
@@ -35,27 +36,21 @@ export function changeCatalogParams(params, patch) {
   return next;
 }
 
-export function normalizeSearch(value) {
-  return String(value || '').normalize('NFKC').toLocaleLowerCase()
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا')
-    // One spelling for letters people type differently (AYK-141): taa marbuta, alef maqsura.
-    .replace(/ة/g, 'ه').replace(/ى/g, 'ي')
-    .replace(/\s+/g, ' ').trim();
-}
+// AYK-566: the site's one way to search (utils/searchText.js); the name is kept for the places that import it.
+export const normalizeSearch = foldSearch;
 
 function textValues(value) {
   return typeof value === 'object' && value ? Object.values(value) : [value];
 }
 export function filterCatalogServices(services, categories, filters, lang = 'ar', locationAvailable = true) {
   if (!locationAvailable) return [];
-  const tokens = normalizeSearch(filters.q).split(' ').filter(Boolean);
+  const words = searchWords(filters.q);
   const results = services.filter(service => {
     const category = categories.find(row => row.id === service.categoryId);
-    const haystack = normalizeSearch([
+    return matchesSearch(words, [
       ...textValues(service.title), ...textValues(service.desc), service.categorySlug,
       ...textValues(category?.name), ...textValues(category?.desc), ...(service.searchTerms || []),
-    ].filter(Boolean).join(' '));
-    return tokens.every(token => haystack.includes(token));
+    ]);
   });
   if (!['name_asc', 'name_desc'].includes(filters.sort)) return results;
   const direction = filters.sort === 'name_desc' ? -1 : 1;

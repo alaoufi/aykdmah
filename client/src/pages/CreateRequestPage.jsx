@@ -21,6 +21,7 @@ import VoiceNote from '../components/chat/VoiceNote';
 import ProblemNotice from '../components/common/ProblemNotice';
 import { optionLabel } from '../utils/optionLabel';
 import { SuggestProfessionForm } from '../components/common/SuggestProfession';
+import { flash } from '../components/common/Flash';
 
 const OTHER = '__other__';
 const EMPTY_FORM = { category_id: '', service_id: '', title: '', description: '', is_urgent: '' };
@@ -121,7 +122,9 @@ export default function CreateRequestPage() {
       if (!hidden.has('attachments')) media.forEach(file => fd.append('files', file));
       appendRequestLocation(fd, locationSnapshot);
       const created = await createRequest(fd);
-      if (locationSnapshot.remember_location && current === operation.current) await refresh();
+      // AYK-573: the place kept in the account (chosen, or a first request) is read again and confirmed.
+      if (created?.account_location_saved && current === operation.current) { await refresh(); flash(`✅ ${t('request.location_saved_to_account')}`); }
+      else if (locationSnapshot.remember_location && current === operation.current) await refresh();
       // AYK-454 (the owner: «بعد الحفظ يعطيه رسالة: تم نشر طلبك، ويعرض يشاهده الجميع بما فيهم صاحبه»): home,
       // the requests tab, his request first under the message.
       if (current === operation.current) navigate('/', { state: { published: created.id } });

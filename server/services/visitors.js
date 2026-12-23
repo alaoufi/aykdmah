@@ -8,6 +8,9 @@ const crypto = require('crypto');
 const { query, queryOne } = require('../config/database');
 const Setting = require('../models/Setting');
 
+// AYK-554 (the owner: «عداد الزيارات اليوم من الساعة ١٢ ما يبدأ من جديد»): a visitor's day is the day in Riyadh (utils/riyadh.js).
+const { RIYADH_TODAY, riyadhDay } = require('../utils/riyadh');
+
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python|headless|lighthouse|monitor|uptime/i;
 const ONLINE_MS = 5 * 60 * 1000;
 const online = new Map(); // viewer key -> last seen (ms)
@@ -60,7 +63,7 @@ function stripViews(value) {
 async function prune() {
   if (Date.now() - lastPrune < 60 * 60 * 1000) return;
   lastPrune = Date.now();
-  await query("DELETE FROM entity_views WHERE view_day < CURRENT_DATE - INTERVAL '1 day'").catch(() => {});
+  await query(`DELETE FROM entity_views WHERE view_day < ${RIYADH_TODAY} - INTERVAL '1 day'`).catch(() => {});
 }
 
 // AYK-350 (the owner: «إذا دخل أكثر من مرة تُحسب كل مرة، لو تكرر دخوله 10 مرات تُضاف 10 زيارات»), AYK-376 and AYK-507
@@ -70,7 +73,7 @@ async function prune() {
 // «still here» reports are not entries. There is no waiting gap any more. The answer that follows an entry is read
 // fresh from the database, so the number the visitor sees already includes his own visit.
 async function countEntry() {
-  await query('INSERT INTO visit_days (day, visitors) VALUES (CURRENT_DATE, 1) ON CONFLICT (day) DO UPDATE SET visitors = visit_days.visitors + 1');
+  await query(`INSERT INTO visit_days (day, visitors) VALUES (${RIYADH_TODAY}, 1) ON CONFLICT (day) DO UPDATE SET visitors = visit_days.visitors + 1`);
   statsCache = null;
 }
 
@@ -86,16 +89,16 @@ async function recordVisit(req, { entry } = {}) {
   }
   // AYK-256: an open page reports every 2 minutes; once this copy of the server has counted the
   // visitor today, the later reports are answered from memory instead of asking the database again.
-  const day = new Date().toISOString().slice(0, 10);
+  const day = riyadhDay();
   if (day !== countedDay) { countedDay = day; counted.clear(); }
   if (counted.has(key)) return;
   if (counted.size >= 200000) counted.clear();
   counted.add(key);
   const inserted = await query(
-    "INSERT INTO entity_views (entity_type, entity_id, viewer_key, view_day) VALUES ('site', 0, ?, CURRENT_DATE) ON CONFLICT DO NOTHING",
+    `INSERT INTO entity_views (entity_type, entity_id, viewer_key, view_day) VALUES ('site', 0, ?, ${RIYADH_TODAY}) ON CONFLICT DO NOTHING`,
     [key]);
   if (inserted.affectedRows) {
-    await query('INSERT INTO visit_days (day, visitors) VALUES (CURRENT_DATE, 1) ON CONFLICT (day) DO UPDATE SET visitors = visit_days.visitors + 1');
+    await query(`INSERT INTO visit_days (day, visitors) VALUES (${RIYADH_TODAY}, 1) ON CONFLICT (day) DO UPDATE SET visitors = visit_days.visitors + 1`);
   }
   prune();
 }
@@ -104,7 +107,7 @@ async function recordVisit(req, { entry } = {}) {
 async function recordRequestView(req, request) {
   if (isBot(req) || (req.user?.id && Number(req.user.id) === Number(request.client_id))) return;
   const inserted = await query(
-    "INSERT INTO entity_views (entity_type, entity_id, viewer_key, view_day) VALUES ('request', ?, ?, CURRENT_DATE) ON CONFLICT DO NOTHING",
+    `INSERT INTO entity_views (entity_type, entity_id, viewer_key, view_day) VALUES ('request', ?, ?, ${RIYADH_TODAY}) ON CONFLICT DO NOTHING`,
     [request.id, viewerKey(req)]);
   if (inserted.affectedRows) await query('UPDATE requests SET views_count = views_count + 1 WHERE id = ?', [request.id]);
 }
@@ -115,11 +118,11 @@ async function stats() {
   // AYK-256: the two totals are read at most once every 3 seconds per server copy, whoever asks (AYK-507: was 10).
   if (!statsCache || now - statsCache.at >= STATS_MS) {
     const row = await queryOne(`SELECT COALESCE(SUM(visitors), 0) AS total,
-      COALESCE(SUM(CASE WHEN day = CURRENT_DATE THEN visitors ELSE 0 END), 0) AS today FROM visit_days`);
+      COALESCE(SUM(CASE WHEN day = ${RIYADH_TODAY} THEN visitors ELSE 0 END), 0) AS today FROM visit_days`);
     statsCache = { at: now, today: Number(row?.today || 0), total: Number(row?.total || 0) };
   }
   return { today: statsCache.today, total: statsCache.total, online: online.size };
 }
 
 
-module.exports = { recordVisit, recordRequestView, stats, canSee, viewsFilter, stripViews, isBot, viewerKey };
+module.exports = { RIYADH_TODAY, riyadhDay, recordVisit, recordRequestView, stats, canSee, viewsFilter, stripViews, isBot, viewerKey };

@@ -28,6 +28,7 @@ import AdImageFit from '../../components/ads/AdImageFit';
 import { CampaignsPanel, ReportsPanel, FieldHelp } from '../../components/admin/AdCampaigns';
 import { listAdCampaigns } from '../../services/adminService';
 import { sizeForPlacements, sizesForPlacements } from '../../utils/adImageSize';
+import { matchesSearch } from '../../utils/searchText';
 
 // All 15 placements supported by the renderer. Keep in sync with
 // server/services/adRequestService.js ALLOWED_PLACEMENTS.
@@ -716,13 +717,7 @@ export default function AdminAdsPage() {
           ))}
         </div>
       ) : (() => {
-        const q = search.trim().toLowerCase();
-        const filtered = q
-          ? items.filter((a) =>
-              (a.title || '').toLowerCase().includes(q) ||
-              (a.description || '').toLowerCase().includes(q) ||
-              (a.user_name || '').toLowerCase().includes(q))
-          : items;
+        const filtered = items.filter(a => matchesSearch(search, a.title, a.description, a.user_name)); // AYK-566
         if (filtered.length === 0) {
           return <div className="bg-white rounded-card border border-slate-100"><EmptyState icon="📣" title={t('admin.no_results')} /></div>;
         }
@@ -1157,8 +1152,7 @@ function RegionCityPicker({ regions, cities, form, setForm }) {
           {regions.filter(r => chosen.includes(Number(r.id))).map(r => {
             const all = cities.filter(c => regionOfCity(c) === Number(r.id));
             const picked = all.filter(c => form.target_cities.includes(cityKey(c)));
-            const term = (q[r.id] || '').trim().toLowerCase();
-            const shown = all.filter(c => !term || [localizedName(c, lang), c.name_ar, c.name_en].filter(Boolean).join(' ').toLowerCase().includes(term));
+            const shown = all.filter(c => matchesSearch(q[r.id] || '', localizedName(c, lang), c.name_ar, c.name_en));
             return (
               <div key={r.id} className="rounded-card border-2 border-brand-200 bg-brand-50/40 p-2" data-testid={`region-${r.id}`}>
                 <div className="flex items-center justify-between gap-2 flex-wrap">

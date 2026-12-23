@@ -37,7 +37,8 @@
     "kilometer_short": "km",
     "scroll_left": "Scroll left",
     "scroll_right": "Scroll right",
-    "more_info": "More info"
+    "more_info": "More info",
+    "page_n": "Page {{page}}"
   },
   "nav": {
     "home": "Home",
@@ -240,7 +241,16 @@
     "pick_clear": "Clear",
     "guest_none_requests": "No open requests for this choice right now.",
     "guest_none_providers": "No service providers for this choice right now.",
-    "guest_show_all": "Show all"
+    "guest_show_all": "Show all",
+    "popular_1": "Plumbing",
+    "popular_2": "Electrical",
+    "popular_3": "Yard cleaning",
+    "default_ad_title": "Welcome to the services platform",
+    "default_ad_description": "Request any local service quickly and easily",
+    "requests_similar_title": "Requests like yours",
+    "requests_similar_area_title": "Requests like yours in your area",
+    "board_none_now": "No matching requests right now.",
+    "recent_none_all": "No agreements in this period yet. Try a longer period."
   },
   "location": {
     "country": "Country",
@@ -393,7 +403,7 @@
     "terms_by_signup": "By creating an account you agree to the",
     "admin_use_panel": "This is an admin account: sign in at aykdmh.sa/admin. To use the site, sign in with a regular user account.",
     "forgot_login_info": "Forgot your sign-in details?",
-    "registration_success": "Account created successfully",
+    "registration_success": "You’re registered successfully",
     "registration_login": "Click here to sign in",
     "password_advice": "For better protection, use at least 6 characters",
     "provider_extras": "Working hours and service location (optional)",
@@ -411,10 +421,11 @@
     "send_code_button": "Send verification code to my phone",
     "code_confirm": "Confirm code",
     "who_are_you": "Are you a service requester or a service provider?",
-    "own_profession_label": "Didn't find my profession? Write it here",
-    "own_profession_send": "Send",
+    "provider_name_label": "Your name",
+    "provider_name_hint": "Enter your name only. You’ll pick your profession from the list below.",
     "own_profession_message": "My profession is not in the list, please add it: {{name}}",
-    "sms_otp": "Your verification code is: {{code}}\nDo not share this code with anyone\ntrbhh.sa"
+    "sms_otp": "Your verification code is: {{code}}\nDo not share this code with anyone\ntrbhh.sa",
+    "complete_registration": "Complete registration"
   },
   "request": {
     "create_title": "Create a new request",
@@ -468,7 +479,7 @@
     "contact_owner": "Contact the requester",
     "contact_hint": "No price offers here: contact the requester and agree on the price and time in the chat.",
     "join_reminder": "Register with us to enjoy the benefits of Ay Khidma",
-    "matching_title": "Providers near you working now",
+    "matching_title": "Providers near your request, working now",
     "contacts_title": "Providers you are talking to",
     "agreed": "Agreed",
     "manage_title": "Manage this request",
@@ -520,7 +531,8 @@
     "flow_confirm_yes": "I confirm it is done",
     "flow_asked_provider": "The provider is now being asked whether it is done",
     "flow_blocked_q": "What problems are preventing completion?",
-    "flow_blocked_ph": "Briefly describe the problem…"
+    "flow_blocked_ph": "Briefly describe the problem…",
+    "location_saved_to_account": "Your request’s location was saved to your account"
   },
   "offer": {
     "submit_title": "Send a price offer",
@@ -628,14 +640,24 @@
     "forgot_current_password": "Forgot the current password? Recover it with a code to your phone",
     "change_password_save": "Save the new password",
     "password_changed_here": "Password changed. You stay signed in on this device; other devices were signed out.",
-    "saved_toast": "Saved",
+    "saved_toast": "Saved successfully",
     "missing_title": "Please complete the following",
     "missing_region": "Choose the region",
     "missing_city": "Choose the city",
     "missing_district": "Choose the neighborhood",
     "not_saved": "Not saved",
     "area_first_hint": "Choose your region and city first, so their districts appear and you pick your coverage from them.",
-    "area_first_save": "Save my region and city"
+    "area_first_save": "Save my region and city",
+    "saved_what": "{{what}} saved successfully",
+    "not_saved_check": "We couldn’t confirm the change was saved, so it wasn’t. Try again; if it keeps happening, contact support.",
+    "nothing_to_save": "No new changes. Your details are saved as they are.",
+    "location_captured_save": "Location found, not saved yet. Tap «Save» to keep it in your account.",
+    "location_unsaved": "The new location isn’t saved yet. Tap «Save».",
+    "unsaved_title": "Changes not saved",
+    "unsaved_message": "This page has changes that aren’t saved yet. If you leave now, they’ll be lost.",
+    "unsaved_leave": "Leave without saving",
+    "unsaved_stay": "Stay and save",
+    "photo_removed": "Your photo was removed"
   },
   "chat": {
     "title": "Messages",
@@ -776,7 +798,9 @@
     "delete_for_me_body": "The message is removed from your screen only. The other person still sees it, and the administration keeps it in case of a dispute.",
     "message_was_deleted": "This message was deleted",
     "you_deleted_message": "You deleted this message",
-    "delete_choice_body": "“Delete for everyone”: removed for you and the other person, leaving “This message was deleted”.\n“Delete for me”: from your screen only.\nEither way, the administration keeps it in case of a dispute."
+    "delete_choice_body": "“Delete for everyone”: removed for you and the other person, leaving “This message was deleted”.\n“Delete for me”: from your screen only.\nEither way, the administration keeps it in case of a dispute.",
+    "search_none": "No results for your search.",
+    "pick_conversation": "Pick a conversation from the list."
   },
   "tracking": {
     "title": "Live tracking",
@@ -886,6 +910,7 @@
     "venue_point_set": "Service location set:",
     "venue_point_required": "Pick your service location on the map, or choose “I go to the client”.",
     "professions": "Your professions",
+    "profession_line_label": "Profession",
     "professions_hint": "Pick one or more professions; their services are selected for you. Tap “Services” to untick what you don't offer.",
     "professions_required": "Choose at least one profession.",
     "edit_services": "Services",
@@ -1047,7 +1072,9 @@
     "lots_messages": "{{count}} new messages",
     "pair_new": "2 new notifications",
     "few_new": "{{count}} new notifications",
-    "lots_new": "{{count}} new notifications"
+    "lots_new": "{{count}} new notifications",
+    "mark_read_action": "Mark as read",
+    "unread_count": "Unread: {{count}}"
   },
   "admin": {
     "panel": "Admin Panel",
@@ -1811,6 +1838,8 @@
     "visitors_today": "Visitors today",
     "visitors_total": "Total visitors",
     "visitors_online": "Online now",
+    "members_clients": "Clients",
+    "members_providers": "Providers",
     "sbc_title": "Verified by the Saudi Business Center",
     "sbc_number": "Certificate no.",
     "sbc_verified_store": "Verified store"
@@ -2160,7 +2189,9 @@
     "mobile_provider": "Travels to the client",
     "show_location": "Show location",
     "location_private": "The provider's exact location is private. It is shared after a request is accepted, according to sharing permissions.",
-    "nav_link": "Map"
+    "nav_link": "Map",
+    "no_providers_available": "No one is available now in this range. Turn off «Available now» to see everyone.",
+    "no_providers_category": "No providers in this profession within this range. Try a wider range or all professions."
   },
   "calls": {
     "title": "Call",
@@ -2474,8 +2505,9 @@
     "failed": "The operation failed. Please try again."
   },
   "opportunities": {
-    "matching": "Matches for me",
-    "all": "All requests"
+    "matching": "My profession & area",
+    "all": "All requests",
+    "chosen_filter": "Based on your choice: {{names}}"
   },
   "availability": {
     "title": "Availability and working hours",
@@ -2621,7 +2653,9 @@
     "iphone_hint": "On iPhone: tap Share, then “Add to Home Screen”, open Ay Khidma from the new icon and turn on alerts from your profile.",
     "banner": "Turn on call alerts so your device rings when someone calls you, even with the site closed.",
     "later": "Later",
-    "no_service": "Your device does not support notifications while the site is closed (for example Huawei phones without Google services). You will get notifications and calls inside the site while it is open."
+    "no_service": "Your device does not support notifications while the site is closed (for example Huawei phones without Google services). You will get notifications and calls inside the site while it is open.",
+    "enabled_ok": "Notifications turned on",
+    "not_allowed_yet": "Notifications aren’t on yet. Tap the button again and choose «Allow» in the browser window."
   },
   "for_you": {
     "your_area": "Your area: {{area}}",
@@ -2659,20 +2693,27 @@
     "city_none_now": "Nobody is available now in your district or in {{city}}.",
     "request_and_we_alert": "Post your request and we will alert providers as soon as they are available.",
     "city_box_title": "Everyone serving {{city}} ({{count}})",
-    "city_box_hint": "One of them may agree to serve your district. Contact them directly."
+    "city_box_hint": "One of them may agree to serve your district. Contact them directly.",
+    "providers_all_title": "All service providers",
+    "providers_similar_title": "Providers for what you need",
+    "providers_similar_area_title": "Providers for what you need, in your area",
+    "none_available_now": "No one is available right now. Show everyone and message who you like; they’ll reply when free.",
+    "show_all_providers": "Show everyone"
   },
   "market": {
     "title": "Your market in your area",
     "hint": "Numbers for the neighborhoods you cover ({{count}}) in your professions",
     "requesters_in_area": "registered clients in your area",
-    "open_now": "open requests now in your profession",
+    "open_now": "open requests now in your profession and area",
     "requesters_30d": "clients in your profession, last 30 days",
     "competitors": "other providers in your profession and area",
     "open_now_short": "Open now",
     "requests_30d_short": "Requests (30 days)",
     "competitors_short": "Competitors",
     "setup_hint": "Complete your profession and the neighborhoods you cover in your profile to see your market.",
-    "requesters_note": "Clients registered in the neighborhoods you cover. Their names are not shown, for their privacy; their requests reach you in “Jobs for me” as soon as they are posted."
+    "requesters_note": "Clients registered in the neighborhoods you cover. Their names are not shown, for their privacy; their requests reach you in “Jobs for me” as soon as they are posted.",
+    "hint_city": "Numbers for your city in your professions",
+    "requesters_30d_note": "People who asked for your profession in your area in the last 30 days, whatever their request’s status. The open ones are in «Jobs for me»."
   },
   "work": {
     "title": "My work settings",
@@ -2723,7 +2764,11 @@
     "alerts_ask": "Would you like a reminder when a request that suits you comes in?",
     "alerts_yes": "Yes, remind me",
     "alerts_on": "Notices on: every new request in your profession and coverage reaches you, in your language, with its link and how to reach the requester.",
-    "alerts_stop": "Turn notices off"
+    "alerts_stop": "Turn notices off",
+    "requests_title_profession": "Requests in your profession",
+    "requests_title_area": "Requests in your area",
+    "requests_count": "Requests: {{count}}",
+    "previous_clients_none_found": "No client matches your search."
   },
   "requester": {
     "all_professions": "All professions",
@@ -2780,7 +2825,8 @@
     "details_label": "Request details",
     "details_ph": "Describe what you need: the problem, size, a suitable time…",
     "details_hint": "Translated automatically into the provider’s language when they open the request.",
-    "publish_note": "You don’t have to write every detail now: explain them when you talk with the provider, record them by voice, or write them in “Request details”."
+    "publish_note": "You don’t have to write every detail now: explain them when you talk with the provider, record them by voice, or write them in “Request details”.",
+    "stat_total_plain": "Providers: {{count}}"
   },
   "subrules": {
     "title": "Where the monthly subscription applies",
@@ -2836,7 +2882,7 @@
     "microphone": "Microphone",
     "notifications": "Notifications",
     "allow": "Allow all",
-    "location": "Location",
+    "location": "Location access",
     "camera": "Camera",
     "bar": "Allow location, microphone, camera and notifications so messages and calls work.",
     "blocked": "The browser blocked this earlier and will not ask again. Tap 🔒 next to aykdmh.sa at the top → \"Permissions\" → set to \"Allow\", then tap \"Allow all\".",
@@ -3216,11 +3262,70 @@
     "support_visitor": "Hello, I am contacting Ay Khidma technical support."
   },
   "profession_suggest": {
-    "not_found": "I can't find my profession",
+    "not_found": "Add a profession that isn’t listed",
     "title": "Suggest a new profession",
     "placeholder": "Type your profession",
     "send": "Send for approval",
     "hint": "The profession appears in the list once approved, and we'll notify you of the result.",
     "cancel": "Cancel"
+  },
+  "notif_text": {
+    "new_offer_title": "New price offer",
+    "new_offer_body": "{{name}} sent an offer of {{price}}",
+    "offer_accepted_title": "Your offer was accepted",
+    "offer_accepted_body": "The client accepted your offer on: {{title}}",
+    "offer_rejected_title": "Your offer was rejected",
+    "offer_rejected_body": "Unfortunately, your offer was rejected",
+    "request_contact_title": "New contact about a request",
+    "request_contact_body": "{{name}} contacted you about \"{{title}}\"",
+    "request_reminder_title": "Have you found someone to help you?",
+    "request_reminder_body": "Your request \"{{title}}\" is still open. If you have agreed with someone, close it, or stop this reminder.",
+    "request_completed_title": "Request completed",
+    "request_completed_body": "Your request was completed: {{title}}",
+    "new_review_title": "New rating",
+    "admin_assigned_title": "Status updated",
+    "dispute_opened_title": "Dispute opened",
+    "dispute_resolved_title": "Dispute resolved",
+    "dispute_status_title": "Dispute status updated",
+    "dispute_message_title": "New message in the dispute",
+    "subscription_activated_title": "Your subscription is active",
+    "subscription_activated_body": "Thank you for subscribing to our platform",
+    "payment_success_title": "Payment successful",
+    "payment_success_body": "Paid {{amount}} {{currency}}",
+    "new_message_title": "New message",
+    "attachment": "New attachment",
+    "dispute_open": "Open",
+    "dispute_under_review": "Under review",
+    "dispute_waiting_response": "Waiting response",
+    "dispute_escalated": "Escalated",
+    "dispute_resolved": "Resolved",
+    "dispute_rejected": "Rejected",
+    "dispute_closed": "Closed"
+  },
+  "saved_what": {
+    "location": "Location",
+    "account": "Your account details",
+    "interests": "Your interests",
+    "alerts": "Alert settings",
+    "privacy": "Contact settings",
+    "provider": "Your service profile",
+    "request": "Request",
+    "photo": "Your photo"
+  },
+  "search": {
+    "placeholder": "Search a profession: plumber, electrician, cleaning…",
+    "no_profession": "No profession by that name. Try another word.",
+    "results_for": "Results for «{{name}}»",
+    "providers_title": "Providers in {{name}}",
+    "requests_title": "Open requests in {{name}}",
+    "no_providers": "No providers in {{name}} yet.",
+    "no_requests": "No open requests in {{name}} right now.",
+    "pick_profession": "Professions matching «{{q}}»: pick one",
+    "nothing": "No profession matches «{{q}}». Try another word, like «plumber» or «electrical»."
+  },
+  "app_bar": {
+    "text": "Get the «Ay Khidma» app on Google Play: instant alerts, and calls that ring even when it’s closed.",
+    "install": "Install",
+    "later": "Later"
   }
 }

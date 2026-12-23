@@ -57,6 +57,9 @@ router.put('/settings', requirePermission('settings.manage'), c.updateSettings);
 router.get('/texts', requirePermission('texts.manage'), uiText.listTexts);
 router.put('/texts', requirePermission('texts.manage'), uiText.saveText);
 router.post('/texts/reset', requirePermission('texts.manage'), uiText.resetText);
+router.get('/texts/server', requirePermission('texts.manage'), uiText.serverDefaults);
+router.get('/texts/hidden', requirePermission('texts.manage'), uiText.listHidden);
+router.put('/texts/hidden', requirePermission('texts.manage'), uiText.setHidden);
 
 // Verifications
 router.get('/verifications',                  requirePermission('verifications.review'), c.listVerifications);
@@ -160,5 +163,8 @@ router.put('/users/:id/permissions', requirePermission('admins.manage'), c.updat
 // AYK-357: special numbers (11, 22 … 999), given by the administration.
 router.get('/special-numbers', requirePermission('users.manage'), c.specialNumbers);
 router.put('/users/:id/number', requirePermission('users.manage'), c.assignSpecialNumber);
+// AYK-568: the profile photos saved before AYK-567, made smaller by the administrator's browser (the old file is kept).
+router.get('/avatars/large', requirePermission('users.manage'), require('../controllers/avatarShrinkController').listLarge);
+router.post('/avatars/:userId', requirePermission('users.manage'), uploadLimiter, require('../middleware/upload').uploadAvatar.single('file'), require('../controllers/avatarShrinkController').replace);
 
 module.exports = router;

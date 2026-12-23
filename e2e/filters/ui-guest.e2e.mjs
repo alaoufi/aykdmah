@@ -8,7 +8,7 @@ const regions = [...new Set(fixtures.cities.map(c => regionOfCity[c]))];
 const categories = fixtures.categories;
 
 for (const viewport of wanted) {
-  const page = await openAs({ viewport });
+  const page = await openAs({ viewport, serviceWorkers: 'block' });
   await goto(page, '/');
   await page.getByTestId('guest-home').waitFor({ timeout: 30000 });
   const pick = async (testId, values) => {
@@ -74,6 +74,7 @@ for (const viewport of wanted) {
   const wantLast = (await api(`/requests/nearby?${qs({ limit: 10, status: 'open', region_ids: regions[1] })}`)).data.map(r => Number(r.id));
   const shownLast = await requestIdsIn(page, '[data-testid="guest-requests"]');
   check(`UI guest ${viewport}: after quick changes with a slow older answer, the last choice is what is shown`, JSON.stringify(shownLast) === JSON.stringify(wantLast), `shown ${shownLast} want ${wantLast}`);
+  check(`UI guest ${viewport}: the slow older answer was really delayed`, calls > 0, `delayed route calls ${calls}`);
   await page.unroute('**/api/requests/nearby**');
   // AYK-501 (the owner): a visitor fails the contact conditions: a request's page gives him only a reminder to register,
   // with no link to follow and no contact or invitation block.

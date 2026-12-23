@@ -2,6 +2,11 @@
 // «who may be contacted» rule, in the browser on three screen sizes, against the API and the database.
 import { fixtures, connect, check, summary, saveReport, api, qs, sameSet } from './lib.mjs';
 import { wanted, openAs, goto, settle, requestIdsIn, close } from './lib-ui.mjs';
+import { readFileSync } from 'node:fs';
+import { boardTitleKey } from '../../client/src/utils/boardFilterState.js';
+
+const AR = JSON.parse(readFileSync(new URL('../../client/src/i18n/locales/ar.json', import.meta.url), 'utf8'));
+const tr = key => key.split('.').reduce((o, k) => o?.[k], AR);
 
 const sql = await connect();
 const categories = fixtures.categories;
@@ -27,6 +32,14 @@ for (const viewport of wanted) {
       const want = (wantAll.data || []).map(r => Number(r.id));
       const fallback = await page.getByTestId('board-fallback').count();
       check(`UI provider ${provider.id} ${viewport} board prof=${combo.prof} area=${combo.area}: what is shown is the server's list`, JSON.stringify(shown) === JSON.stringify(want), `shown ${shown.length} want ${want.length} fallback=${fallback}`);
+      // AYK-572 (the owner: «تختار وحده فقط العنوان طلبات في مهنتك ونطاقك … وهذا غير صحيح»): the heading names what is shown,
+      // and «عرض الكل» opens the same list (the matching tab only when both boxes are ticked).
+      const titleKey = boardTitleKey(combo, true, Boolean(wantAll.meta?.board?.fallback));
+      const title = (await page.getByTestId('work-requests-title').first().innerText()).replace('📨', '').trim();
+      check(`UI provider ${provider.id} ${viewport} board prof=${combo.prof} area=${combo.area}: the heading is «${tr(titleKey)}»`, title === tr(titleKey), `shown «${title}»`);
+      const href = await page.getByTestId('work-see-all').first().getAttribute('href');
+      const wantHref = combo.prof && combo.area ? '/opportunities' : '/opportunities?all=1';
+      check(`UI provider ${provider.id} ${viewport} board prof=${combo.prof} area=${combo.area}: «عرض الكل» opens ${wantHref}`, href === wantHref, `href ${href}`);
     }
     // the same fast toggling: many clicks in a row must end on the last state, showing its list
     for (let i = 0; i < 7; i += 1) { await page.getByTestId('home-filter-prof').click(); state.prof = !state.prof; }
@@ -44,7 +57,7 @@ for (const viewport of wanted) {
     const seen = []; let pages = 0;
     for (;;) {
       const shown = await pageIds(); seen.push(...shown); pages += 1;
-      const next = page.getByRole('button', { name: '›' });
+      const next = page.getByRole('button', { name: AR.common.next });
       if (await next.isDisabled() || pages >= 8) break;
       await next.click(); await settle(page);
     }
@@ -53,8 +66,19 @@ for (const viewport of wanted) {
     check(`UI provider ${provider.id} ${viewport} /opportunities (matching): pages show no request twice`, new Set(seen).size === seen.length, `${seen.length} shown, ${new Set(seen).size} distinct`);
     check(`UI provider ${provider.id} ${viewport} /opportunities (matching): all pages together = the server's total (${total})`, pages >= 8 ? seen.length >= 20 * 7 : seen.length === total, `${seen.length} vs ${total} in ${pages} pages`);
     // the counter above the list is the number of requests, not the size of the page
-    const counterBox = page.locator('div.text-secondary').filter({ hasText: /^\s*\d+\s*$/ });
-    const counter = (await counterBox.count()) ? Number((await counterBox.first().innerText()).trim()) : -1;
+    // AYK-572: the counter is labelled («عدد الطلبات: N»); read the number from it.
+    const counterBox = page.getByTestId('opportunities-total');
+    const counter = (await counterBox.count()) ? Number(((await counterBox.first().innerText()).match(/\d+/) || [-1])[0]) : -1;
+    check(`UI provider ${provider.id} ${viewport} /opportunities (matching): the title is «${AR.work.requests_title}»`, (await page.getByTestId('browse-title').innerText()).trim() === AR.work.requests_title);
+    // AYK-572: the browser tab names the page; the footer offers a signed-in provider no «إنشاء حساب», and a provider-only
+    // account no «اطلب الآن» (those pages send it to its dashboard).
+    await page.waitForTimeout(700);
+    const tabTitle = await page.title();
+    check(`UI provider ${provider.id} ${viewport} /opportunities: the browser tab is «${AR.work.requests_title} — ${AR.common.brand}»`, tabTitle === `${AR.work.requests_title} — ${AR.common.brand}`, `title «${tabTitle}»`);
+    const alsoClient = Number((await sql("SELECT COALESCE(also_client, 0) AS c FROM users WHERE id = $1", [provider.id]))[0]?.c) === 1;
+    const orderLinks = await page.locator('footer a[href="/requests/new"]').count();
+    const registerLinks = await page.locator('footer a[href^="/register"]').count();
+    check(`UI provider ${provider.id} ${viewport} footer: «اطلب الآن» ${alsoClient ? 'shown' : 'hidden'} and no «إنشاء حساب»`, (orderLinks > 0) === alsoClient && registerLinks === 0, `order=${orderLinks} register=${registerLinks} alsoClient=${alsoClient}`);
     check(`UI provider ${provider.id} ${viewport} /opportunities: the counter shows the real total`, counter === total, `counter ${counter} total ${total} pages ${pages}`);
     // all tab: the three selects; a hidden filter must not narrow the matching tab
     await page.getByTestId('browse-all').click(); await settle(page);
