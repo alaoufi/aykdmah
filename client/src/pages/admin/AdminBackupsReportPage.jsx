@@ -11,6 +11,16 @@ import { apiError } from '../../services/api';
 // only) a download of each backup as it is, encrypted.
 const size = n => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; n = Number(n) || 0; while (n >= 1024 && i < u.length - 1) { n /= 1024; i += 1; } return `${n.toFixed(i ? 1 : 0)} ${u[i]}`; };
 
+// AYK-583: the administration is Arabic only; these texts are written here (the owner's rule).
+const WATCH_TITLE = {
+  missing: 'النسخة الاحتياطية اليومية لم تُرفع إلى R2', small: 'النسخة المرفوعة اليوم صغيرة على غير العادة',
+  unreadable: 'تعذّر التحقق من رفع النسخة إلى R2', off: 'فحص رفع النسخ غير مفعّل (مفتاح القراءة من R2 غير مضبوط)',
+};
+const WATCH_REASON = {
+  failed_uploading: 'سكربت النسخ أبلغ أن الرفع إلى R2 فشل', failed_dumping: 'فشل تصدير قاعدة البيانات', failed_encrypting: 'فشل التشفير',
+  did_not_run: 'سكربت النسخ لم يعمل اليوم', still_running: 'سكربت النسخ ما زال يعمل', access_denied: 'مفتاح القراءة رُفض من R2', r2_unreachable: 'تعذّر الوصول إلى R2',
+};
+
 export default function AdminBackupsReportPage() {
   const { t, i18n } = useTranslation();
   const [data, setData] = useState(null);
@@ -20,6 +30,7 @@ export default function AdminBackupsReportPage() {
   const [confirmRun, setConfirmRun] = useState(false);
   const [runMsg, setRunMsg] = useState('');
   const when = iso => (iso ? new Date(iso).toLocaleString(i18n.resolvedLanguage || 'ar', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+  const dayOnly = ymd => new Date(`${ymd}T12:00:00Z`).toLocaleDateString(i18n.resolvedLanguage || 'ar', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   // Each backup by name in words: weekday, date and time in the reader's language (AYK-277).
   const day = iso => (iso ? new Date(iso).toLocaleString(i18n.resolvedLanguage || 'ar', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
   const ago = h => (h == null ? '—' : h < 1 ? t('backups_report.under_hour') : h < 48 ? t('backups_report.hours_ago', { count: Math.round(h) }) : t('backups_report.days_ago', { count: Math.round(h / 24) }));
@@ -82,6 +93,48 @@ export default function AdminBackupsReportPage() {
       {!data && !error && <p className="text-slate-500">{t('common.loading')}</p>}
       {state === 'off' && (
         <EmptyState icon="🗄️" title={t('backups_report.off_title')} subtitle={t('backups_report.off_body')} />
+      )}
+      {/* AYK-583: the daily check of the upload. Not «ok»: said at the top, with the last good backup and the reason. */}
+      {data?.watch && data.watch.verdict && data.watch.verdict !== 'ok' && (
+        <div className="card p-4 mb-4 border-2 border-rose-300 bg-rose-50" role="alert" data-testid="backup-watch-alert">
+          <div className="font-extrabold text-rose-800 text-[15px]">⚠️ {WATCH_TITLE[data.watch.verdict] || WATCH_TITLE.missing}</div>
+          <div className="text-[13.5px] text-rose-900 mt-1">
+            {data.watch.last_good ? `آخر نسخة سليمة في R2: ${when(data.watch.last_good.modified)} (${size(data.watch.last_good.size)}).` : 'لا توجد أي نسخة سليمة في R2.'}
+            {data.watch.reason ? ` السبب: ${WATCH_REASON[data.watch.reason] || data.watch.reason}.` : ''}
+          </div>
+          <div className="text-[12px] text-rose-700 mt-1">آخر فحص: {when(data.watch.checked_at)}</div>
+        </div>
+      )}
+      {data?.watch?.verdict === 'ok' && (
+        <p className="text-[13px] text-emerald-700 font-semibold mb-3" data-testid="backup-watch-ok">✓ الفحص اليومي: نسخة اليوم مرفوعة إلى R2 ({when(data.watch.newest?.modified)}، {size(data.watch.newest?.size || 0)}). آخر فحص: {when(data.watch.checked_at)}</p>
+      )}
+      {data?.upload_days?.length > 0 && (
+        <section className="card p-0 overflow-hidden mb-4" data-testid="backup-upload-days">
+          <h2 className="text-ink font-extrabold text-[15px] m-0 px-4 pt-3 pb-2">حالة الرفع إلى R2 لكل يوم</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[13px]">
+              <thead><tr className="text-slate-500 text-start">
+                <th className="px-4 py-1.5 text-start font-semibold">اليوم</th><th className="px-2 py-1.5 text-start font-semibold">الرفع إلى R2</th>
+                <th className="px-2 py-1.5 text-start font-semibold">وقت الرفع</th><th className="px-2 py-1.5 text-start font-semibold">الحجم</th>
+              </tr></thead>
+              <tbody>
+                {data.upload_days.map(row => (
+                  <tr key={row.day} className="border-t border-slate-100" data-testid="backup-day-row">
+                    <td className="px-4 py-2 font-semibold text-ink">{dayOnly(row.day)}</td>
+                    <td className="px-2 py-2">
+                      {row.uploaded && !row.small && <span className="px-2 py-0.5 rounded-pill bg-emerald-50 text-emerald-700 font-bold">✓ مرفوعة</span>}
+                      {row.uploaded && row.small && <span className="px-2 py-0.5 rounded-pill bg-amber-50 text-amber-700 font-bold">مرفوعة، صغيرة الحجم</span>}
+                      {!row.uploaded && row.pending && <span className="px-2 py-0.5 rounded-pill bg-slate-100 text-slate-600 font-bold">لم يحن موعدها</span>}
+                      {!row.uploaded && !row.pending && <span className="px-2 py-0.5 rounded-pill bg-rose-50 text-rose-700 font-bold">✗ لم تُرفع</span>}
+                    </td>
+                    <td className="px-2 py-2" dir="auto">{row.at ? when(row.at) : '—'}</td>
+                    <td className="px-2 py-2" dir="auto">{row.size ? size(row.size) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
       {state && state !== 'off' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,360px)_1fr]">

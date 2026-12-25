@@ -77,7 +77,7 @@ test.after(async () => {
 });
 
 test('backups report: off without a key, then the backups, the restore test, and who may download', async () => {
-  assert.deepEqual(await api('/admin/reports/backups', { user: users.auditor }), { configured: false, can_download: false, can_run: false, run: { available: false }, media_in_r2: false });
+  assert.deepEqual(await api('/admin/reports/backups', { user: users.auditor }), { configured: false, can_download: false, can_run: false, run: { available: false }, media_in_r2: false, watch: null, upload_days: [] });
   // AYK-304: «take a backup now» is for the main administrator only, and unavailable without the shared folder.
   await api('/admin/reports/backups/run', { user: users.auditor, method: 'POST', expected: 403 });
   await api('/admin/reports/backups/run', { user: users.owner, method: 'POST', expected: 503 });
@@ -104,6 +104,31 @@ test('backups report: off without a key, then the backups, the restore test, and
   assert.equal(isDaily('2026-11-18T01:59:00Z'), true);
   assert.equal(isDaily('2026-11-18T17:07:11Z'), false);
   assert.equal(isDaily('2026-11-17T00:10:00Z'), false);
+
+  // AYK-583: the report carries the upload state of each day; and the daily check, run against this bucket (whose
+  // backups are old), finds no upload today: it keeps its verdict, the page gets it, and the administrators who may
+  // see the report are told once, with the date of the last good upload.
+  assert.ok(Array.isArray(report.upload_days));
+  const watch = require('../services/backupWatch');
+  const db = require('../config/database');
+  const before = Number((await db.queryOne("SELECT COUNT(*) AS n FROM notifications WHERE type = 'maintenance' AND title LIKE '%لم تُرفع إلى R2%'")).n);
+  // three days from now nothing of «today» is in the bucket
+  const later = Date.now() + 3 * 24 * 3600e3;
+  const verdict = await watch.check({ now: later, lastRun: null });
+  assert.equal(verdict.verdict, 'missing'); assert.equal(verdict.told, true);
+  assert.equal(verdict.newest.name, report.newest.name, 'the newest upload that is really there is named');
+  const told = await db.query("SELECT user_id, title, body, link FROM notifications WHERE type = 'maintenance' AND title LIKE '%لم تُرفع إلى R2%' ORDER BY id");
+  assert.ok(told.length > before, 'a notification was written');
+  assert.ok(told.some(n => Number(n.user_id) === Number(users.owner.id)), 'the main administrator is told');
+  assert.ok(!told.some(n => Number(n.user_id) === Number(users.other.id)), 'an administrator without the report is not');
+  assert.match(told[told.length - 1].body, /نسخة سليمة/);
+  assert.equal(told[told.length - 1].link, '/admin/reports/backups');
+  const again = await watch.check({ now: later + 60000, lastRun: null });
+  assert.equal(again.told, false, 'the same day is told once');
+  assert.equal(Number((await db.queryOne("SELECT COUNT(*) AS n FROM notifications WHERE type = 'maintenance' AND title LIKE '%لم تُرفع إلى R2%'")).n), told.length);
+  const shown = await api('/admin/reports/backups', { user: users.auditor });
+  assert.equal(shown.watch.verdict, 'missing');
+  assert.ok(shown.upload_days.length >= 1 && shown.upload_days.every(row => typeof row.uploaded === 'boolean' && /^\d{4}-\d\d-\d\d$/.test(row.day)));
 
   // Only the main administrator gets a link, only for a listed backup.
   await api('/admin/reports/backups/link', { user: users.auditor, method: 'POST', body: { key: report.backups[0].key }, expected: 403 });

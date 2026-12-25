@@ -4,6 +4,7 @@ const { success, error, notFound, forbidden } = require('../utils/apiResponse');
 const { queryOne } = require('../config/database');
 const backupReport = require('../services/backupReport');
 const backupRequest = require('../services/backupRequest');
+const backupWatch = require('../services/backupWatch');
 const isSuperAdmin = user => user && (user.is_super_admin === 1 || user.is_super_admin === true);
 
 // GET /api/admin/reports/backups  (AYK-271)
@@ -14,6 +15,8 @@ const backups = asyncHandler(async (req, res) => {
     ...report, can_download: isSuperAdmin(req.user), can_run: isSuperAdmin(req.user),
     // AYK-304: the manual backup and where members' media is kept (R2 bucket or the database).
     run: backupRequest.state(), media_in_r2: Boolean(process.env.R2_MEDIA_BUCKET && process.env.R2_MEDIA_ACCESS_KEY_ID),
+    // AYK-583: the daily check of the upload (its last verdict) and the upload state of each of the last days.
+    watch: await backupWatch.readState(), upload_days: backupWatch.days(report),
   });
 });
 
