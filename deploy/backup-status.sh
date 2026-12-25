@@ -17,6 +17,11 @@ list="$(rc lsl "r2:$BUCKET/daily/" 2>/dev/null | sort -k2,3)"
 if [[ -z "$list" ]]; then echo "   none found (or R2 could not be read)"; else
   echo "$list" | tail -7 | awk '{printf "   %s %s UTC  %8.1f MB  %s\n", $2, substr($3,1,8), $1/1048576, $4}'
   echo "   total in R2: $(echo "$list" | wc -l) backups"
+  # For the daily automatic check (maintenance.yml): how old the newest upload is, in whole hours.
+  newest_at="$(echo "$list" | tail -1 | awk '{print $2" "substr($3,1,8)}')"
+  newest_epoch="$(date -u -d "$newest_at" +%s 2>/dev/null || echo 0)"
+  (( newest_epoch > 0 )) && echo "R2_NEWEST_AGE_HOURS=$(( ( $(date -u +%s) - newest_epoch ) / 3600 ))"
+  echo "R2_NEWEST_BYTES=$(echo "$list" | tail -1 | awk '{print $1}')"
 fi
 echo "== restore tests noted in R2 (verified/), newest 3 =="
 notes="$(rc lsl "r2:$BUCKET/verified/" 2>/dev/null | sort -k2,3 | tail -3)"

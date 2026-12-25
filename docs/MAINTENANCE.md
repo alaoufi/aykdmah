@@ -16,6 +16,8 @@
 
 تعمل كل يوم 03:17 بتوقيت الرياض بجلسة جديدة، وتتبع هذا الملف لا نص المهمة (فيُحدَّث دون تعديل المهمة):
 
+**فحص رفع النسخ (AYK-582، يوميًا مع فحص GitHub):** المهمة `backups` في `maintenance.yml` تقرأ عبر `backup-status` (قراءة فقط) تاريخ آخر نسخة مشفّرة موجودة فعلًا في R2. إن كانت أقدم من 26 ساعة، أو أصغر من 1 م.ب، أو لم تُقرأ القائمة: يُفتح Issue بوسم `maintenance` بعنوان «النسخة الاحتياطية لم تُرفع إلى R2»، ويُغلق عند السلامة.
+
 1. **جمع النتائج:** الـIssues المفتوحة بوسم `maintenance` في `alaoufi/aykdmah`، وآخر تشغيل لـ«Site maintenance check» و«CI» و«Deploy» وCodeQL وفحص الاعتمادات، وإصدار `/version.json`. (تقرير الخادم الداخلي يقرؤه المالك من الإدارة ← «الصيانة الدورية»؛ الجلسة لا تدخل الإدارة.)
 2. **فحص كامل محليًا** (قاعدة محلية مؤقتة ببيانات مولّدة فقط): `pg_ctlcluster 16 main start`، ثم `npm test` وتشغيل العميل `node --test client/tests/*.test.js client/tests/*.test.mjs` و`npm run i18n:check` و`AYK_TEST_PORT=5432 node scripts/run-integration-tests.cjs` و`AYK_TEST_PORT=5432 node e2e/filters/run-all.mjs ui`، و`node scripts/maintenance-check.mjs` على الموقع الحي إن وصلت الجلسة له.
 3. **الإصلاح:** لكل **خلل مؤكد** (ما يخالف السلوك الموثّق أو الاختبارات): فرع احتياطي `backup/maintenance-<التاريخ>`، واختبار يفشل أولًا ثم ينجح بعد الإصلاح، وحفظة بـ`[deploy]` على `claude/deploy-setup` بعد نجاح كل الفحوص، والتحقق من `/version.json` و`/api/health`، وسطر في `docs/DECISIONS.md` و`docs/TEST_RESULTS.md` و`docs/CHANGELOG.md`.
