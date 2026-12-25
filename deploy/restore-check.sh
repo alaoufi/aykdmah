@@ -13,13 +13,16 @@ CORE_TABLES="${RESTORE_CORE_TABLES:-users categories requests}"
 DB="restorecheck_$(date +%s)_$$"
 if [[ -n "$CONTAINER" ]]; then
   pg() { docker exec -i "$CONTAINER" "$@"; }
-  PGU="${RESTORE_USER:-postgres}"; ARGS=(-U "$PGU")
+  # AYK-581: the server's database container has no «postgres» role; its own superuser is the one the container
+  # was made with (POSTGRES_USER). The first real run on the server stopped here: role "postgres" does not exist.
+  PGU="${RESTORE_USER:-$(docker exec "$CONTAINER" printenv POSTGRES_USER 2>/dev/null || true)}"; PGU="${PGU:-postgres}"; ARGS=(-U "$PGU")
 else
   pg() { "$@"; }; ARGS=()
 fi
-cleanup() { pg dropdb "${ARGS[@]}" --if-exists "$DB" >/dev/null 2>&1 || true; }
+MAINT=(--maintenance-db=template1)
+cleanup() { pg dropdb "${ARGS[@]}" "${MAINT[@]}" --if-exists "$DB" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
-pg createdb "${ARGS[@]}" "$DB"
+pg createdb "${ARGS[@]}" "${MAINT[@]}" "$DB"
 expected="$(pg pg_restore --list < "$DUMP" | grep -c ' TABLE DATA ' || true)"
 log="$(mktemp)"
 if ! pg nice -n 19 pg_restore "${ARGS[@]}" --no-owner --no-privileges -d "$DB" < "$DUMP" 2> "$log"; then
