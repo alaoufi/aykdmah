@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   report:
-    if: contains(github.event.head_commit.message, '[server-report]') || contains(github.event.head_commit.message, '[backup-status]')
+    if: contains(github.event.head_commit.message, '[server-report]') || contains(github.event.head_commit.message, '[backup-status]') || contains(github.event.head_commit.message, '[backup-run]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -27,6 +27,6 @@ jobs:
           install -d -m 700 ~/.ssh
           printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$HOST_KEY" | tr -d '\r' > ~/.ssh/known_hosts
-          if [[ "$MESSAGE" == *"[backup-status]"* ]]; then request="backup-status"; else request="slow-requests 3"; fi
+          if [[ "$MESSAGE" == *"[backup-run]"* ]]; then request="backup-run"; elif [[ "$MESSAGE" == *"[backup-status]"* ]]; then request="backup-status"; else request="slow-requests 3"; fi
           ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes root@84.247.166.216 "$request"
           rm -f ~/.ssh/deploy

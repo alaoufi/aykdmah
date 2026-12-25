@@ -9,6 +9,13 @@ echo "== local daily sets (/root/backups/daily), newest 5 =="
 ls -1dt /root/backups/daily/*/ 2>/dev/null | head -5 | while read -r dir; do
   printf '   %s  %s\n' "$(basename "$dir")" "$(du -sh "$dir" 2>/dev/null | cut -f1)"
 done
+echo "== nightly timer (aykdmh-backup.timer, 00:30 UTC) =="
+echo "   timer: $(systemctl is-active aykdmh-backup.timer 2>/dev/null || true) / $(systemctl is-enabled aykdmh-backup.timer 2>/dev/null || true)"
+echo "   next:  $(systemctl show aykdmh-backup.timer -p NextElapseUSecRealtime --value 2>/dev/null || true)"
+echo "   last run of the service: $(systemctl show aykdmh-backup.service -p ExecMainExitTimestamp --value 2>/dev/null || true) (result: $(systemctl show aykdmh-backup.service -p Result --value 2>/dev/null || true))"
+echo "== last upload lines of the backup log =="
+grep -aE "uploaded to R2|R2 UPLOAD FAILED|R2 rotation|R2 is not configured" /var/log/aykdmh-backup.log 2>/dev/null | tail -6 | sed -E 's/^/   /; s#(daily/)[^ ]*#\1…#' || true
+echo "   encryption key present: $([[ -s /etc/aykdmh/backup-encryption.key ]] && echo yes || echo NO)"
 [[ -s "$ENV" ]] || { echo "== R2: not configured on this server (no r2.env) =="; exit 0; }
 BUCKET="$(sed -n 's/^R2_BUCKET=//p' "$ENV")"
 rc() { docker run --rm --network host --env-file "$ENV" rclone/rclone:1.68.2 --bind 0.0.0.0 -q "$@"; }
