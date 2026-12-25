@@ -11,6 +11,8 @@
 #   slow-requests <hours>  READ ONLY: deploy/slow-requests.sh for the last 1-72 hours (how long the app
 #                     takes to answer, server load), so a slowness report needs no one at the server.
 #                     Anything after "?" in a path is removed, so no token reaches GitHub (AYK-318).
+#   backup-status     READ ONLY: deploy/backup-status.sh — dates and sizes of the backups really in R2 and on
+#                     the server, and the last restore test noted. Lists only (AYK-581).
 #   deploy <commit>   fetch, move the branch forward to exactly that commit (the one GitHub tested),
 #                     then deploy/release-app.sh. A commit older than the server's is refused.
 # One deploy at a time. Everything is logged to /var/log/aykdmh-ci.log.
@@ -28,6 +30,9 @@ case "$request" in
     [[ "$hours" =~ ^[0-9]{1,2}$ ]] && (( hours >= 1 && hours <= 72 )) || { echo "refused: 'slow-requests' needs 1-72 hours"; exit 2; }
     bash "$REPO_DIR/deploy/slow-requests.sh" "$hours" 2>&1 | sed -E 's/\?[^ ]*//g'
     exit 0 ;;
+  backup-status)
+    bash "$REPO_DIR/deploy/backup-status.sh" 2>&1
+    exit 0 ;;
   android-aab\ *)
     want="${request#android-aab }"
     [[ "$want" =~ ^[0-9a-f]{64}$ ]] || { echo "refused: 'android-aab' needs the bundle's SHA-256" >&2; exit 2; }
@@ -41,7 +46,7 @@ case "$request" in
     commit="${request#deploy }"; action=deploy
     [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "refused: 'deploy' needs a full 40-character commit id"; exit 2; } ;;
   *)
-    echo "refused: this key may only run 'status', 'slow-requests <hours>', 'deploy <commit>', 'android-build <commit>' or 'android-aab <sha256>'"; exit 2 ;;
+    echo "refused: this key may only run 'status', 'backup-status', 'slow-requests <hours>', 'deploy <commit>', 'android-build <commit>' or 'android-aab <sha256>'"; exit 2 ;;
 esac
 
 exec 8> /run/aykdmh-ci.lock
