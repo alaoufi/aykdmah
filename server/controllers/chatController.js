@@ -60,6 +60,24 @@ const createConversation = asyncHandler(async (req, res) => {
       if (await require('../services/requestEligibility').refuseProviderContact(req, res, request, req.user.id)) return undefined;
     }
   }
+  // AYK-580: a chat with no request is for reaching a service provider, or someone already dealt with (an earlier
+  // chat, or a request between the two). Anyone else's id (a requester's, read from an open request) is refused:
+  // it bypassed the profession, coverage and subscription rules of contacting a request's owner.
+  if (!request_id) {
+    if (!/^[1-9][0-9]{0,9}$/.test(String(user_id))) return error(res, req.t('invalid_data'), 400);
+    const { queryOne } = require('../config/database');
+    const target = await queryOne('SELECT id, role FROM users WHERE id = ? AND deleted_at IS NULL', [Number(user_id)]);
+    if (!target) return notFound(res);
+    if (await require('./userBlockController').blockedRefusal(req, res, Number(user_id))) return undefined;
+    if (target.role !== 'provider') {
+      const known = await queryOne(`SELECT 1 AS found WHERE EXISTS (SELECT 1 FROM conversation_participants a JOIN conversation_participants b
+            ON b.conversation_id = a.conversation_id WHERE a.user_id = ? AND b.user_id = ?)
+          OR EXISTS (SELECT 1 FROM requests r WHERE r.deleted_at IS NULL AND r.client_id = ? AND (r.assigned_provider_id = ?
+            OR EXISTS (SELECT 1 FROM offers o WHERE o.request_id = r.id AND o.provider_id = ?)))`,
+        [req.user.id, Number(user_id), Number(user_id), req.user.id, req.user.id]);
+      if (!known) return forbidden(res, req.t('deny_chat_participant'));
+    }
+  }
   const convId = await Conversation.findOrCreateBetween(req.user.id, user_id, request_id || null, {fresh:req.body.fresh === true});
   return created(res, { id: convId });
 });

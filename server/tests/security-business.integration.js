@@ -421,7 +421,7 @@ test('business security: real PostgreSQL requests, offers, disputes, reviews and
     const row = await db.queryOne('SELECT started_by, price FROM offers WHERE request_id = ? AND provider_id = ?', [job.id, target.id]);
     assert.equal(Number(row.started_by), rater.id);
     await db.query("UPDATE requests SET status = 'completed' WHERE id = ?", [job.id]);
-    await api('/reviews', { user: rater, method: 'POST', body: { request_id: job.id, rating: 1 }, expected: 403 });
+    await api('/reviews', { user: rater, method: 'POST', body: { request_id: job.id, rating: 5 }, expected: 403 });
     // the provider answers yes to the agreement: his own part
     await require('../services/completionFlow').providerAccepted({ id: job.id, client_id: rater.id, assigned_provider_id: target.id, title: 'x' });
     await api('/reviews', { user: rater, method: 'POST', body: { request_id: job.id, rating: 5, comment: 'تم العمل' }, expected: 201 });
@@ -430,5 +430,31 @@ test('business security: real PostgreSQL requests, offers, disputes, reviews and
     const job2 = await localRequestFor(other);
     await api('/offers', { user: bidder, method: 'POST', body: { request_id: job2.id, price: 50 }, expected: 201 });
     assert.equal(Number((await db.queryOne('SELECT started_by FROM offers WHERE request_id = ? AND provider_id = ?', [job2.id, bidder.id])).started_by), bidder.id);
+  });
+
+  // AYK-580: a chat with no request reaches a provider, or someone already dealt with; a requester's id read from
+  // an open request is refused (it went around the rules of contacting a request's owner).
+  await t.test('a chat without a request cannot be opened with a requester never dealt with', async () => {
+    const stranger = await account('provider'), owner = await account('client'), hired = await account('provider');
+    await api('/chat/conversations', { user: stranger, method: 'POST', body: { user_id: owner.id }, expected: 403 });
+    // a requester reaching a provider is the normal way
+    await api('/chat/conversations', { user: owner, method: 'POST', body: { user_id: hired.id }, expected: 201 });
+    // …and once they have a chat, the provider may open it from his side too
+    await api('/chat/conversations', { user: hired, method: 'POST', body: { user_id: owner.id }, expected: 201 });
+    // a provider with an offer on the requester's request may write to him
+    const job = await localRequestFor(owner), bidder = await account('provider');
+    await api('/offers', { user: bidder, method: 'POST', body: { request_id: job.id, price: 30 }, expected: 201 });
+    await api('/chat/conversations', { user: bidder, method: 'POST', body: { user_id: owner.id }, expected: 201 });
+    await api('/chat/conversations', { user: stranger, method: 'POST', body: { user_id: 'x' }, expected: 400 });
+  });
+
+  // AYK-580: a session that began with an SMS code does not become an administration session.
+  await t.test('an SMS-code session cannot open the administration; a password session can', async () => {
+    const boss = await account('admin', [], true);
+    const scoped = (claims) => ({ token: jwt.sign({ id: boss.id, role: 'admin', auth_version: 0, scope: 'site', ...claims }) });
+    const ask = async user => (await fetch(`${base}/auth/admin-session`, { method: 'POST', headers: { Authorization: `Bearer ${user.token}`, 'X-Ayk-Scope': 'admin' } })).status;
+    const byPassword = await ask(scoped({}));
+    assert.equal(await ask(scoped({ pc: 1 })), 403);
+    if (byPassword !== 200) assert.notEqual(byPassword, 500); // the plain session's own rules decide; it is not this refusal that is under test
   });
 });

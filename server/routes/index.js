@@ -9,7 +9,8 @@ router.use('/setup', (req, res) => res.status(404).json({ success: false, messag
 router.use('/media', require('./mediaRoutes'));
 // A page that broke in a browser reports itself here (AYK-044). It is kept in the
 // activity log ("client.error"), so the administration can review errors later.
-router.post('/client-errors', require('../middleware/rateLimiter').generalLimiter, require('../middleware/auth').optionalAuth, async (req, res) => {
+// AYK-580: its own small allowance (30 per quarter hour per address), so it cannot be used to fill the log.
+router.post('/client-errors', (m => m.rateLimit || m)(require('express-rate-limit'))({ windowMs: 15 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, handler: (req, res) => res.status(204).end() }), require('../middleware/auth').optionalAuth, async (req, res) => {
   const text = (value, max) => String(value == null ? '' : value).replace(/\u0000/g, '').slice(0, max);
   const entry = { code: text(req.body?.code, 12), message: text(req.body?.message, 300), path: text(req.body?.path, 200),
     version: text(req.body?.version, 80), stack: text(req.body?.stack, 1500) };

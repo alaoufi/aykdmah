@@ -74,7 +74,9 @@ const create = asyncHandler(async (req, res) => {
     || Number(placeAfter.district_id || 0) !== Number(placeBefore?.district_id || 0) || booleanIntentLoose(data.remember_location));
 
   const io = req.app.get('io');
-  if (io) io.emit('request:new_nearby', Request.publicView(request));
+  // AYK-580: only «a new request exists» goes to every open page (they read the list again by their own rights);
+  // the request itself (owner, district, text) is not broadcast.
+  if (io) io.emit('request:new_nearby', { id: request.id });
   created(res, { ...request, account_location_saved: accountLocationSaved }, req.t('request_created'));
   // AYK-420: the words of the request teach the site its people's dialect (roots and counts only).
   require('../services/dialectLearning').learnFromRequest(request).catch(() => {});
@@ -174,7 +176,8 @@ const getNearby = asyncHandler(async (req, res) => {
     page, limit,
     providerId: matchingMe ? req.user.id : null,
     // AYK-397: the home's «وسّع الدائرة».
-    scope: req.query.scope ? String(req.query.scope) : null,
+    // AYK-580: with «تقييد العرض» on, a wider circle asked for in the address is not honoured.
+    scope: lockedToMine ? null : (req.query.scope ? String(req.query.scope) : null),
     viewerId: req.query.scope && !matchingMe ? req.user?.id || null : null,
   });
   // Each request already in the reader's language when it was translated (AYK-231).

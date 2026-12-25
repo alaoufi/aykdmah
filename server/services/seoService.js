@@ -352,18 +352,18 @@ function render(page) {
   const alternates = page.noindex || page.single ? '' : `${LANGS.map(code => `    <link rel="alternate" hreflang="${code}" href="${esc(address(code))}" />`).join('\n')}\n    <link rel="alternate" hreflang="x-default" href="${esc(address('ar'))}" />\n`;
   html = html
     .replace(/<html([^>]*)>/, (whole, attrs) => `<html${attrs.replace(/\s(lang|dir)="[^"]*"/g, '')} lang="${lang}" dir="${RTL.has(lang) ? 'rtl' : 'ltr'}">`)
-    .replace(/<meta property="og:locale" content="[^"]*"\s*\/?>/, `<meta property="og:locale" content="${LOCALE[lang]}" />`)
-    .replace(/<meta property="og:site_name" content="[^"]*"\s*\/?>/, `<meta property="og:site_name" content="${esc(brandIn(lang))}" />`)
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(page.title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(page.description)}" />`)
+    .replace(/<meta property="og:locale" content="[^"]*"\s*\/?>/, () => `<meta property="og:locale" content="${LOCALE[lang]}" />`)
+    .replace(/<meta property="og:site_name" content="[^"]*"\s*\/?>/, () => `<meta property="og:site_name" content="${esc(brandIn(lang))}" />`)
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(page.title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*"\s*\/?>/, () => `<meta name="description" content="${esc(page.description)}" />`)
     // The page's own search words (AYK-337): the profession as people write it, its services and
     // its city, after the site's name in its usual spellings.
     .replace(/<meta name="keywords" content="[^"]*"\s*\/?>/, found => (page.keywords?.length
       ? `<meta name="keywords" content="${esc([...new Set(['أي خدمة', 'اي خدمة', 'aykdmh', ...page.keywords.map(w => String(w).trim()).filter(Boolean)])].slice(0, 60).join(', '))}" />` : found))
-    .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${esc(page.title)}" />`)
-    .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(page.description)}" />`)
-    .replace('</head>', `${page.noindex ? '    <meta name="robots" content="noindex" />\n' : ''}${verificationTags(page.verification)}    <meta name="ayk-seo" content="${lang}" />\n${alternates}    <link rel="canonical" href="${esc(url)}" />\n    <meta property="og:url" content="${esc(url)}" />\n    ${page.ld.map(jsonLd).join('\n    ')}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root"><main class="seo-static" dir="${RTL.has(lang) ? 'rtl' : 'ltr'}" lang="${lang}" style="max-width:56rem;margin:0 auto;padding:1rem;font-family:Cairo,Tahoma,sans-serif;line-height:1.9">${page.body}</main></div>`);
+    .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, () => `<meta property="og:title" content="${esc(page.title)}" />`)
+    .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, () => `<meta property="og:description" content="${esc(page.description)}" />`)
+    .replace('</head>', () => `${page.noindex ? '    <meta name="robots" content="noindex" />\n' : ''}${verificationTags(page.verification)}    <meta name="ayk-seo" content="${lang}" />\n${alternates}    <link rel="canonical" href="${esc(url)}" />\n    <meta property="og:url" content="${esc(url)}" />\n    ${page.ld.map(jsonLd).join('\n    ')}\n  </head>`)
+    .replace('<div id="root"></div>', () => `<div id="root"><main class="seo-static" dir="${RTL.has(lang) ? 'rtl' : 'ltr'}" lang="${lang}" style="max-width:56rem;margin:0 auto;padding:1rem;font-family:Cairo,Tahoma,sans-serif;line-height:1.9">${page.body}</main></div>`);
   return html;
 }
 

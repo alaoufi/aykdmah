@@ -33,7 +33,7 @@ const create = asyncHandler(async (req, res) => {
       // AYK-580: an offer or contact the provider himself started. One the requester opened alone (contact,
       // «agree» or a direct request create the row) is not the provider's part; rows older than the column count as before.
       `SELECT 1 AS found WHERE EXISTS (SELECT 1 FROM offers o WHERE o.request_id = ? AND o.provider_id = ?
-          AND (o.started_by IS NULL OR o.started_by = o.provider_id OR o.price IS NOT NULL))
+          AND (o.started_by IS NULL OR o.started_by = o.provider_id OR o.price > 0))
         OR EXISTS (SELECT 1 FROM conversations c JOIN messages m ON m.conversation_id = c.id
           WHERE c.request_id = ? AND m.sender_id = ? AND m.deleted_at IS NULL)
         OR EXISTS (SELECT 1 FROM conversations c JOIN calls k ON k.conversation_id = c.id

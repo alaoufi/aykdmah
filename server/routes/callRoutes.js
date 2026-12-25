@@ -44,7 +44,8 @@ const nativeUser = async req => {
     const err = new Error('call_forbidden'); err.code = 'call_forbidden'; err.status = 403; throw err;
   }
   const user = await require('../models/User').findById(userId);
-  if (!user) { const err = new Error('call_forbidden'); err.code = 'call_forbidden'; err.status = 403; throw err; }
+  // AYK-580: a blocked or stopped account does not keep its calls through the app's own call key.
+  if (!user || user.is_blocked || user.is_active === 0 || user.is_active === false) { const err = new Error('call_forbidden'); err.code = 'call_forbidden'; err.status = 403; throw err; }
   return user;
 };
 const nativeLimiter = rateLimit({ windowMs: 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false });

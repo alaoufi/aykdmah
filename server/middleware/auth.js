@@ -157,6 +157,7 @@ async function authenticate(req, res, next) {
     if (!user.is_active) return forbidden(res, req.t('account_inactive'));
 
     req.user = user;
+    req.sessionByCode = payload.pc === 1;
     rememberLanguage(user, req.lang);
     markSeen(req, user);
     next();

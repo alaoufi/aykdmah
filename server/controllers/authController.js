@@ -21,12 +21,13 @@ const { sessionCookieName, requestScope, asSiteUser, asAdminUser, isAdminAccount
 
 // A token for the area this request comes from (AYK-151): the same account can be signed in to
 // both, and each signs out on its own.
-async function issueSession(req, res, user) {
+async function issueSession(req, res, user, { byCode = false } = {}) {
   const scope = requestScope(req);
   const sv = await User.areaSessionVersion(user.id, scope);
   // AYK-208: the site and the app stay signed in on the device (a year). AYK-240: the admin area
   // gets a short session (12 hours by default) and every admin sign-in is logged.
-  const token = sign({ id: user.id, role: user.role, auth_version: Number(user.auth_version || 0), scope, sv },
+  // `pc`: this session began with an SMS code, not a password (it cannot open the administration, AYK-580).
+  const token = sign({ id: user.id, role: user.role, auth_version: Number(user.auth_version || 0), scope, sv, ...(byCode ? { pc: 1 } : {}) },
     { expiresIn: scope === 'site' ? (process.env.SITE_SESSION_EXPIRES_IN || '365d') : (process.env.ADMIN_SESSION_EXPIRES_IN || '12h') });
   if (scope === 'admin') {
     await require('../services/adminLoginAlert').alertIfNewAdminIp(req, user); // before this sign-in is written down
@@ -189,7 +190,9 @@ const register = asyncHandler(async (req, res) => {
   const couponCode = String(req.body.referral_code || '').trim();
   if (couponCode && !await wallet.findReferrerByCode(couponCode)) return error(res, 'coupon_not_found', 400);
   // With an active SMS provider, a simple sign-up proves the phone first (AYK-016).
-  const phoneVerified = simple && await phoneCodes.smsAvailable();
+  // AYK-580: every sign-up with a phone proves it (the older shape of the request skipped the code, so anyone
+  // could take someone else's number).
+  const phoneVerified = (simple || Boolean(filtered.phone)) && await phoneCodes.smsAvailable();
   if (phoneVerified) {
     if (!req.body.phone_code) return error(res, req.t('phone_code_required'), 400, [{ field: 'phone_code', message: req.t('phone_code_required') }]);
     const check = await phoneCodes.verifyCode({ phone: filtered.phone, purpose: 'signup', code: req.body.phone_code });
@@ -326,6 +329,8 @@ const login = asyncHandler(async (req, res) => {
   }
   // Phone sign-in (AYK-041): a code sent by SMS instead of a password.
   if (req.body.phone_code) {
+    // AYK-580: the administration is entered by password only; a 4-digit code is for the site and the app.
+    if (requestScope(req) === 'admin') return unauthorized(res, req.t('invalid_credentials'));
     const check = await phoneCodes.verifyCode({ phone: phoneCodes.normalizePhone(id), purpose: 'login', code: req.body.phone_code });
     if (!check.ok) {
       await logSecurityEvent(req, 'login_failed', { userId: user.id, description: 'phone code' });
@@ -355,7 +360,7 @@ const login = asyncHandler(async (req, res) => {
 
   // AYK-396: the first sign-in of an account that still has no area takes it from the connection.
   if (requestScope(req) === 'site' && !user.city_id) await require('../services/accountAreaFromIp').fillAccountAreaFromIp(req, user.id);
-  const token = await issueSession(req, res, user);
+  const token = await issueSession(req, res, user, { byCode: Boolean(req.body.phone_code) });
   // In the site and the app an admin account is an ordinary user (AYK-151).
   const found = await User.findById(user.id);
   // AYK-383: the site gets the person as a user; the administration gets the administration only.
@@ -416,6 +421,8 @@ const changePassword = asyncHandler(async (req, res) => {
 // own cookie), so the two stay separate underneath as AYK-151 requires.
 const adminSession = asyncHandler(async (req, res) => {
   if (!req.user.admin_account || requestScope(req) !== 'admin') return error(res, req.t('forbidden'), 403);
+  // AYK-580: a site session that began with an SMS code does not become an administration session.
+  if (req.sessionByCode) return error(res, req.t('forbidden'), 403);
   const raw = await User.findByIdRaw(req.user.id);
   if (!raw || !isAdminAccount(raw)) return error(res, req.t('forbidden'), 403);
   // AYK-347: an administration account with no section granted does not enter.
