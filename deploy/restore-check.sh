@@ -29,7 +29,8 @@ if ! pg nice -n 19 pg_restore "${ARGS[@]}" --no-owner --no-privileges -d "$DB" <
   echo "NOT RESTORABLE: pg_restore reported errors:"; head -n 15 "$log"; rm -f "$log"; exit 1
 fi
 rm -f "$log"
-q() { pg psql "${ARGS[@]}" -d "$DB" -Atqc "$1"; }
+# </dev/null: inside the container (docker exec -i) psql swallowed the list the loop below reads, so the total said «0 rows».
+q() { pg psql "${ARGS[@]}" -d "$DB" -Atqc "$1" </dev/null; }
 tables="$(q "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")"
 rows=0; with_rows=0
 while read -r t; do
