@@ -114,15 +114,15 @@ export default function ServicesPage() {
         </p>
       )}
       {!matching && <div className="filters grid grid-3 mb-4">
-        <select className="select" value={categoryId} onChange={(e) => setParam('category', e.target.value)}>
-          <option value="">{t('common.all')}</option>
+        <select className="select" aria-label={t('for_you.profession')} value={categoryId} onChange={(e) => setParam('category', e.target.value)}>
+          <option value="">{t('for_you.profession')}: {t('common.all')}</option>
           {categories.map(c => <option key={c.id} value={c.id}>{localizedName(c, lang)}</option>)}
         </select>
-        <select className="select" value={serviceId} onChange={(e) => setParam('service', e.target.value)} disabled={!categoryId}>
-          <option value="">{t('common.all')}</option>
+        <select className="select" aria-label={t('request.service')} value={serviceId} onChange={(e) => setParam('service', e.target.value)} disabled={!categoryId}>
+          <option value="">{t('request.service')}: {t('common.all')}</option>
           {services.map(s => <option key={s.id} value={s.id}>{localizedName(s, lang)}</option>)}
         </select>
-        <select className="select" value={cityId} onChange={(e) => setParam('city', e.target.value)}>
+        <select className="select" aria-label={t('location.city')} value={cityId} onChange={(e) => setParam('city', e.target.value)}>
           <option value="">{t('location.all_cities')}</option>
           {cities.map(c => <option key={c.id} value={c.id}>{localizedName(c, lang)}</option>)}
         </select>
@@ -133,7 +133,7 @@ export default function ServicesPage() {
         {canRequest && <Link to="/requests/new" className="btn btn-primary btn-sm">➕ {t('home.new_request')}</Link>}
       </div>
 
-      <div className="flex items-center gap-3 mb-3"><button aria-label={t('common.previous')} type="button" disabled={loading || page === 1} onClick={() => setParam('page',String(page-1))}>‹</button><span aria-label={t('common.page_n', { page })}>{page}</span><button aria-label={t('common.next')} type="button" disabled={loading || !hasNext} onClick={() => setParam('page',String(page+1))}>›</button></div>
+      <div className="flex items-center gap-3 mb-3"><button aria-label={t('common.previous')} className="btn btn-outline btn-sm min-w-[44px] min-h-[40px] text-[18px]" type="button" disabled={loading || page === 1} onClick={() => setParam('page',String(page-1))}>‹</button><span aria-label={t('common.page_n', { page })}>{page}</span><button aria-label={t('common.next')} className="btn btn-outline btn-sm min-w-[44px] min-h-[40px] text-[18px]" type="button" disabled={loading || !hasNext} onClick={() => setParam('page',String(page+1))}>›</button></div>
       {loading ? <LoadingState /> :
        requests.length === 0 ? <EmptyState title={t(matching ? 'work.no_requests' : categoryId || cityId || serviceId ? 'home.board_none_now' : 'home.no_requests_anywhere')} /> :
        <div className="grid grid-2">{requests.map(r => <RequestCard key={r.id} request={r} />)}</div>}

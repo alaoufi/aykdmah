@@ -7,9 +7,11 @@ import { foldSearch, matchesSearch, searchWords } from './searchText.js';
 const names = row => [row?.name_ar, row?.name_en, row?.name, ...Object.values(row?.name_translations || {})].filter(Boolean).map(String);
 
 export function findProfessions(query, categories = [], services = []) {
+  const typed = foldSearch(query);
+  // AYK-580: one letter (or one letter repeated, «زززز» folds to «ز») is not a search: it matched almost everything.
+  if (typed.replace(/\s/g, '').length < 2) return [];
   const words = searchWords(query);
   if (!words.length) return [];
-  const typed = foldSearch(query);
   const byCategory = new Map();
   for (const service of services) {
     const id = Number(service.category_id);

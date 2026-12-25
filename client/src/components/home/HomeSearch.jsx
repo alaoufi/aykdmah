@@ -42,7 +42,7 @@ export default function HomeSearch({ className = '', initial = '' }) {
           {found.length ? found.slice(0, 8).map(category => (
             <li key={category.id} role="option" aria-selected="false">
               <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => go(category)} data-testid="home-search-option"
-                className="w-full text-start flex items-center gap-2 px-3 py-2 rounded-card bg-transparent border-0 hover:bg-surface-alt cursor-pointer text-[14px] font-semibold text-fg">
+                className="w-full text-start flex items-center gap-2 px-3 py-2.5 min-h-[44px] rounded-card bg-transparent border-0 hover:bg-surface-alt cursor-pointer text-[14px] font-semibold text-fg">
                 <span aria-hidden="true">{category.icon || '🛠️'}</span>{localizedName(category, lang)}
               </button>
             </li>

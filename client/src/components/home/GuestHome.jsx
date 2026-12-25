@@ -85,6 +85,8 @@ export default function GuestHome() {
 
   return (
     <div className="max-w-5xl mx-auto px-3 md:px-6 py-3 space-y-4" data-testid="guest-home">
+      {/* AYK-580: a first-time visitor is told what the site is, in one line, before the search. */}
+      <h1 className="text-[17px] md:text-xl font-extrabold text-fg m-0 text-center" data-testid="guest-headline">{t('common.brand')} — {t('common.tagline')}</h1>
       {/* AYK-576: search by profession, typed or picked. */}
       <HomeSearch />
       <div className="flex items-center justify-between gap-2 rounded-card border border-border bg-surface px-3 py-2">

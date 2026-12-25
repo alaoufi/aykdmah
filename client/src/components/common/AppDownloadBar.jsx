@@ -26,7 +26,7 @@ export default function AppDownloadBar() {
         <span aria-hidden="true" className="text-[18px]">📲</span>
         <span className="flex-1 min-w-0 leading-snug">{t('app_bar.text')}</span>
         <a href={playStoreAppLink(web)} className="shrink-0 rounded-pill bg-white text-primary font-extrabold px-3 py-1 no-underline" data-testid="app-download-go">{t('app_bar.install')}</a>
-        <button type="button" onClick={dismiss} className="shrink-0 bg-transparent border-0 text-white/80 underline cursor-pointer text-[12px]" data-testid="app-download-later">{t('app_bar.later')}</button>
+        <button type="button" onClick={dismiss} className="shrink-0 bg-transparent border-0 text-white/90 underline cursor-pointer text-[13px] min-h-[40px] px-2" data-testid="app-download-later">{t('app_bar.later')}</button>
       </div>
     </div>
   );

@@ -67,7 +67,7 @@ export default function Footer() {
               <ul className="flex flex-col gap-1">
                 {c.links.map((l) => (
                   <li key={l.to}>
-                    <Link to={l.to} className="inline-block py-0.5 text-white/75 hover:text-white text-[13px] leading-snug transition no-underline">
+                    <Link to={l.to} className="inline-block py-2 text-white/75 hover:text-white text-[13px] leading-snug transition no-underline">
                       {l.label}
                     </Link>
                   </li>

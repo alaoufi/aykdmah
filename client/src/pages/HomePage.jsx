@@ -39,7 +39,7 @@ export default function HomePage() {
   if (!user) {
     return (
       <div>
-        <div className="container max-w-5xl mx-auto px-4 pt-3"><AdSlot placement="home_top" /></div>
+        <div className="container max-w-5xl mx-auto px-4 empty:hidden"><AdSlot placement="home_top" className="mt-3" /></div>
         <GuestHome />
         <div className="container max-w-5xl mx-auto px-4 space-y-4 mb-4">
           <AdSlot placement="home_hero" />

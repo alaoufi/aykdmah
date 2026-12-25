@@ -7,7 +7,7 @@ import { providerName } from '../../utils/providerName';
 
 // One provider in a short list: photo, name, profession and district, rating, and the ways to reach him
 // (AYK-435). Shared by the visitors' home and the search results (AYK-576).
-export default function ProviderTile({ row, onChat, testId = 'guest-provider' }) {
+export default function ProviderTile({ row, onChat, testId = 'guest-provider', profession = '' }) {
   const { i18n } = useTranslation();
   const lang = i18n.resolvedLanguage;
   return (
@@ -19,7 +19,8 @@ export default function ProviderTile({ row, onChat, testId = 'guest-provider' })
         <span className="min-w-0 flex-1">
           <span className="block text-[13.5px] font-extrabold text-fg truncate">{providerName(row)}</span>
           <span className="block text-[11.5px] text-fg-muted truncate">
-            {[localizedJoinedName(row, 'category', lang), localizedJoinedName(row, 'district', lang)].filter(Boolean).join(' · ')}
+            {/* AYK-580: in a search for one profession the tile names that profession (the provider's first one may be another). */}
+            {[profession || localizedJoinedName(row, 'category', lang), localizedJoinedName(row, 'district', lang)].filter(Boolean).join(' · ')}
           </span>
           {Number(row.rating_count) > 0 && <RatingInline className="text-[11px]" size={11} average={row.rating_avg} count={row.rating_count} showCount={false} />}
         </span>

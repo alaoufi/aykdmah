@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Input from './Input';
 import Button from './Button';
-import LocationPickerMap from './LocationPickerMap';
+// AYK-580: the map (and its library, ~70 KB) is fetched when the picker is opened, not with every page that has this form.
+const LocationPickerMap = lazy(() => import('./LocationPickerMap'));
 import { localizedName } from '../../utils/localize';
 import { locationPoint } from '../../utils/requestLocation';
 
@@ -170,8 +171,8 @@ function FullRequestLocation({ control, prefix = 'request', disabled = false }) 
       </label>
       <p className="text-xs text-fg-muted leading-relaxed mt-1">{t(control.complete ? 'request_location.remember_hint' : 'request_location.complete_to_remember')}</p>
       </>}
-      <LocationPickerMap open={mapOpen && !disabled} onClose={() => setMapOpen(false)} onConfirm={confirmMap}
-        initialLat={point?.latitude} initialLon={point?.longitude} initialPointSelected={Boolean(point)} />
+      {mapOpen && !disabled && <Suspense fallback={null}><LocationPickerMap open onClose={() => setMapOpen(false)} onConfirm={confirmMap}
+        initialLat={point?.latitude} initialLon={point?.longitude} initialPointSelected={Boolean(point)} /></Suspense>}
     </section>
   );
 }

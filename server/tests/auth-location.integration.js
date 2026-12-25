@@ -1240,6 +1240,9 @@ if (!databasePrefix) {
     const area = await simpleArea();
     const one = await simpleRegister({ role: 'client', city_id: area.city_id, district_id: area.district_id });
     const two = await simpleRegister({ role: 'client', city_id: area.city_id, district_id: area.district_id });
+    // AYK-580: a chat with no request is opened with a service provider (not with any member by id).
+    await api('/chat/conversations', { method: 'POST', token: one.token, expected: 403, body: { user_id: two.user.id } });
+    await db.query("UPDATE users SET role = 'provider' WHERE id = ?", [two.user.id]);
     const opened = await api('/chat/conversations', { method: 'POST', token: one.token, expected: 201, body: { user_id: two.user.id } });
     const listed = async token => (await api('/chat/conversations', { token })).map(row => Number(row.id));
     assert.ok(!(await listed(one.token)).includes(Number(opened.id)), 'empty: not in the opener\'s list');

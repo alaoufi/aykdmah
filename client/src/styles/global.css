@@ -241,7 +241,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Page wrapper */
 .page {
   min-height: calc(100vh - var(--header-h) - var(--footer-h));
-  padding: var(--space-6) 0;
+  /* AYK-580: block only; «0» for the sides cancelled .container's gutter, so the page touched the screen edges. */
+  padding-block: var(--space-6);
 }
 
 /* Stars */
@@ -415,7 +416,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 640px) {
   body { line-height: 1.5; }
   .container { padding-inline: 12px; }
-  .page { padding: 12px 0; }
+  .page { padding-block: 12px; }
   h1 { font-size: 1.35rem; }
   h2 { font-size: 1.2rem; }
   h3 { font-size: 1.05rem; }

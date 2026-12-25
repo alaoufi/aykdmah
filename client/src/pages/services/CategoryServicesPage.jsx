@@ -12,6 +12,7 @@ import SearchAndFilters from '../../components/catalog/SearchAndFilters';
 import CatalogLocationNotice from '../../components/catalog/CatalogLocationNotice';
 import ServiceRequestForm from '../../components/catalog/ServiceRequestForm';
 import MatchingProviders from '../../components/catalog/MatchingProviders';
+import ProfessionResults from '../../components/home/ProfessionResults';
 import { EmptyState } from '../../components/common/Spinner';
 import AdSlot from '../../components/ads/AdSlot';
 
@@ -73,6 +74,8 @@ export default function CategoryServicesPage() {
             <MatchingProviders categoryId={dbCategory.id} showChips={false} title={t('for_you.providers_in_profession', { name: baseName })} />
           </div>
         )}
+        {/* AYK-580: a visitor (or a provider) saw only the title here; the profession's providers and open requests show. */}
+        {!showProviders && dbCategory && <div className="mb-8"><ProfessionResults categoryId={dbCategory.id} name={baseName} /></div>}
         {category && <>
           <SearchAndFilters value={discovery.values} onChange={discovery.change} onReset={discovery.reset} options={discovery.options} />
           <CatalogLocationNotice {...discovery} />
