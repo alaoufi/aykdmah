@@ -7094,6 +7094,10 @@ VALUES ('footer_stats_visible', 'true', 'boolean', 'general', 1, 'إظهار م�
 ON CONFLICT (setting_key) DO NOTHING;
 INSERT INTO schema_migrations(name) VALUES ('132_footer_stats_visible.sql');
 
+-- migrations/133_offer_started_by.sql
+ALTER TABLE offers ADD COLUMN IF NOT EXISTS started_by INT NULL;
+INSERT INTO schema_migrations(name) VALUES ('133_offer_started_by.sql');
+
 -- updated_at triggers and monotonic sequence synchronization.
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER AS $$
 BEGIN NEW.updated_at = CURRENT_TIMESTAMP; RETURN NEW; END;

@@ -41,6 +41,9 @@ out('');
 out('## الخادم');
 const health = await get('/api/health');
 health.status === 200 && /"ok":\s*true/.test(health.text) ? ok(`/api/health سليم (${health.ms} م.ث)`) : problem(`/api/health لا يعمل (${health.status || health.error})`);
+// AYK-580: /api/health does not touch the database; this one does, so a site that is up with its database down is caught.
+const healthDb = await get('/api/health/db');
+healthDb.status === 200 && /"ok":\s*true/.test(healthDb.text) ? ok(`قاعدة البيانات تجيب (${healthDb.ms} م.ث)`) : problem(`قاعدة البيانات لا تجيب عبر /api/health/db (${healthDb.status || healthDb.error})`);
 const version = await get('/version.json');
 let built = ''; try { built = JSON.parse(version.text).version; } catch (_) { /* not json */ }
 built ? ok(`الإصدار الحي ${built}`) : problem('/version.json لا يعيد إصدارًا');

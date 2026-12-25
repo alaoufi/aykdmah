@@ -97,6 +97,10 @@ async function create(data) {
     }
     await assertMarketplaceWriteAccess(provider_id, { query: async (sql, params) => (await conn.query(sql, params))[0] });
     const [[existing]] = await conn.query('SELECT id, status FROM offers WHERE request_id = ? AND provider_id = ?', [request_id, provider_id]);
+    // AYK-580: who started this row (the provider himself, or the requester). When the provider himself
+    // comes to a contact the requester opened, the row becomes his own part in the request.
+    const startedBy = Number.isSafeInteger(Number(data.started_by)) && Number(data.started_by) > 0 ? Number(data.started_by) : null;
+    if (existing && contact && startedBy === provider_id) await conn.query('UPDATE offers SET started_by = ? WHERE id = ? AND started_by IS DISTINCT FROM ?', [provider_id, existing.id, provider_id]);
     // Contacting again reopens the same conversation.
     if (existing && contact && existing.status === 'pending') return existing.id;
     // A provider who withdrew may come back while the request is open (AYK-080).
@@ -125,12 +129,14 @@ async function create(data) {
     const [[requestUsage]] = await conn.query('SELECT COUNT(*) AS total FROM offers WHERE request_id = ?', [request_id]);
     if (Number(requestUsage.total) >= requestLimit) throw new ApiError('offer_request_full', 409);
     const [result] = await conn.execute(
-      `INSERT INTO offers (request_id, provider_id, price, message, estimated_duration, available_from, latitude, longitude, location_accuracy, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP AT TIME ZONE 'UTC')`,
+      `INSERT INTO offers (request_id, provider_id, price, message, estimated_duration, available_from, latitude, longitude, location_accuracy, started_by, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP AT TIME ZONE 'UTC')`,
       [
         request_id, provider_id, price,
         message, estimated_duration, available_from,
         latitude, longitude, location_accuracy,
+        // A priced offer is always the provider's own; a contact row is whoever opened it.
+        contact ? startedBy : provider_id,
       ]
     );
     await conn.execute(

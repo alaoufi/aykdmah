@@ -410,4 +410,25 @@ test('business security: real PostgreSQL requests, offers, disputes, reviews and
     await db.query('UPDATE calls SET answered_at = CURRENT_TIMESTAMP WHERE conversation_id = ?', [conversation.id]);
     await api('/reviews', { user: rater, method: 'POST', body: { request_id: direct.id, rating: 5, comment: 'تمت الخدمة بعد مكالمة' }, expected: 201 });
   });
+
+  // AYK-580: the requester's own «contact» and «agree» create the offer row; alone they must not earn a review of
+  // a provider who never took part (an unearned 1-star or 5-star on anyone in seconds).
+  await t.test('a requester who agrees with a provider alone cannot rate him; the provider taking part allows it', async () => {
+    const rater = await account('client'), target = await account('provider');
+    await db.query('DELETE FROM auth_rate_limits');
+    const job = await localRequestFor(rater);
+    await api(`/requests/${job.id}/agree`, { user: rater, method: 'POST', body: { provider_id: target.id } });
+    const row = await db.queryOne('SELECT started_by, price FROM offers WHERE request_id = ? AND provider_id = ?', [job.id, target.id]);
+    assert.equal(Number(row.started_by), rater.id);
+    await db.query("UPDATE requests SET status = 'completed' WHERE id = ?", [job.id]);
+    await api('/reviews', { user: rater, method: 'POST', body: { request_id: job.id, rating: 1 }, expected: 403 });
+    // the provider answers yes to the agreement: his own part
+    await require('../services/completionFlow').providerAccepted({ id: job.id, client_id: rater.id, assigned_provider_id: target.id, title: 'x' });
+    await api('/reviews', { user: rater, method: 'POST', body: { request_id: job.id, rating: 5, comment: 'تم العمل' }, expected: 201 });
+    // a provider's own priced offer always counts
+    const bidder = await account('provider'), other = await account('client');
+    const job2 = await localRequestFor(other);
+    await api('/offers', { user: bidder, method: 'POST', body: { request_id: job2.id, price: 50 }, expected: 201 });
+    assert.equal(Number((await db.queryOne('SELECT started_by FROM offers WHERE request_id = ? AND provider_id = ?', [job2.id, bidder.id])).started_by), bidder.id);
+  });
 });

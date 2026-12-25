@@ -392,7 +392,7 @@ const contact = asyncHandler(async (req, res) => {
     return error(res, req.t('subscription_required'), 402);
   }
   if (await require('./userBlockController').blockedRefusal(req, res, owner ? providerId : request.client_id)) return undefined;
-  await Offer.create({ request_id: request.id, provider_id: providerId, contact: true });
+  await Offer.create({ request_id: request.id, provider_id: providerId, contact: true, started_by: req.user.id });
   const conversationId = await Conversation.findOrCreateBetween(request.client_id, providerId, request.id, {fresh:req.body?.fresh === true});
   // The chat opens at once; the other side's notice follows without delaying it (AYK-231).
   success(res, { conversation_id: conversationId });
@@ -417,7 +417,7 @@ const agree = asyncHandler(async (req, res) => {
   if (!Number.isSafeInteger(providerId) || providerId < 1) return error(res, req.t('invalid_data'));
   if (await require('./userBlockController').blockedRefusal(req, res, providerId)) return undefined;
   let offer = await queryOne("SELECT id FROM offers WHERE request_id = ? AND provider_id = ? AND status = 'pending'", [request.id, providerId]);
-  if (!offer) offer = { id: await Offer.create({ request_id: request.id, provider_id: providerId, contact: true }) };
+  if (!offer) offer = { id: await Offer.create({ request_id: request.id, provider_id: providerId, contact: true, started_by: req.user.id }) };
   await Offer.acceptOffer(offer.id, req.user.id);
   await require('../services/completionFlow').proposeToProvider({ ...request, assigned_provider_id: providerId }).catch(() => {});
   const conversationId = await Conversation.findOrCreateBetween(req.user.id, providerId, request.id);
@@ -454,7 +454,7 @@ const direct = asyncHandler(async (req, res) => {
       throw err;
     }
     await query('UPDATE requests SET direct_provider_id = ?, reminders_off = 1 WHERE id = ?', [providerId, requestId]);
-    await Offer.create({ request_id: requestId, provider_id: providerId, contact: true });
+    await Offer.create({ request_id: requestId, provider_id: providerId, contact: true, started_by: req.user.id });
   });
   const request = await Request.findById(requestId);
   const conversationId = await Conversation.findOrCreateBetween(req.user.id, providerId, requestId, {fresh:req.body?.fresh === true});

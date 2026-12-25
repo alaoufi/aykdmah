@@ -32,6 +32,8 @@ async function tell(userId, type, titleKey, bodyKey, request, nameOf) {
 const requesterWord = lang => translate(lang, 'requester_label');
 
 async function providerAccepted(request, now = Date.now()) {
+  // AYK-580: the provider said yes to the agreement: that is his own part in the request (it earns the review).
+  await query('UPDATE offers SET started_by = provider_id WHERE request_id = ? AND provider_id = ?', [request.id, request.assigned_provider_id]).catch(() => {});
   await query("UPDATE requests SET flow_step = 'ask_client', flow_asks = 0, flow_next_at = ? WHERE id = ?", [new Date(now + DAY), request.id]);
   const provider = await person(request.assigned_provider_id);
   await tell(request.client_id, 'request_flow_started', 'flow_started_title', 'flow_started_body', request, () => provider.name);
