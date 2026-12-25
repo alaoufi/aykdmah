@@ -22,7 +22,7 @@ export default function ProviderTile({ row, onChat, testId = 'guest-provider', p
             {/* AYK-580: in a search for one profession the tile names that profession (the provider's first one may be another). */}
             {[profession || localizedJoinedName(row, 'category', lang), localizedJoinedName(row, 'district', lang)].filter(Boolean).join(' · ')}
           </span>
-          {Number(row.rating_count) > 0 && <RatingInline className="text-[11px]" size={11} average={row.rating_avg} count={row.rating_count} showCount={false} />}
+          {Number(row.rating_count) > 0 && <RatingInline className="text-[11px]" size={11} average={row.rating_avg} count={row.rating_count} />}
         </span>
       </Link>
       <ContactButtons size="xs" testId="guest-contact" phone={row.public_phone} whatsapp={row.public_whatsapp}

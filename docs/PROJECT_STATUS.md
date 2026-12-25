@@ -1,3 +1,5 @@
+> **تنبيه (2026-12-25):** هذا الملف سجل تاريخي حتى نوفمبر 2026. الحالة الحالية في `docs/CHANGELOG.md` و`docs/DECISIONS.md` و`docs/TEST_RESULTS.md` و`docs/MAINTENANCE.md`؛ والنشر كما في `README.md` («النشر والتراجع»).
+
 ## نشر 2026-11-14 — الإصدار 1.1.29 (`c71a697`)
 
 نشره المالك بالأمر المركّب: `git pull --ff-only && bash deploy/audit-backup.sh --encrypt && bash deploy/release-app.sh` (نسخة القاعدة قبل النشر `/root/backups/aykdmh-db-20261114-193946.dump`، والإصدار السابق `releases/20261114-174228`). يشمل AYK-234 وAYK-235.

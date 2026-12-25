@@ -558,6 +558,7 @@ select:not([multiple]):not([size]) {
 /* AYK-471: the SBC «متجر موثّق» badge right above «حسابي» (the bottom bar's last column). */
 .ayk-sbc-float { inset-inline-end: 12px; bottom: calc(var(--mobile-nav-clearance) - 34px); }
 @media (min-width: 768px) { .ayk-sbc-float { inset-inline-end: 18px; bottom: 18px; } }
+@media (max-width: 767px) { .ayk-sbc-folded .ayk-sbc-text { display: none; } .ayk-sbc-folded .ayk-sbc-badge { padding: 7px; } }
 /* The same look as the centre's own seal (EAuthSealApi), for before its token is set. */
 .ayk-sbc-badge { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(160deg, #0A1F63 0%, #081B38 100%);
   border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 7px 14px;
