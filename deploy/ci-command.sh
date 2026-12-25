@@ -13,6 +13,7 @@
 #                     Anything after "?" in a path is removed, so no token reaches GitHub (AYK-318).
 #   backup-status     READ ONLY: deploy/backup-status.sh — dates and sizes of the backups really in R2 and on
 #                     the server, and the last restore test noted. Lists only (AYK-581).
+#   backup-verify     the restore test of the newest R2 backup into a temporary database (deploy/r2-verify.sh).
 #   backup-run        starts the nightly backup unit now (aykdmh-backup.service: the scheduled script itself).
 #   deploy <commit>   fetch, move the branch forward to exactly that commit (the one GitHub tested),
 #                     then deploy/release-app.sh. A commit older than the server's is refused.
@@ -34,6 +35,19 @@ case "$request" in
   backup-status)
     bash "$REPO_DIR/deploy/backup-status.sh" 2>&1
     exit 0 ;;
+  backup-verify)
+    # The owner: «نعم ممكن بس لا تأثر على البيانات الحالية». deploy/r2-verify.sh: downloads the newest backup from R2
+    # to a temporary folder, decrypts it, restores it into a TEMPORARY database (a new name, dropped at the end, at
+    # low priority) and checks it. The live database, the site and the backups are not touched; R2 only gets the
+    # small note verified/<backup>.json. One at a time. The bucket's name is kept out of the (public) log.
+    exec 7> /run/aykdmh-verify.lock
+    flock -n 7 || { echo "a restore test is already running"; exit 3; }
+    bucket="$(sed -n 's/^R2_BUCKET=//p' /etc/aykdmh/r2.env 2>/dev/null)"
+    set +e
+    bash "$REPO_DIR/deploy/r2-verify.sh" 2>&1 | sed -e "s/${bucket:-__none__}/<bucket>/g" | tee -a "$LOG"
+    code="${PIPESTATUS[0]}"
+    echo "== $(date -u +%FT%TZ) backup-verify exit $code" | tee -a "$LOG"
+    exit "$code" ;;
   backup-run)
     # The owner: «ارفع النسخ الاحتياطية كما هو مجدول على R2». Starts the same unit as the nightly timer (the same
     # script, encrypted and uploaded to R2 as every night), and returns at once; «backup-status» shows the result.
@@ -52,7 +66,7 @@ case "$request" in
     commit="${request#deploy }"; action=deploy
     [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "refused: 'deploy' needs a full 40-character commit id"; exit 2; } ;;
   *)
-    echo "refused: this key may only run 'status', 'backup-status', 'backup-run', 'slow-requests <hours>', 'deploy <commit>', 'android-build <commit>' or 'android-aab <sha256>'"; exit 2 ;;
+    echo "refused: this key may only run 'status', 'backup-status', 'backup-verify', 'backup-run', 'slow-requests <hours>', 'deploy <commit>', 'android-build <commit>' or 'android-aab <sha256>'"; exit 2 ;;
 esac
 
 exec 8> /run/aykdmh-ci.lock
